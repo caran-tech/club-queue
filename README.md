@@ -32,7 +32,7 @@
 5. **(스티어링) 선수 이름 옆 급수 글씨 = 이름과 같은 `1em`** — 코트 선수 칩(`.cchip em`) · 게임 대기 선수 칩(`.qchip em`) 모두 `font-size:1em; opacity:1; margin-left:2px`(미디어쿼리·컨테이너쿼리의 작은 글씨 override 도 1em 으로 통일) · 칩 폭 계산(`courtMetrics` 4.12→4.25 / 8.24→8.5)을 다시 잡아 잘림 0px.
 - 유지: v2.4.5 ⋮⋮ 플로팅 편집 바 · 사이드 1~5코트 자동맞춤 · 헤더 [경기 진행] · 대기 N 카드 버튼 0개 · 코트 1.2초 꾹 스왑 · v2.4.4 · v2.4.3 · Firebase `clubQueue/state` 형식·값 변경 없음(QA에서는 외부 요청 모두 차단).
 - 서비스 워커 캐시 `club-queue-v2.4.6`.
-- QA: `work/club_queue/qa_v246.py` — 캡처 `downloads/club_queue_v246_magnet_forming.png`(명단 2명 터치 → `[유재현 | 구자명 | 빈칸 | 빈칸]` 작성 중 카드 · `+ 게임 등록` 없음) · `downloads/club_queue_v246_skip_queue_btn.png`(`대기 1` 경기 중 → 헤더 `[대기 2 진행]`) · `downloads/club_queue_v246_member_cheonjiin.png`(신규 회원 + 천지인 3×4 자판).
+- QA: `work/club_queue/qa_v246.py` 77/77 PASS — 캡처 `downloads/club_queue_v246_magnet_forming.png`(명단 2명 터치 → `[유재현 | 구자명 | 빈칸 | 빈칸]` 작성 중 카드 · `+ 게임 등록` 없음) · `downloads/club_queue_v246_skip_queue_btn.png`(`대기 1` 경기 중 → 헤더 `[대기 2 진행]`) · `downloads/club_queue_v246_member_cheonjiin.png`(신규 회원 + 천지인 3×4 자판).
 
 ## v2.4.5 변경 (2027-01-02)
 지렌님이 실기기 사진과 함께 확정한 7가지 UX 업그레이드 + 스티어링 2건(대기 카드 버튼 0개 · 툭 터치 [선수 교체])을 반영. (설명 문구 0개)
