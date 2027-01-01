@@ -372,13 +372,32 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 #scrBoard.lmmode .crt.lesson{outline-color:#FBBF24}
 #scrBoard.lmmode .crt.live{outline-color:rgba(248,113,113,.95)}
 #scrBoard.lmmode .crt:active{filter:brightness(1.08)}
-.rzh,.przh{position:absolute;right:0;bottom:0;z-index:7;width:var(--rzh,32px);height:var(--rzh,32px);display:flex;align-items:center;justify-content:center;
+.przh{position:absolute;right:0;bottom:0;z-index:7;width:var(--rzh,32px);height:var(--rzh,32px);display:flex;align-items:center;justify-content:center;
   background:#0B1524;border:1.5px solid #FBBF24;border-right:0;border-bottom:0;border-radius:4px 0 0 0;cursor:nwse-resize;
   touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.rzh svg,.przh svg{width:56%;height:56%;display:block;pointer-events:none}
-.rzh path,.przh path{stroke:#FFFFFF;stroke-width:2.4;fill:none;stroke-linecap:square;stroke-linejoin:miter}
-.rzh.on,.przh.on{background:#F59E0B;border-color:#FFFFFF}
-.rzh.on path,.przh.on path{stroke:#0B1524}
+.przh svg{width:56%;height:56%;display:block;pointer-events:none}
+.przh path{stroke:#FFFFFF;stroke-width:2.4;fill:none;stroke-linecap:square;stroke-linejoin:miter}
+.przh.on{background:#F59E0B;border-color:#FFFFFF}
+.przh.on path{stroke:#0B1524}
+/* ============ v2.4.4 — 코트 크기 '변' 분리 조절 핸들 (편집 모드 전용) ============
+   · 오른쪽 변 중앙 ┃ 막대(.rzh.edgex): 좌·우 폭만 단독 조절 (dx → 폭, 높이 고정)
+   · 아랫변 중앙 ━ 막대(.rzh.edgey): 위·아래 높이만 단독 조절 (dy → 높이, 폭 고정)
+   · 모서리 ⤢ 핸들은 없앴다(대각선으로 두 축이 같이 변해 원하는 대로 안 되던 문제).
+   · --rzh(코트 카드에 비례 18~32px)를 기준으로 막대 두께 .66 · 길이 2.4 배 → 큼직하고 잡기 좋게. */
+.rzh{position:absolute;z-index:7;display:flex;align-items:center;justify-content:center;background:#0B1524;border:1.5px solid #FBBF24;
+  box-shadow:0 2px 8px rgba(15,23,42,.35);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rzh svg{display:block;pointer-events:none}
+.rzh rect{fill:#FFFFFF}
+.rzh.on{background:#F59E0B;border-color:#FFFFFF}
+.rzh.on rect{fill:#0B1524}
+.rzh.edgex{right:0;top:50%;transform:translateY(-50%);width:calc(var(--rzh,24px)*.66);height:calc(var(--rzh,24px)*2.4);border-right:0;border-radius:5px 0 0 5px;cursor:ew-resize}
+.rzh.edgey{bottom:0;left:50%;transform:translateX(-50%);height:calc(var(--rzh,24px)*.66);width:calc(var(--rzh,24px)*2.4);border-bottom:0;border-radius:5px 5px 0 0;cursor:ns-resize}
+.rzh.edgex svg{width:100%;height:60%}
+.rzh.edgey svg{width:60%;height:100%}
+@media (max-width:430px){
+  .rzh.edgex{width:calc(var(--rzh,20px)*.76)}
+  .rzh.edgey{height:calc(var(--rzh,20px)*.76)}
+}
 /* ============ v2.3 — 대기판 편집 · 레슨 코트 바 (상단 바 안 · 로고와 메뉴 탭 사이 인라인) ============
    · v2.3 스티어링: 바를 화면 아래가 아니라 .topbar 안에 — 사라진 23:10 시계 자리(로고 ↔ 대기판·출석·내 게임·랭킹·⚙️ 사이)에
      다크 5px 샤프 바로 끼워 넣는다. 고정 레이어로 덮지 않으므로 코트·타이머·명단·대기열을 가리는 픽셀 0.
@@ -1050,6 +1069,49 @@ body.modebar:not(.bar2) #lmBar .rzb{padding:0 22px;height:34px;font-size:14px}
 .cjk.del{background:#FEF2F2;border-color:#FCA5A5;color:#DC2626;font-size:19px}
 .cjk.clr{background:#FFF7E6;border-color:#FBE3B0;color:#9A5B00;font-size:19px}
 .cjk:active{filter:brightness(.9)}
+/* ============ v2.4.4 ============
+   ① 대기 팀 ✕ 실수 삭제 방지 — ◀ ▶ 와 떨어뜨려(간격 + 연한 빨간 ✕) 배치 · 클릭 시 [취소] [삭제] 확인 팝업
+   ② 대기 삭제 확인 팝업(.qdelbox) — 팀 A vs 팀 B 이름 간략 + [취소] [삭제]
+   ③ 오른쪽 좁은 슬롯(게임 대기 <520px) — 선수 칩 '경기 중' (두 줄 허용) · [경기 진행] 잘림 0
+   ④ (스티어링) 천지인 자판 맨 아랫줄 = [초기화] [ㅇㅁ] [⌫ 지움] (renderModal padKeys) */
+/* ① ✕ 는 순서 버튼과 떨어뜨린다: gap 4 + margin-left 6 = 10px · 연한 빨간 테두리/바탕 */
+.qmins{gap:4px}
+.qmins .qmini.del{margin-left:6px;border-color:#FCA5A5;background:#FEF2F2}
+.qmins .qmini.del:active{background:#FEE2E2}
+@container qp (min-width:520px){
+  .qlist.qcols .qmins{gap:4px}
+  .qlist.qcols .qmins .qmini{flex:1 1 0}
+  .qlist.qcols .qmins .qmini.qord{font-size:13px}
+  .qlist.qcols .qmins .qmini.del{flex:0 0 30px;margin-left:6px}
+}
+/* ② 대기 삭제 확인 팝업 — 작고 깔끔하게 · 화면 오른쪽에 붙여 대기판(기둥·순서버튼)을 가리지 않는다 */
+.ovl.qdelovl{justify-content:flex-end}
+.mbox.qdelbox{width:min(100%,340px);padding:14px;gap:10px}
+.qdelbox .mtitle{font-size:19px}
+.qdelbox .mclose{width:34px;height:34px;font-size:15px}
+.qdelbox .mbody.qdelbody{gap:7px;overflow:visible}
+.qdelteam{display:flex;align-items:center;gap:8px;min-width:0}
+.qdelteam b{flex:none;width:46px;height:26px;border-radius:4px;display:grid;place-items:center;font-size:13px;font-weight:900;color:#FFFFFF;line-height:1}
+.qdelteam b.qa{background:#2276C3}
+.qdelteam b.qb{background:#9333A8}
+.qdelteam span{min-width:0;font-size:17px;font-weight:900;letter-spacing:-.02em;color:#111827;white-space:nowrap}
+.qdelvs{font-family:"Fredoka","KR",sans-serif;font-weight:600;font-size:11px;color:#94A3B8;letter-spacing:.06em;line-height:1;padding-left:54px}
+.qdelsub{font-size:13px;font-weight:800;color:#64748B;padding-top:1px}
+.qdelbox .mbtn{height:46px;font-size:17px}
+/* ③ 좁은 슬롯 게임 대기 — 칩은 줄바꿈 허용(이름·급수 / 경기 중 배지) · [경기 진행] 글자·버튼 폭 여유 */
+@container qp (max-width:519px){
+  .qlist:not(.qcols) .qnum{width:40px}
+  .qlist:not(.qcols) .qnum .qn{font-size:26px}
+  .qlist:not(.qcols) .qbody{gap:4px}
+  .qlist:not(.qcols) .qchip{font-size:15.5px;letter-spacing:-.055em;padding:0 4px;flex-wrap:wrap;row-gap:0;align-content:center;line-height:1.12}
+  .qlist:not(.qcols) .qchip.long{font-size:13.5px}
+  .qlist:not(.qcols) .qchip em{font-size:.68em;margin-left:2px}
+  .qlist:not(.qcols) .qchip .lv{font-size:9px;padding:0 3px;margin-left:2px;letter-spacing:-.02em;line-height:1.25}
+  .qlist:not(.qcols) .qact{gap:4px}
+  .qlist:not(.qcols) .qmins .qmini{width:30px}
+  .qlist:not(.qcols) .qmins .qmini.del{margin-left:6px}
+  .qlist:not(.qcols) .go{font-size:13.5px;padding:0 3px;letter-spacing:-.03em}
+}
 </style>
 </head>
 <body>
@@ -1184,7 +1246,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
-var APP_VERSION = 'v2.4.3';
+var APP_VERSION = 'v2.4.4';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -2777,7 +2839,9 @@ var RZ_PX_PER_PCT = 2.5; /* 핸들을 2.5px 끌면 1% — 1% 눈금으로 스냅
 function rzC(){ return rz.cfg[viewOrient()]; }
 function rzHandleHtml(){
   if (!rz) return '';
-  return '<span class="rzh" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 18 L18 6 M11 6 H18 V13 M13 18 H6 V11"/></svg></span>';
+  /* v2.4.4 — 모서리 ⤢ 대신 '변' 두 개: 오른쪽 변 ┃(폭만) · 아랫변 ━(높이만) */
+  return '<span class="rzh edgex" data-axis="x" aria-hidden="true"><svg viewBox="0 0 10 24" focusable="false"><rect x="2.8" y="2" width="4.4" height="20" rx="2.2"/></svg></span>'+
+         '<span class="rzh edgey" data-axis="y" aria-hidden="true"><svg viewBox="0 0 24 10" focusable="false"><rect x="2" y="2.8" width="20" height="4.4" rx="2.2"/></svg></span>';
 }
 function rzStart(){
   var v = state.currentVenue, L = state.venues[v].layout;
@@ -2823,7 +2887,7 @@ function rzDone(){
   all.l = viewCfgNorm(rz.cfg.l);
   viewCfgPersist();
   courtSizeSave(c.size); courtRatioSave(c.ratio);
-  var moved = rzPosChanged();
+  var moved = rzPosChanged() || !!rz.posDirty;
   var boxes = moved ? rzPosBoxes() : null;
   if (boxes) L.freePositions = boxes;
   pruneLessonCourts(v);
@@ -3413,6 +3477,21 @@ function lmTap(n){
 function rzDragBegin(h, sx, sy, pid, tid){
   if (!rz || rz.drag) return;
   var card = h.closest ? h.closest('.crt') : null; if (!card) return;
+  /* v2.4.4 — 자유배치(freePositions) 상태에서 변 핸들을 잡으면 위치를 중심 좌표(rz.pos)로 바꿔
+     크기·비율(size·ratio) 모델이 그대로 적용되게 한다(몸통 드래그 rzm 과 같은 방식) */
+  if (!rz.pos){
+    var vL0 = state.venues[state.currentVenue] && state.venues[state.currentVenue].layout;
+    if (vL0 && vL0.freePositions && !courtSideStack()){
+      var srcP = rzPosFromDom();
+      if (srcP){
+        rz.pos = srcP; var p0 = {};
+        Object.keys(srcP).forEach(function(k){ p0[k] = { cx:srcP[k].cx, cy:srcP[k].cy }; });
+        rz.pos0 = p0;
+        layoutCourts();
+        var convFree = true;
+      }
+    }
+  }
   var w = card.offsetWidth, hh = card.offsetHeight; if (!(w > 8 && hh > 8)) return;
   var c = rzC();
   var sc = Math.max(0.05, c.size / 100);
@@ -3426,9 +3505,61 @@ function rzDragBegin(h, sx, sy, pid, tid){
     baseW = (cc && cc.cw0 > 8) ? cc.cw0 : w / sc; baseH = baseW * AR0;
   }
   else { baseH = hh / sc; baseW = baseH / AR0; }
-  rz.drag = { sx:sx, sy:sy, w0:w, h0:hh, baseW:baseW, baseH:baseH, pid:(pid==null?null:pid), tid:(tid==null?null:tid), h:h };
+  /* v2.4.4 — 변 핸들용 크기 모델(지금 배치에서 (size, ratio) → 카드 폭·높이 px) + 시작 크기 */
+  var P = rzModelStart(), m0 = P ? rzModelDims(P, c.size, c.ratio) : null;
+  rz.drag = { sx:sx, sy:sy, w0:w, h0:hh, baseW:baseW, baseH:baseH, pid:(pid==null?null:pid), tid:(tid==null?null:tid), h:h,
+              axis:(h.classList && h.classList.contains('edgex')) ? 'x' : ((h.classList && h.classList.contains('edgey')) ? 'y' : null),
+              fromFree:!!convFree, P:P, m0:m0 };
   h.classList.add('on');
   if (pid != null && h.setPointerCapture){ try{ h.setPointerCapture(pid); }catch(e){} }
+}
+/* v2.4.4 — 크기·비율 → 카드 (폭, 높이) px 모델. layoutCourts 의 비-자유배치 계산과 같은 식:
+     AR(ratio) · cw0 = min(cellW, cellH/AR) · cw = cw0 × size/100 (사이드 스택은 패널 폭 상한) · ch = cw × AR
+   드래그 시작 때 잰 파라미터를 그대로 쓰므로 이동 중 재계산이 필요 없다. */
+function rzModelStart(){
+  var el = $('#courts'); if (!el) return null;
+  var W = el.clientWidth; if (!(W > 8)) return null;
+  var vid = state.currentVenue, L = state.venues[vid] && state.venues[vid].layout; if (!L) return null;
+  var o = courtOrient(), narrow = courtNarrow(), sideH = courtSideStack();
+  var cols = L.cols, rows = L.rows;
+  if (narrow){ if (L.count > 4){ cols = Math.ceil(L.count / 2); rows = 2; } else { cols = Math.max(1, L.count || 1); rows = 1; } }
+  if (sideH){ cols = 1; rows = Math.max(1, L.count || 1); }
+  var gcs = getComputedStyle(el);
+  var gapX = parseFloat(gcs.columnGap) || 8, gapY = parseFloat(gcs.rowGap) || gapX;
+  var Hc = courtRefInnerH(); if (!(Hc > 8)) return null;
+  var m = courtMgns(), long = CL_LEN + 2*m.len, short = CL_WID + 2*m.wid;
+  return { o:o, W:W, cellW:(W - gapX * (cols - 1)) / cols, cellH:(Hc - gapY * (rows - 1)) / rows, sideH:sideH,
+           AR0:(o === 'h') ? (short / long) : (long / short) };
+}
+function rzModelDims(P, size, ratio){
+  var AR = (P.o === 'h') ? (P.AR0 * ratio / 100) : (P.AR0 * 100 / ratio);
+  var cw0 = Math.max(1, Math.min(P.cellW, P.cellH / AR));
+  var cw = cw0 * size / 100;
+  if (P.sideH && cw > P.W) cw = P.W;
+  return { w:cw, h:cw * AR };
+}
+/* 변 핸들 드래그: 원하는 (폭 tw, 높이 th) 에 가장 가까운 (size, ratio) 를 찾는다.
+   · axis 'x' → 높이 고정이 최우선(오차 최소) → 그 중 폭이 tw 에 가장 가까운 것
+   · axis 'y' → 폭 고정이 최우선 → 그 중 높이가 th 에 가장 가까운 것
+   먼 거리 주변부터 훑고, 반대 축 오차가 0.8px 를 넘으면 전체 범위(50~220%)를 다시 훑는다. */
+function rzSolveSizeRatio(P, axis, tw, th){
+  var c = rzC(), s0 = c.size, r0 = c.ratio, best = null;
+  function scan(sLo, sHi, rLo, rHi){
+    for (var s = sLo; s <= sHi; s++){
+      for (var r = rLo; r <= rHi; r++){
+        var d = rzModelDims(P, s, r);
+        var ow = Math.abs(d.w - tw), oh = Math.abs(d.h - th);
+        var opp = (axis === 'x') ? oh : ow, main = (axis === 'x') ? ow : oh;
+        /* 반대 축 오차가 1px 이내면 통과(가점 0), 넘으면 큰 벌점 — 그 뒤 이동 축 오차 최소 · 반대 축 오차 작은 셈 · 현재값 가까운 순 */
+        var pen = (opp <= 1.0) ? 0 : (opp - 1.0) * 10000;
+        var score = pen + opp * 3 + main + (Math.abs(s - s0) + Math.abs(r - r0)) * 0.0001;
+        if (!best || score < best.score) best = { s:s, r:r, score:score, opp:opp, main:main };
+      }
+    }
+  }
+  scan(Math.max(COURT_SIZE_MIN, s0 - 50), Math.min(COURT_SIZE_MAX, s0 + 50), Math.max(COURT_RATIO_MIN, r0 - 70), Math.min(COURT_RATIO_MAX, r0 + 70));
+  if (!best || best.opp > 1.0) scan(COURT_SIZE_MIN, COURT_SIZE_MAX, COURT_RATIO_MIN, COURT_RATIO_MAX);
+  return best;
 }
 /* v2.4 — ⤢ 모서리가 손가락 끝(dx, dy)을 1:1 로 따라가는 자유 가로×세로 크기 조절
    · 목표 폭 tw = w0 + dx · 목표 높이 th = h0 + dy (가로/세로 코트 공통)
@@ -3439,9 +3570,16 @@ function rzDragMove(sx, sy){
   var D = rz && rz.drag; if (!D) return;
   var c = rzC();
   var dx = sx - D.sx, dy = sy - D.sy;
+  /* v2.4.4 — 변 핸들: 해당 축만 1:1 로 움직이고 반대 축은 0(고정) → 폭만 / 높이만 변한다 */
+  if (D.axis === 'x') dy = 0; else if (D.axis === 'y') dx = 0;
   var o = courtOrient();
-  var tw = Math.max(40, D.w0 + dx), th = Math.max(40, D.h0 + dy);
   var ns, nr;
+  if (D.P && D.m0 && D.axis){
+    var mb = rzSolveSizeRatio(D.P, D.axis, Math.max(40, D.m0.w + dx), Math.max(40, D.m0.h + dy));
+    if (mb){ ns = mb.s; nr = mb.r; }
+  }
+  if (ns == null){
+  var tw = Math.max(40, D.w0 + dx), th = Math.max(40, D.h0 + dy);
   if (o === 'h'){
     ns = rzSnap(tw / D.baseW * 100, COURT_SIZE_MIN, COURT_SIZE_MAX, COURT_SIZE_STEP);
     nr = rzSnap((th / tw) / (D.baseH / D.baseW) * 100, COURT_RATIO_MIN, COURT_RATIO_MAX, COURT_RATIO_STEP);
@@ -3449,8 +3587,10 @@ function rzDragMove(sx, sy){
     ns = rzSnap(th / D.baseH * 100, COURT_SIZE_MIN, COURT_SIZE_MAX, COURT_SIZE_STEP);
     nr = rzSnap((tw / th) / (D.baseW / D.baseH) * 100, COURT_RATIO_MIN, COURT_RATIO_MAX, COURT_RATIO_STEP);
   }
+  }
   if (ns === c.size && nr === c.ratio) return;
   c.size = ns; c.ratio = nr;
+  if (D.fromFree) rz.posDirty = true;
   rzApply();
 }
 function rzDragEnd(){
@@ -3792,10 +3932,11 @@ function renderQueue(){
     var noEmpty = (i===0) ? (emptyCourtNums(vid).length === 0) : false;
     var act = '<div class="qact">'+
       (i===0 ? '<button class="go'+((blocked||noEmpty)?' blocked':'')+'" data-act="q:go" data-q="'+item.id+'"'+((blocked||noEmpty)?' aria-disabled="true"':'')+'>'+(blocked?'🔒 경기 진행':'경기 진행')+'</button>' : '')+
-      /* v2.4.3 — ▲▼✕ 는 한 묶음(.qmins) — 세로 기둥 모드에서 [경기 진행]만 맨 위로 올리고 ▲▼✕는 맨 아래 유지 */
+      /* v2.4.3 — ▲▼✕ 는 한 묶음(.qmins) — 세로 기둥 모드에서 [경기 진행]만 맨 위로 올리고 ▲▼✕는 맨 아래 유지
+         v2.4.4 — 넓은 기둥에서는 ◀ ▶ 좌우 삼각형(코트 쪽 = 앞 순서) · ✕ 는 떨어뜨려 배치(실수 삭제 방지) */
       '<span class="qmins">'+
-        '<button class="qmini" data-act="q:up" data-q="'+item.id+'"'+(i===0?' disabled':'')+' aria-label="위로">▲</button>'+
-        '<button class="qmini" data-act="q:dn" data-q="'+item.id+'"'+(i===q.length-1?' disabled':'')+' aria-label="아래로">▼</button>'+
+        '<button class="qmini qord" data-ord="a" data-first="'+(i===0?1:0)+'" data-last="'+(i===q.length-1?1:0)+'" data-act="q:up" data-q="'+item.id+'"'+(i===0?' disabled':'')+' aria-label="앞 순서로">▲</button>'+
+        '<button class="qmini qord" data-ord="b" data-first="'+(i===0?1:0)+'" data-last="'+(i===q.length-1?1:0)+'" data-act="q:dn" data-q="'+item.id+'"'+(i===q.length-1?' disabled':'')+' aria-label="뒤 순서로">▼</button>'+
         '<button class="qmini del" data-act="q:del" data-q="'+item.id+'" aria-label="삭제">✕</button>'+
       '</span>'+
     '</div>';
@@ -3811,16 +3952,44 @@ function renderQueue(){
 }
 
 /* ---------- v2.4.2 ① 세로 기둥 대기판(넓은 슬롯 ≥520px) — 대기 1 이 코트 바로 옆(방향 자동 반전) ---------- */
+/* v2.4.4 — 넓은 기둥에서 순서 이동 버튼을 ◀ ▶ 좌우 삼각형으로(방향 일치):
+   · 왼쪽 버튼 = ◀ · 오른쪽 버튼 = ▶
+   · 코트가 오른쪽(qrev · row-reverse · 오른쪽 끝 = 대기 1): ▶ = 코트 쪽 = 앞 순서(q:up) · ◀ = 뒤 순서(q:dn)
+   · 코트가 왼쪽(row · 왼쪽 끝 = 대기 1): ◀ = 코트 쪽 = 앞 순서(q:up) · ▶ = 뒤 순서(q:dn)
+   · 좁은 목록(<520px)은 기존 ▲ ▼ 그대로 */
+function qcolsArrowsSync(el, wide, rev){
+  var bs = el.querySelectorAll('.qmini.qord');
+  /* v2.4.4 — ◀ ▶ 는 VS15(\uFE0E)를 붙여 컬러 이모지가 아닌 글자 삼각형으로 그린다(▲ ▼ 와 같은 결) */
+  var GL = '\u25C0\uFE0E', GR = '\u25B6\uFE0E';
+  for (var i=0;i<bs.length;i++){
+    var b = bs[i], a = b.getAttribute('data-ord') === 'a';
+    var first = b.getAttribute('data-first') === '1', last = b.getAttribute('data-last') === '1';
+    var act, glyph, dis;
+    if (wide){
+      if (a){ glyph = GL; act = rev ? 'q:dn' : 'q:up'; dis = rev ? last : first; }
+      else  { glyph = GR; act = rev ? 'q:up' : 'q:dn'; dis = rev ? first : last; }
+    } else {
+      if (a){ glyph = '▲'; act = 'q:up'; dis = first; }
+      else  { glyph = '▼'; act = 'q:dn'; dis = last; }
+    }
+    if (b.textContent !== glyph) b.textContent = glyph;
+    if (b.getAttribute('data-act') !== act) b.setAttribute('data-act', act);
+    b.disabled = !!dis;
+    var al = (act === 'q:up') ? '앞 순서로' : '뒤 순서로';
+    if (b.getAttribute('aria-label') !== al) b.setAttribute('aria-label', al);
+  }
+}
 function queueColsSync(){
   var el = $('#qlist'), qp = document.querySelector('.qpanel'), pc = document.querySelector('.p-court');
   if (!el || !qp || !pc) return;
   var wide = qp.clientWidth >= 520;
-  if (!wide){ el.classList.remove('qcols','qrev'); return; }
+  if (!wide){ qcolsArrowsSync(el, false, false); el.classList.remove('qcols','qrev'); return; }
   var qr = qp.getBoundingClientRect(), cr = pc.getBoundingClientRect();
   /* 코트 패널이 오른쪽에 있으면 row-reverse(대기 1 이 오른쪽 끝·코트 옆) · 왼쪽이면 row(대기 1 이 왼쪽 끝) */
   var rev = (cr.left + cr.width / 2) > (qr.left + qr.width / 2) + 8;
   el.classList.add('qcols');
   el.classList.toggle('qrev', rev);
+  qcolsArrowsSync(el, true, rev);
   if (el.hidden) return;
   qcolsScrollHome(el, qp);
 }
@@ -4236,7 +4405,8 @@ function renderModal(){
       { k:'v:i', label:'ㅣ', cls:'vow' }, { k:'v:dot', label:'·', cls:'vow' }, { k:'v:line', label:'ㅡ', cls:'vow' },
       { k:'c0', label:'ㄱㅋ', cls:'cons' }, { k:'c1', label:'ㄴㄹ', cls:'cons' }, { k:'c2', label:'ㄷㅌ', cls:'cons' },
       { k:'c3', label:'ㅂㅍ', cls:'cons' }, { k:'c4', label:'ㅅㅎ', cls:'cons' }, { k:'c5', label:'ㅈㅊ', cls:'cons' },
-      { k:'c6', label:'ㅇㅁ', cls:'cons' }, { k:'bs', label:'⌫ 지움', cls:'del' }, { k:'clr', label:'초기화', cls:'clr' }
+      /* v2.4.4 — 맨 아랫줄 순서: [초기화] [ㅇㅁ] [⌫ 지움] (삼성 천지인 정통 위치) */
+      { k:'clr', label:'초기화', cls:'clr' }, { k:'c6', label:'ㅇㅁ', cls:'cons' }, { k:'bs', label:'⌫ 지움', cls:'del' }
     ];
     html = '<div class="ovl top" data-act="ovl:close"><div class="mbox m520 gbox">'+
       '<div class="mhd"><span class="mtitle">+ 1일 입장</span>'+closeBtn+'</div>'+
@@ -4255,6 +4425,22 @@ function renderModal(){
         (kbOn ? '<div class="cjpad" id="guestPad">'+padKeys.map(function(k){ return '<button class="cjk '+k.cls+'" data-act="guest:cj" data-k="'+k.k+'">'+k.label+'</button>'; }).join('')+'</div>' : '')+
       '</div>'+
       '<div class="mfoot"><button class="mbtn" data-act="modal:close">취소</button><button class="mbtn pri" data-act="guest:add">추가</button></div>'+
+    '</div></div>';
+  } else if (m.kind === 'qdel'){
+    /* v2.4.4 — 대기 팀 ✕ 실수 삭제 방지 확인 팝업: 팀 A vs 팀 B 이름 간략 + [취소] [삭제] */
+    var dq = state.today.queue[state.currentVenue] || [], di = -1;
+    for (var qki=0;qki<dq.length;qki++) if (dq[qki].id === m.arg) di = qki;
+    if (di < 0){ closeModal(); return; }
+    var dqp = dq[di].players.map(personSafe);
+    html = '<div class="ovl qdelovl" data-act="ovl:close"><div class="mbox qdelbox" id="qdelBox">'+
+      '<div class="mhd"><span class="mtitle">대기 삭제</span>'+closeBtn+'</div>'+
+      '<div class="mbody qdelbody">'+
+        '<div class="qdelteam"><b class="qa">팀 A</b><span>'+esc(dqp[0].name)+' · '+esc(dqp[1].name)+'</span></div>'+
+        '<div class="qdelvs">VS</div>'+
+        '<div class="qdelteam"><b class="qb">팀 B</b><span>'+esc(dqp[2].name)+' · '+esc(dqp[3].name)+'</span></div>'+
+        '<div class="qdelsub">대기 '+(di+1)+' · 대기열에서 빼겠습니까?</div>'+
+      '</div>'+
+      '<div class="mfoot"><button class="mbtn" data-act="modal:close" id="qdelCancel">취소</button><button class="mbtn danger big" data-act="qdel:ok" data-q="'+esc(m.arg)+'" id="qdelOk">삭제</button></div>'+
     '</div></div>';
   } else if (m.kind === 'guestinfo'){
     var gid = m.arg, g = state.today.attendance[gid];
@@ -4491,6 +4677,13 @@ function qDel(qid){
   var i = -1; for (var k=0;k<q.length;k++) if (q[k].id === qid) i = k;
   if (i < 0) return;
   q.splice(i, 1); save(); render(); toast('대기 삭제');
+}
+/* v2.4.4 — 대기 팀 ✕ 실수 삭제 방지: 바로 지우지 않고 [취소] [삭제] 확인 팝업 */
+function qDelAsk(qid){
+  var v = state.currentVenue, q = state.today.queue[v] || [];
+  var i = -1; for (var k=0;k<q.length;k++) if (q[k].id === qid) i = k;
+  if (i < 0) return;
+  openModal('qdel', qid, { idx:i });
 }
 function regRestBlock(id){
   var a = state.today.attendance[id], md = moodOf(a);
@@ -4789,7 +4982,8 @@ function handleAct(act, el, ev){
     case 'q:go': qGo(el.getAttribute('data-q')); break;
     case 'q:up': qMove(el.getAttribute('data-q'), -1); break;
     case 'q:dn': qMove(el.getAttribute('data-q'), 1); break;
-    case 'q:del': qDel(el.getAttribute('data-q')); break;
+    case 'q:del': qDelAsk(el.getAttribute('data-q')); break;
+    case 'qdel:ok': { var qdid = (ui.modal && ui.modal.kind === 'qdel') ? ui.modal.arg : null; if (qdid){ closeModal(); qDel(qdid); } break; }
     case 'cp:pick': if (ui.modal && ui.modal.kind === 'courtpick') qAssign(ui.modal.arg, Number(el.getAttribute('data-n'))); break;
     case 'reg:open':
       if (ui.regInline){ inlineRegClose(); break; }   /* 인라인 트레이가 열려 있으면 버튼을 다시 누르면 취소 토글 */
