@@ -173,7 +173,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .tmeta .l1{font-size:10.5px;font-weight:900;letter-spacing:-.03em;opacity:.98;display:inline-flex;align-items:center;gap:2px}
 .em{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:12px;line-height:1;display:inline-block}
 .tmeta .l2{font-size:10.5px;font-weight:800;letter-spacing:-.03em;opacity:.84}
-/* 상태 태그(혼복·빡센 게임·쉴게요·먼저 갈게요 + 🏸 셔틀콕 냄) — 이름(왼)과 급수·나이대(오른) 사이 중앙.
+/* 상태 태그(혼복·빡센 게임·쉴게요 + 🏸 셔틀콕 냄) — 이름(왼)과 급수·나이대(오른) 사이 중앙.
    오른쪽 급수·나이대는 항상 그대로 보인다. 🏸 와 상태가 함께 켜지면 `🏸 혼복` 처럼 둘 다 한 알약에 표시 */
 .ttag{flex:1 1 auto;min-width:0;display:flex;justify-content:center;align-items:center;overflow:hidden}
 .ttag b{display:inline-block;max-width:100%;height:22px;line-height:22px;padding:0 4px;border-radius:7px;background:rgba(255,255,255,.26);
@@ -388,7 +388,8 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 /* 회원 카드 팝업 */
 .pbtn{height:54px;border-radius:14px;background:#F1F3F7;color:#334155;font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .pbtn.on{background:#E6F8F1;color:#0A6B4E;box-shadow:inset 0 0 0 2px #0EA57A}
-.pgrid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* 상태 버튼 한 줄 3개 — 혼복 · 빡센 게임 · 쉴게요 (v1.5: '먼저 갈게요' 삭제) */
+.pgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 
 /* 경기 종료 모달 */
 .endteams{display:flex;flex-direction:column;gap:10px;padding:4px 0}
@@ -428,7 +429,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
    1) 안 잡은 사람(바로 등록 가능) = 진한 파랑/보라(#2276C3·#9333A8) + 흰 굵은 글씨
    2) 대기 중(대N) = 선명한 중간 톤 + 또렷한 테두리 + 대N 배지
    3) 경기 중 = 연한 파스텔 + 어두운 글씨 + 경기 중 배지
-   4) 쉴게요·먼저 갈게요 = 회색 비활성 + 상태 라벨 + 등록 불가(선택 차단) */
+   4) 쉴게요 = 회색 비활성 + 상태 라벨 + 등록 불가(선택 차단) */
 .regcand.free.m{background:#2276C3;border-color:#1B5FB0;color:#FFFFFF;box-shadow:0 4px 10px -5px rgba(34,118,195,.65)}
 .regcand.free.f{background:#9333A8;border-color:#7E2A90;color:#FFFFFF;box-shadow:0 4px 10px -5px rgba(147,51,168,.6)}
 .regcand.free .rcn,.regcand.free .rcs{color:#FFFFFF}
@@ -444,7 +445,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .regcand.live.f .rcn{color:#4A1B5C}
 .regcand.live .rcs{color:#4B6380}
 .regcand.live.f .rcs{color:#6B4D78}
-/* 쉴게요 · 먼저 갈게요 — 회색 비활성(선택 차단) + 상태 라벨 */
+/* 쉴게요 — 회색 비활성(선택 차단) + 상태 라벨 */
 .regcand.rest{background:#ECEFF3;border-color:transparent;filter:grayscale(.5)}
 .regcand.rest .rcn{color:#64748B}
 .regcand.rest .rcs{color:#7C8798}
@@ -724,14 +725,17 @@ var LS_STATE = 'club_queue_state_v1';
 var LS_FB = 'club_queue_fb_config_v1';
 var VENUES = ['A','B','C'];
 var VENUE_NAME = {A:'A체육관', B:'B체육관', C:'C체육관'};
-var MOODS = ['혼복','빡센 게임','쉴게요','먼저 갈게요'];
+/* v1.5: '먼저 갈게요' 버튼 삭제(퇴장과 중복) — 상태 버튼은 혼복·빡센 게임·쉴게요 3개.
+   예전 저장 데이터에 mood:'먼저 갈게요' 가 남아 있어도 오류·차단 없이 '일반 상태(아무 상태 없음)'로 취급한다(moodOf 가 무시). */
+var MOODS = ['혼복','빡센 게임','쉴게요'];
+function moodOf(a){ var md = a && a.mood; return (MOODS.indexOf(md) >= 0) ? md : null; }
 var GRADES = ['S','A','B','C','D','E'];
 var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
 var PRESETS = [[1,2],[1,3],[2,2],[2,3],[2,4]];
-var APP_VERSION = 'v1.4.0';
+var APP_VERSION = 'v1.5.0';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -899,7 +903,7 @@ function normalizeState(raw){
   if (td.attendance && typeof td.attendance === 'object'){
     Object.keys(td.attendance).forEach(function(id){
       var a = td.attendance[id]; if (!a || typeof a !== 'object') return;
-      var o = { inAt:Number(a.inAt)||Date.now(), shuttle:!!a.shuttle, mood:(MOODS.indexOf(a.mood)>=0?a.mood:null) };
+      var o = { inAt:Number(a.inAt)||Date.now(), shuttle:!!a.shuttle, mood:moodOf(a) }; /* '먼저 갈게요' 등 예전 값은 null 로 무시 */
       if (a.guest && typeof a.guest === 'object'){
         o.guest = { name:String(a.guest.name||'').slice(0,12), grade:GRADES.indexOf(a.guest.grade)>=0?a.guest.grade:'C', age:normGuestAge(a.guest.age), gender:(a.guest.gender==='f'?'f':'m') };
       }
@@ -1366,9 +1370,51 @@ function doneToday(id){
   }
   return n;
 }
-/* '안 잡은 사람': 지금 코트에서 경기 중이 아니고, 게임 대기 줄에도 없고, 쉴게요·먼저 갈게요 상태가 아닌 사람.
-   오늘 이미 경기를 했는지(완료 경기 수)는 따지지 않는다. */
-function isRestMood(mood){ return mood === '쉴게요' || mood === '먼저 갈게요'; }
+/* v1.5 동적 대기 순서 — '출석·대기 명단'(전체/안 잡은 사람)과 '게임 등록' 팝업(전체/안 잡은 사람/남/여)에만 적용.
+   '출석' 탭은 이름 찾기용이라 기존 고정 정렬(cmpPerson) 그대로 둔다.
+   우선순위:
+     1) 바로 뽑을 수 있는 사람 우선 — 가능(대기 포함) 0 → 경기 중 1 → 쉴게요 2
+     2) 완료 경기 수(완) 적은 순 — 완0 이 맨 위
+     3) 오래 쉰 순 — 오늘 직전 경기 종료 시각(games[].endedAt)이 빠른 순,
+        오늘 경기가 아직 없는 사람(완0)은 출석 입장 시각(attendance[].inAt)이 빠른 순
+     4) 동률이면 기존 기준 cmpPerson (급수 S>A>B>C>D>E → 나이 많은 순 → 가나다순) */
+function waitGroupOf(id){
+  var a = state.today.attendance[id] || {};
+  if (liveOf(id)) return 1;
+  if (moodOf(a) === '쉴게요') return 2;
+  return 0;
+}
+/* 오늘 경기 기록에서 사람별 [완료 경기 수, 직전 경기 종료 시각] — 화면의 '완'(doneToday)과 같은 경기 집합 */
+function todayGameInfo(id){
+  var k = state.today.key, n = 0, lastEnd = 0;
+  for (var i=0;i<state.games.length;i++){
+    var g = state.games[i]; if (g.dayKey !== k) continue;
+    if (!((g.a||[]).some(function(p){ return p.id===id; }) || (g.b||[]).some(function(p){ return p.id===id; }))) continue;
+    n++;
+    var t = Number(g.endedAt) || Number(g.startedAt) || 0;
+    if (t > lastEnd) lastEnd = t;
+  }
+  var a = state.today.attendance[id] || {};
+  return { n:n, lastEnd:lastEnd, inAt:Number(a.inAt)||0 };
+}
+/* sort 용 비교 함수 만들기 — 한 번 렌더할 때 사람별 값을 미리 구해 둔다 */
+function waitSorter(){
+  var m = {};
+  attIds().forEach(function(id){ m[id] = todayGameInfo(id); });
+  return function(a, b){
+    var ga = waitGroupOf(a.id), gb = waitGroupOf(b.id);
+    if (ga !== gb) return ga - gb;
+    var ia = m[a.id] || todayGameInfo(a.id), ib = m[b.id] || todayGameInfo(b.id);
+    if (ia.n !== ib.n) return ia.n - ib.n;
+    var wa = ia.n > 0 ? (ia.lastEnd || ia.inAt) : ia.inAt;
+    var wb = ib.n > 0 ? (ib.lastEnd || ib.inAt) : ib.inAt;
+    if (wa !== wb) return wa - wb;
+    return cmpPerson(a, b);
+  };
+}
+/* '안 잡은 사람': 지금 코트에서 경기 중이 아니고, 게임 대기 줄에도 없고, 쉴게요 상태가 아닌 사람.
+   오늘 이미 경기를 했는지(완료 경기 수)는 따지지 않는다. (예전 '먼저 갈게요' 값은 moodOf 가 무시 → 일반 상태) */
+function isRestMood(mood){ return mood === '쉴게요'; }
 function isFree(id){ var a = state.today.attendance[id]; return queueEntriesOf(id).length===0 && !liveOf(id) && !(a && isRestMood(a.mood)); }
 /* ---------- 레슨 코트 (설정 탭에서만 켜고 끈다) ---------- */
 function lessonMapOf(v){
@@ -1526,16 +1572,17 @@ function renderCourts(){
   el.innerHTML = html;
 }
 
-/* 이름카드 중앙 상태 알약 — 🏸(셔틀콕 냄)과 상태(혼복·빡센 게임·쉴게요·먼저 갈게요)는 함께 켜질 수 있고, 둘 다 보여 준다 */
+/* 이름카드 중앙 상태 알약 — 🏸(셔틀콕 냄)과 상태(혼복·빡센 게임·쉴게요)는 함께 켜질 수 있고, 둘 다 보여 준다.
+   상태는 moodOf 로 읽어 예전 '먼저 갈게요' 값은 표시하지 않는다(일반 상태). */
 function tileTagHtml(a){
-  var sh = !!(a && a.shuttle), md = (a && a.mood) ? a.mood : '';
+  var sh = !!(a && a.shuttle), md = moodOf(a) || '';
   if (!sh && !md) return '';
   return '<b'+(sh?' title="셔틀콕 냄"':'')+'>'+(sh?'<i class="em">🏸</i>'+(md?' ':''):'')+esc(md)+'</b>';
 }
 function rosterTileHtml(id){
   var p = personSafe(id), a = state.today.attendance[id] || {};
   var live = !!liveOf(id), dn = doneToday(id), qn = queueEntriesOf(id).length;
-  var rest = a.mood === '쉴게요';
+  var rest = isRestMood(moodOf(a));
   var cls = rest ? 'rest' : (p.gender==='f' ? 'f' : 'm');
   var ab = ageBand(p.age);
   /* [이름(왼쪽)] — [상태 태그(중앙: 🏸 · 혼복 · 🏸 혼복 …)] — [급수·나이대 / 완·대(오른쪽)] : 상태가 있어도 급수·나이대가 항상 보인다 */
@@ -1561,9 +1608,10 @@ function renderRoster(){
     el.innerHTML = '<div class="rempty">'+(ui.rosterTab==='free' ? '모두 게임 잡음' : '출석 없음')+'</div>';
     return;
   }
-  /* 좌(남자) / 우(여자) 반반 — 각 열 안은 급수 → 나이 많은 순 → 이름 가나다순 */
-  var men = show.filter(function(p){ return p.gender !== 'f'; }).sort(cmpPerson);
-  var women = show.filter(function(p){ return p.gender === 'f'; }).sort(cmpPerson);
+  /* 좌(남자) / 우(여자) 반반 — 각 열 안은 v1.5 동적 대기 순서(가능 → 경기 중 → 쉴게요 · 완 적은 순 · 오래 쉰 순 · 급수/나이/가나다) */
+  var sorter = waitSorter();
+  var men = show.filter(function(p){ return p.gender !== 'f'; }).sort(sorter);
+  var women = show.filter(function(p){ return p.gender === 'f'; }).sort(sorter);
   var colHtml = function(label, cls, list){
     return '<div class="rcolbox"><div class="rcolhd"><b class="'+cls+'">'+label+'</b><em>'+list.length+'</em></div>'+
       '<div class="rgrid">'+(list.length ? list.map(function(p){ return rosterTileHtml(p.id); }).join('') :
@@ -1791,7 +1839,7 @@ function renderSet(){
     '<div class="scard" id="lessonCard">'+
       '<div class="srow"><span class="slbl">레슨 코트</span><span class="sval'+(ll.length?' amber':'')+'" id="lessonSval">'+(ll.length ? ll.join('·')+'코트 레슨중' : '없음')+'</span></div>'+
       '<div class="lessonrow">'+lessonBtns+'</div>'+
-      '<div class="lshelp">켜진 코트는 대기판에 <b>레슨중</b> 배지로 표시되고, <b>빈 코트</b> 집계와 <b>경기 진행</b> 대상에서 빠집니다. 지금 경기 중인 코트는 켤 수 없습니다.</div>'+
+      '<div class="lshelp">켜진 코트는 대기판에 <b>레슨중</b> 푯말로 표시되고, <b>빈 코트</b> 집계와 <b>경기 진행</b> 대상에서 빠집니다. 지금 경기 중인 코트는 켤 수 없습니다.</div>'+
     '</div>'+
     '<div class="scard"><div class="srow"><span class="slbl">🌙 새벽 3시 자동 리셋</span><span class="sval" id="nextReset">다음 03:00</span></div></div>'+
     '<div class="scard"><div class="srow"><span class="slbl">데이터</span><div class="sbtnrow">'+
@@ -1848,16 +1896,17 @@ function guestPrevHtml(g){
    ① 안 잡은 사람(바로 등록 가능) = 진한 파랑/보라 + 흰 굵은 글씨(free)
    ② 대기 중(대N) = 선명한 중간 톤 + 대N 배지(wait)
    ③ 경기 중 = 연한 파스텔 + 어두운 글씨 + 경기 중 배지(live)
-   ④ 쉴게요·먼저 갈게요 = 회색 비활성 + 상태 라벨 + 등록 불가(rest, 선택 차단) */
+   ④ 쉴게요 = 회색 비활성 + 상태 라벨 + 등록 불가(rest, 선택 차단) */
 function regCandHtml(id){
   var p = personSafe(id), a = state.today.attendance[id] || {};
   var selIx = ui.regSel.indexOf(id), on = selIx >= 0;
   var live = !!liveOf(id), dn = doneToday(id), qn = queueEntriesOf(id).length;
-  var rest = isRestMood(a.mood);
+  var md = moodOf(a); /* 예전 '먼저 갈게요' 값은 무시 */
+  var rest = isRestMood(md);
   var stt = rest ? 'rest' : (live ? 'live' : (qn ? 'wait' : 'free'));
   var tags = '';
   if (a.shuttle) tags += '<i class="rte">🏸 셔틀콕</i>';
-  if (a.mood) tags += '<i class="'+(rest?'rtx':'rt'+(a.mood==='혼복'?'m':'f'))+'">'+esc(a.mood)+'</i>';
+  if (md) tags += '<i class="'+(rest?'rtx':'rt'+(md==='혼복'?'m':'f'))+'">'+esc(md)+'</i>';
   if (rest) tags += '<i class="rtx">등록 불가</i>';
   return '<button class="regcand '+(p.gender==='f'?'f':'m')+' '+stt+(on?' on':'')+'" data-act="reg:pick" data-id="'+id+'"'+(rest?' aria-disabled="true"':'')+'>'+
     (on ? '<span class="ord">'+(selIx+1)+'</span>' : '')+
@@ -1895,7 +1944,7 @@ function renderModal(){
       '<div class="mhd"><span class="mtitle">'+esc(gp.name)+' <em>'+esc(gp.grade)+(ageBand(gp.age)?' · '+esc(ageBand(gp.age)):'')+' · '+(gp.gender==='f'?'여':'남')+'</em></span>'+closeBtn+'</div>'+
       '<div class="mbody">'+
         '<button class="pbtn'+(g.shuttle?' on':'')+'" data-act="tile:shuttle" data-id="'+gid+'">🏸 셔틀콕 냄</button>'+
-        '<div class="pgrid2">'+MOODS.map(function(md){ return '<button class="pbtn'+(g.mood===md?' on':'')+'" data-act="tile:mood" data-id="'+gid+'" data-m="'+md+'">'+md+'</button>'; }).join('')+'</div>'+
+        '<div class="pgrid3">'+MOODS.map(function(md){ return '<button class="pbtn'+(moodOf(g)===md?' on':'')+'" data-act="tile:mood" data-id="'+gid+'" data-m="'+md+'">'+md+'</button>'; }).join('')+'</div>'+
       '</div>'+
       '<div class="mfoot"><button class="mbtn danger" data-act="guest:leave" data-id="'+gid+'">퇴장</button><button class="mbtn" data-act="modal:close">닫기</button></div>'+
     '</div></div>';
@@ -1906,7 +1955,7 @@ function renderModal(){
       '<div class="mhd"><span class="mtitle">'+esc(tp.name)+' <em>'+esc(tp.grade)+(ageBand(tp.age)?' · '+esc(ageBand(tp.age)):'')+' · '+(tp.gender==='f'?'여':'남')+'</em></span>'+closeBtn+'</div>'+
       '<div class="mbody">'+
         '<button class="pbtn'+(ta.shuttle?' on':'')+'" data-act="tile:shuttle" data-id="'+tid+'">🏸 셔틀콕 냄</button>'+
-        '<div class="pgrid2">'+MOODS.map(function(md){ return '<button class="pbtn'+(ta.mood===md?' on':'')+'" data-act="tile:mood" data-id="'+tid+'" data-m="'+md+'">'+md+'</button>'; }).join('')+'</div>'+
+        '<div class="pgrid3">'+MOODS.map(function(md){ return '<button class="pbtn'+(moodOf(ta)===md?' on':'')+'" data-act="tile:mood" data-id="'+tid+'" data-m="'+md+'">'+md+'</button>'; }).join('')+'</div>'+
       '</div>'+
       '<div class="mfoot"><button class="mbtn danger" data-act="tile:leave" data-id="'+tid+'">퇴장</button><button class="mbtn" data-act="modal:close">닫기</button></div>'+
     '</div></div>';
@@ -1943,7 +1992,7 @@ function renderModal(){
       if (ui.regFilter === 'f') return p.gender === 'f';
       return true;
     });
-    /* 게임 등록 후보도 좌(남) / 우(여) 반반 + 급수(S>A>B>C>D>E) → 나이 많은 순 → 가나다순.
+    /* 게임 등록 후보도 좌(남) / 우(여) 반반 + v1.5 동적 대기 순서(가능 → 경기 중 → 쉴게요 · 완 적은 순 · 오래 쉰 순 · 급수/나이/가나다).
        남/여 필터를 고른 때는 한 성별만 고르는 것이므로 한 열로 넓게 보여 준다. */
     var oneGender = (ui.regFilter === 'm' || ui.regFilter === 'f');
     var candCol = function(label, cls, list){
@@ -1951,11 +2000,12 @@ function renderModal(){
       return '<div class="regcolwrap">'+(oneGender ? '' : '<div class="regcolhd"><b class="'+cls+'">'+label+'</b><em>'+list.length+'</em></div>')+'<div class="regcands">'+body+'</div></div>';
     };
     var candHtml = '';
+    var regSorter = waitSorter();
     if (oneGender){
-      candHtml = candCol('', '', cands.slice().sort(cmpPerson));
+      candHtml = candCol('', '', cands.slice().sort(regSorter));
     } else {
-      var cMen = cands.filter(function(p){ return p.gender !== 'f'; }).sort(cmpPerson);
-      var cWomen = cands.filter(function(p){ return p.gender === 'f'; }).sort(cmpPerson);
+      var cMen = cands.filter(function(p){ return p.gender !== 'f'; }).sort(regSorter);
+      var cWomen = cands.filter(function(p){ return p.gender === 'f'; }).sort(regSorter);
       candHtml = candCol('남','cm',cMen) + candCol('여','cf',cWomen);
     }
     var fbtn = function(f, label){ return '<button class="regfbtn'+(ui.regFilter===f?' on':'')+'" data-act="reg:filter" data-f="'+f+'">'+label+'</button>'; };
@@ -2094,12 +2144,12 @@ function qDel(qid){
   q.splice(i, 1); save(); render(); toast('대기 삭제');
 }
 function regRestBlock(id){
-  var a = state.today.attendance[id];
-  if (a && isRestMood(a.mood)){ toast(personSafe(id).name+' '+a.mood+' 상태 · 게임 등록 불가'); return true; }
+  var a = state.today.attendance[id], md = moodOf(a);
+  if (isRestMood(md)){ toast(personSafe(id).name+' '+md+' 상태 · 게임 등록 불가'); return true; }
   return false;
 }
 function regPick(id){
-  /* 쉴게요 · 먼저 갈게요 상태는 게임 등록 선택 차단 */
+  /* 쉴게요 상태는 게임 등록 선택 차단 (예전 '먼저 갈게요' 값은 일반 상태로 무시) */
   if (regRestBlock(id)) return;
   var i = ui.regSel.indexOf(id);
   if (i >= 0) ui.regSel.splice(i, 1);
@@ -2337,7 +2387,7 @@ function handleAct(act, el, ev){
     case 'reg:submit': regSubmit(); break;
     case 'tile:tap': openModal('tile', el.getAttribute('data-id')); break;
     case 'tile:shuttle': (function(){ var a = state.today.attendance[el.getAttribute('data-id')]; if (a){ a.shuttle = !a.shuttle; save(); render(); } })(); break;
-    case 'tile:mood': (function(){ var a = state.today.attendance[el.getAttribute('data-id')]; if (a){ var md = el.getAttribute('data-m'); a.mood = (a.mood === md) ? null : md; save(); render(); } })(); break;
+    case 'tile:mood': (function(){ var a = state.today.attendance[el.getAttribute('data-id')]; if (a){ var md = el.getAttribute('data-m'); a.mood = (moodOf(a) === md) ? null : md; save(); render(); } })(); break;
     case 'tile:leave': leavePerson(el.getAttribute('data-id')); break;
     case 'att:toggle': toggleAttend(el.getAttribute('data-id')); break;
     case 'member:add': openModal('member', null, { id:null, name:'', grade:'C', age:'', gender:'m', arm:false }); break;
