@@ -1409,7 +1409,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
-var APP_VERSION = 'v2.4.6';
+var APP_VERSION = 'v2.4.7';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -2044,11 +2044,20 @@ function liveOf(id){
   }
   return null;
 }
+/* v2.4.7 — 대기 카드에서 [빈칸](ui.qblanks)으로 빠진 슬롯의 선수는 '대기 중'으로 세지 않는다.
+   → 이름을 툭 터치해 [빈칸]으로 뺀 선수가 즉시 '안 잡은 사람' 목록·숫자(N)에 다시 나타나고,
+     예약N 배지와 게임 등록 후보의 대N 에서도 빠진다(다른 활성 대기 카드에 들어 있으면 그 카드는 그대로 세어 계속 대기 중).
+   · waitSince / waitPausedMs 는 건드리지 않는다(원래 기다린 시간 그대로 유지). */
 function queueEntriesOf(id){
   var out = [], q = state.today.queue;
   for (var i=0;i<VENUES.length;i++){
     var v = VENUES[i], list = q[v] || [];
-    for (var j=0;j<list.length;j++) if (list[j].players.indexOf(id) >= 0) out.push({ venue:v, idx:j, id:list[j].id });
+    for (var j=0;j<list.length;j++){
+      var it = list[j];
+      for (var s=0;s<it.players.length;s++){
+        if (it.players[s] === id && !qblankHas(it.id, s)) out.push({ venue:v, idx:j, id:it.id, slot:s });
+      }
+    }
   }
   return out;
 }
@@ -5195,7 +5204,14 @@ function magnetTileTap(id){
     /* (a) 빈칸으로 빠져 있는 그 선수를 다시 터치 → 빈칸 되돌리기(복귀) */
     for (var bi=ui.qblanks.length-1; bi>=0; bi--){
       var b0 = ui.qblanks[bi], it0 = null; for (var k0=0;k0<q.length;k0++) if (q[k0].id === b0.qid) it0 = q[k0];
-      if (it0 && it0.players[b0.slot] === id){ qblankRemove(b0.qid, b0.slot); renderBoard(); return; }
+      if (it0 && it0.players[b0.slot] === id){
+        /* v2.4.7 — [빈칸]으로 빠졌던 선수를 '안 잡은 사람' 목록에서 툭 터치 → 빈칸으로 되돌아오며 카드가 0.2s 뒤 3번 반짝(qflash) */
+        qblankRemove(b0.qid, b0.slot);
+        ui.queueFlash = { id:b0.qid, until:Date.now() + 3200 };
+        renderBoard();
+        queueFlashShow(b0.qid);
+        return;
+      }
     }
     var last = qblankLast(), it = null; for (var k=0;k<q.length;k++) if (q[k].id === last.qid) it = q[k];
     if (it){
