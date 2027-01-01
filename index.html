@@ -66,7 +66,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .cntpill.k{background:#0EA57A;font-family:"KR";font-weight:900;font-size:14px;letter-spacing:-.01em;padding:0 10px}
 
 /* ============ 경기 코트 ============ */
-/* v1.9 — 코트 카드는 어느 배치에서든 같은 실제 배드민턴 코트 비율(세로 1:1.651 · 가로 1.651:1)을 지킨다.
+/* v1.9 — 코트 카드는 어느 배치에서든 같은 비율을 지킨다. v1.9.1 밀착 규격: 세로 1:2.151(634:1364) · 가로 2.151:1.
    · 기본 자동 배치: 왼쪽 기준 정렬(justify-content:start), 칸에 맞는 카드 크기는 layoutCourts() 가 계산한다.
    · 미세조정(자유 배치): 저장된 좌표/상자가 그대로 유지되고, 그 상자 안에 비율을 지킨 카드를 가운데 맞춰 그린다.
    · 카드 글자 크기 변수(--cf 이름 · --tf 진행시간 · --lf 코트번호 · --ef 빈코트 · --nf 모서리 번호)도
@@ -81,25 +81,31 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .crt.h{flex-direction:row;align-items:center;justify-content:center;gap:var(--hgap);padding:var(--ptop) var(--cpx) 6px}
 .crt.live:active{filter:brightness(1.06)}
 .crt.fpos{position:absolute;margin:0}
-/* 복식 코트 라인 — 실제 코트 비율(13.4m×6.1m = 610×1340) 그대로 그리고, viewBox 에 좌우 125·상하 40 여백을 둔
-   같은 비율의 상자에 preserveAspectRatio="xMidYMid meet" 로 그린다 → 카드가 커지든 작아지든 선 비율 100% 고정.
-   바깥 경계선 = .out 사각형(복식 사이드라인·베이스라인), 단식 사이드라인(46/564), 복식 롱서비스라인(76/1264),
-   쇼트서비스라인(472/868), 센터라인, 중앙 점선 넷 */
+/* 복식 코트 라인 — 실제 코트 비율(13.4m×6.1m = 610×1340) 그대로 그리고, v1.9.1 부터는 사방 여백 12단위만 둔
+   viewBox(-12 -12 634 1364 = 카드 비율 1:2.151)에 preserveAspectRatio="xMidYMid meet" 로 그린다 → 카드가 커지든 작아지든 선 비율 100% 고정.
+   v1.9.1 — 단식 사이드라인(x=46·564) · 중앙 네트 점선 삭제: 외곽 복식 라인 · 복식 롱 서브 라인(76·1264) · 숏 서비스 라인(472·868) ·
+   센터라인만 남긴 깔끔한 복식 코트 그림(외곽선이 카드 경계에 바짝 붙어 얇은 초록 테두리만 보인다). */
 .cl-svg{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .cl-svg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cl-svg line{stroke:#FFFFFF;stroke-width:1.7;stroke-opacity:.62;vector-effect:non-scaling-stroke;stroke-linecap:butt}
-.cl-svg line.sg{stroke-width:1.4;stroke-opacity:.5}
-.cl-svg line.net{stroke-width:2.8;stroke-opacity:.9;stroke-dasharray:var(--ndash,10px) calc(var(--ndash,10px) * .8)}
 .cl-svg rect.out{fill:none;stroke:#FFFFFF;stroke-width:1.6;stroke-opacity:.9;vector-effect:non-scaling-stroke}
 /* v1.9 — 진행 시간(04:36)을 크고 또렷하게. 바깥 3px 코트색 링을 없애 코트 상단 선이 타이머 옆까지 끊기지 않고 이어진다 */
 .tm{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:3;
   height:calc(var(--tf) * 1.55);padding:0 calc(var(--tf) * .42);border-radius:calc(var(--tf) * .36);display:inline-flex;align-items:center;
   background:#0B1524;color:#FFFFFF;font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:var(--tf);line-height:1;letter-spacing:.02em;white-space:nowrap;
   box-shadow:0 1px 3px rgba(0,0,0,.28);font-variant-numeric:tabular-nums}
+/* v1.9.1 — 세로 코트 진행 시간: 타이머 윗변을 상단 복식 롱 서비스 라인(y=76)에 걸친다 → (76+12)/1364 = 6.4516% (renderCourts 가 --tm-top 으로 넣는다) */
+.crt:not(.h) .tm{top:var(--tm-top,8.169%)}
 /* v1.8 — 선수 이름 칩은 이름 길이에 딱 맞춘다(fit-content + 일정한 패딩). 각 칸 가로 정중앙, 아주 긴 이름만 말줄임.
    v1.9 — 글자 크기를 카드 폭에 맞춰 1.3~1.4배 크게(--cf). 위 팀·아래 팀은 코트 위·아래 끝이 아니라 중앙(네트) 쪽으로 모아 배치한다. */
 .cteam{position:relative;display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:3px;z-index:2;min-width:0}
 .crt.h .cteam{grid-template-columns:1fr;gap:3px}
+/* v1.9.1 — 세로 코트: 위·아래 팀 이름 칩의 세로 중심을 숏 서비스 라인에 걸친다.
+   SVG viewBox(세로 -12~1352, 길이 1364) 기준 상단 숏 서비스 라인 y=472 → (472+12)/1364 = 35.4839%,
+   하단 숏 서비스 라인 y=868 → (868+12)/1364 = 64.5161%. (renderCourts 가 --srv-top/--srv-bot 으로 넣는다 · 가로 코트는 기존 가운데 배치 그대로) */
+.crt:not(.h) .cteam{position:absolute;left:var(--cpx);right:var(--cpx)}
+.crt:not(.h) .cteam.top{top:var(--srv-top,36.056%);transform:translateY(-50%)}
+.crt:not(.h) .cteam.bot{top:var(--srv-bot,63.944%);transform:translateY(-50%)}
 .cchip{min-width:0;width:fit-content;max-width:100%;justify-self:center;height:calc(var(--cf) * 2);border-radius:calc(var(--cf) * .42);display:flex;align-items:center;justify-content:center;padding:0 .42em;
   color:#FFFFFF;font-size:var(--cf);font-weight:900;letter-spacing:-.055em;white-space:nowrap;line-height:1;
   box-shadow:0 1px 3px rgba(0,0,0,.22);overflow:hidden}
@@ -117,8 +123,6 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 /* 빈 코트도 경기 코트와 같은 복식 코트 라인 그림을 그대로 그리고, 바탕만 차분한 톤 + 선은 녹회색으로 둔다 */
 .crt.empty .cl-svg rect.out{stroke:#9DBAA9;stroke-opacity:1}
 .crt.empty .cl-svg line{stroke:#8FAD9C;stroke-opacity:.95}
-.crt.empty .cl-svg line.sg{stroke-opacity:.8}
-.crt.empty .cl-svg line.net{stroke:#7C9C8A;stroke-opacity:1}
 /* v1.9 — 빈 코트·레슨 코트의 코트 번호도 배지 박스 없이 글자만(좌상단). z-index:2 로 코트 라인 위 */
 .en{position:absolute;z-index:2;top:calc(var(--nf) * .42);left:calc(var(--nf) * .5);color:#FFFFFF;font-size:var(--nf);font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1;
   text-shadow:0 0 3px #158347,0 0 6px #158347,0 1px 2px rgba(0,0,0,.32)}
@@ -571,9 +575,47 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 @media (max-height:460px) and (orientation:landscape){
   /* v1.9 — 카드 글자 크기는 layoutCourts() 가 카드 크기에서 계산하므로 여기서는 푯말 위치만 맞춘다 */
   #courts .lsign{top:6%;width:42%;max-height:80%}
+  /* v1.9.1 — 밀착 코트(1:2.151)가 휴대폰 가로에서도 읽힐 크기가 되도록 코트 패널을 키운다(46% → 58%) */
+  .p-court{flex:0 0 58%}
 }
 @media (max-width:480px){
   .agegrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* ============ v1.9.1 — 좁은 화면(아이폰 세로 ≤560px · 휴대폰 가로) ============ */
+@media (max-width:560px), (max-height:460px) and (orientation:landscape){
+  /* 코트: 자동 배치(JS)가 코트 패널 가로를 꽉 채우고, 남는 폭은 가운데 정렬 */
+  .courts{justify-content:center}
+  /* 게임 대기: 2열 → 1열(가로 꽉 채움) — [경기 진행]·[▲]·[▼]·[✕] 버튼과 이름·급수·경기 중 배지가 잘리지 않는다 */
+  .qlist{display:flex;flex-direction:column;gap:8px;align-content:stretch}
+  .qd{flex:none;height:auto;min-height:0;max-height:none;padding:7px 8px;gap:7px;border-radius:14px}
+  .qd.first{flex:none}
+  /* 대기 번호(주황 바) 슬림 — 선수 이름·버튼 자리를 넓힌다 */
+  .qnum{width:28px;border-radius:9px;gap:0}
+  .qnum .ql{font-size:10px}
+  .qnum .qn{font-size:19px}
+  .qbody{gap:5px}
+  .qgrid{grid-template-columns:1fr 18px 1fr;grid-template-rows:30px 30px;row-gap:4px}
+  .qchip{font-size:15px;padding:0 5px;border-radius:9px}
+  .qchip.long{font-size:13px}
+  .qchip em{font-size:.7em}
+  .qchip .lv{font-size:10px;padding:1px 4px;margin-left:3px;border-radius:5px}
+  .qact{height:30px;gap:5px}
+  .go{height:30px;font-size:15px;border-radius:9px}
+  .qmini{width:32px;height:30px;font-size:12px;border-radius:9px}
+}
+/* v1.9.1 — 세로 화면: 밀착 코트(1:2.151) 3장이 가로 꽉 차도록 코트 패널을 키운다 (≤360px는 40%, 그 밖은 35.5%) */
+@media (min-width:361px) and (max-width:560px) and (orientation: portrait){
+  .p-court{flex:0 0 35.5%;padding:5px}
+}
+@media (max-width:360px) and (orientation: portrait){
+  .p-court{flex:0 0 40%;padding:5px}
+}
+@media (max-width:360px){
+  .qchip{font-size:14px;padding:0 4px}
+  .qchip.long{font-size:12px}
+  .qchip .lv{font-size:9px;padding:1px 3px;margin-left:2px}
+  .qmini{width:30px}
+  .go{font-size:14px}
 }
 </style>
 </head>
@@ -699,7 +741,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
 var PRESETS = [[1,2],[1,3],[2,2],[2,3],[2,4]];
-var APP_VERSION = 'v1.9.0';
+var APP_VERSION = 'v1.9.1';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -1434,32 +1476,34 @@ function cchipHtml(p){
   return '<span class="cchip '+(p.gender==='f'?'f':'m')+chipCls(p)+'"><span class="cnm">'+esc(p.name)+'</span><em>'+esc(p.grade)+'</em></span>';
 }
 /* 복식 코트 라인 — 실제 코트 비율(13.4m×6.1m = 610×1340) 그대로.
-   v1.9 — viewBox 에 좌우 125·상하 40 여백을 둔 '카드와 같은 비율'의 상자를 두고 preserveAspectRatio="xMidYMid meet" 로 그린다.
+   v1.9 — viewBox 를 '카드와 같은 비율'의 상자로 두고 preserveAspectRatio="xMidYMid meet" 로 그린다(v1.9.1: 사방 여백 12단위 = 634:1364).
    → 카드가 커지든 작아지든(1~6코트·어떤 화면에서도) 선 비율은 100% 고정(늘어나거나 찌그러지지 않는다).
    세로 코트: 위·아래가 베이스라인, 가로 네트 / 가로 코트: 같은 그림을 90° 돌려 왼·오른이 베이스라인, 세로 네트. */
 var CL_LEN = 1340, CL_WID = 610;          /* 코트 안쪽 선 좌표: 길이 1340 · 폭 610 (13.4m × 6.1m) */
-var CL_MGN_LEN = 40, CL_MGN_WID = 125;    /* 여백 — 길이 방향 40 · 폭 방향 125 */
+var CL_TIGHT_MGN = 12;                    /* v1.9.1 정규 규격 — 외곽 엔드라인·복식 사이드라인을 카드 경계에 바짝(카드 폭 약 2~3px 녹색만) → viewBox 634:1364 = 1:2.151 */
+function courtNarrow(){ try { return !!(window.matchMedia && (window.matchMedia('(max-width:560px)').matches || window.matchMedia('(max-height:460px) and (orientation:landscape)').matches)); } catch(e){ return false; } }
+function courtMgns(){ return { len:CL_TIGHT_MGN, wid:CL_TIGHT_MGN }; }
 function courtOrient(){ return (state && state.courtOrientation === 'h') ? 'h' : 'v'; }
-function courtAspect(){ /* 카드 세로/가로 비율 (세로 코트 1420/860 = 1.651 · 가로 코트 860/1420 = 0.606) */
-  var long = CL_LEN + 2*CL_MGN_LEN, short = CL_WID + 2*CL_MGN_WID;
+function courtAspect(){ /* 카드 세로/가로 비율 (세로 코트 1364/634 = 2.151 · 가로 코트 634/1364 = 0.4655) */
+  var m = courtMgns();
+  var long = CL_LEN + 2*m.len, short = CL_WID + 2*m.wid;
   return courtOrient() === 'h' ? (short / long) : (long / short);
 }
 function courtLinesSvg(){
   var h = courtOrient() === 'h';
+  var m = courtMgns();
   var lines = '<rect class="out" x="0" y="0" width="610" height="1340"/>'+
-    '<line class="sg" x1="46" y1="0" x2="46" y2="1340"/>'+
-    '<line class="sg" x1="564" y1="0" x2="564" y2="1340"/>'+
     '<line x1="0" y1="76" x2="610" y2="76"/>'+
     '<line x1="0" y1="1264" x2="610" y2="1264"/>'+
     '<line x1="0" y1="472" x2="610" y2="472"/>'+
     '<line x1="0" y1="868" x2="610" y2="868"/>'+
     '<line x1="305" y1="0" x2="305" y2="472"/>'+
-    '<line x1="305" y1="868" x2="305" y2="1340"/>'+
-    '<line class="net netl" x1="0" y1="670" x2="305" y2="670"/>'+
-    '<line class="net netr" x1="305" y1="670" x2="610" y2="670"/>';
-  var long = CL_LEN + 2*CL_MGN_LEN, short = CL_WID + 2*CL_MGN_WID;
-  var vb = h ? ('-' + CL_MGN_LEN + ' -' + CL_MGN_WID + ' ' + long + ' ' + short)
-             : ('-' + CL_MGN_WID + ' -' + CL_MGN_LEN + ' ' + short + ' ' + long);
+    '<line x1="305" y1="868" x2="305" y2="1340"/>';
+  /* v1.9.1 — 중앙 네트 점선(.netl/.netr)도 삭제: 외곽 복식 라인 · 롱 서브 라인 · 숏 서비스 라인 · 센터라인만 남긴다.
+     ('N코트' 글자만 코트 중앙에 떠 있다) */
+  var long = CL_LEN + 2*m.len, short = CL_WID + 2*m.wid;
+  var vb = h ? ('-' + m.len + ' -' + m.wid + ' ' + long + ' ' + short)
+             : ('-' + m.wid + ' -' + m.len + ' ' + short + ' ' + long);
   return '<div class="cl-svg" aria-hidden="true"><svg viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" focusable="false">'+
     (h ? '<g transform="translate(1340 0) rotate(90)">'+lines+'</g>' : lines)+
   '</svg></div>';
@@ -1484,7 +1528,7 @@ function courtMetrics(cw, ch, orient){
     m.vgap = 0;
   } else {
     m.lf = clampN(cw * 0.092, 8.5, 18);
-    m.cf = clampN((innerW - 3) / 8.24, 8.2, 21);    /* 두 칸(반코트 폭)에 이름+급수+패딩(.42em×2)이 들어가는 최대 크기(실측 칩 폭 ≈ 4.02×글자크기 + 여유) */
+    m.cf = clampN((innerW - 3) / 8.24, 7.0, 21);    /* 두 칸(반코트 폭)에 이름+급수+패딩(.42em×2)이 들어가는 최대 크기(실측 칩 폭 ≈ 4.02×글자크기 + 여유). 320px 초소형만 하한 7px */
     m.tf = clampN(cw * 0.115, 10, 21.5);
     m.ef = clampN(cw * 0.10, 8.5, 17.5);
     m.nf = clampN(cw * 0.088, 8.5, 16.5);
@@ -1496,15 +1540,6 @@ function courtMetrics(cw, ch, orient){
 function clampN(v, a, b){ return Math.max(a, Math.min(b, v)); }
 function applyCourtMetrics(el, cw, ch, orient){
   var m = courtMetrics(cw, ch, orient);
-  /* 경기 중 코트는 가운데 'N코트' 글자가 놓이는 자리에서 네트 점선을 끊는다(글자만 두고도 선이 글자에 붙지 않게) */
-  var nl = el.querySelector('.netl'), nr = el.querySelector('.netr');
-  if (nl && nr){
-    var vbW = orient === 'h' ? (CL_LEN + 2*CL_MGN_LEN) : (CL_WID + 2*CL_MGN_WID);
-    var sc = cw / vbW;
-    var gapU = el.querySelector('.clabel') ? Math.min(296, (m.lf * 1.22 + 4) / sc) : 0;
-    nl.setAttribute('x2', (305 - gapU).toFixed(1));
-    nr.setAttribute('x1', (305 + gapU).toFixed(1));
-  }
   el.style.setProperty('--cf', m.cf.toFixed(2) + 'px');
   el.style.setProperty('--tf', m.tf.toFixed(2) + 'px');
   el.style.setProperty('--lf', m.lf.toFixed(2) + 'px');
@@ -1514,7 +1549,6 @@ function applyCourtMetrics(el, cw, ch, orient){
   el.style.setProperty('--vgap', m.vgap.toFixed(2) + 'px');
   el.style.setProperty('--hgap', m.hgap.toFixed(2) + 'px');
   el.style.setProperty('--ptop', m.ptop.toFixed(2) + 'px');
-  el.style.setProperty('--ndash', Math.max(3, cw * 0.045).toFixed(2) + 'px'); /* 네트 점선 길이도 카드 크기에 비례 */
 }
 function boardCourtInner(n, c, extra){
   if (c){
@@ -1573,6 +1607,12 @@ function renderCourts(){
     el.parentNode.style.setProperty('--crowh', (xdC ? 138 : (denseC ? 170 : 154)) + 'px');
   }
   el.className = 'courts'+(orient==='h'?' h':'')+(denseC?' dense':'')+(xdC?' xd':'')+(L.freePositions?' free':'');
+  /* v1.9.1 — 숏 서비스 라인·복식 롱 서브 라인 위치(%)를 여백(12단위)에 맞춰 계산해 CSS 변수로 넘긴다.
+     롱서브 (76+12)/1364 = 6.4516% · 숏서비스 (472+12)/1364 = 35.4839% / (868+12)/1364 = 64.5161% */
+  var mg = courtMgns(), tlen = CL_LEN + 2*mg.len;
+  el.style.setProperty('--srv-top', ((472 + mg.len) / tlen * 100).toFixed(4) + '%');
+  el.style.setProperty('--srv-bot', ((868 + mg.len) / tlen * 100).toFixed(4) + '%');
+  el.style.setProperty('--tm-top', ((76 + mg.len) / tlen * 100).toFixed(4) + '%');
   var html = '';
   for (var k=1;k<=count;k++){
     var c = live[k];
@@ -1586,7 +1626,7 @@ function renderCourts(){
   layoutCourts();
 }
 /* v1.9 — 코트 카드 배치 계산.
-   · 자동 배치: 코트가 왼쪽부터 차곡차곡(justify-content:start) — 칸에 맞는 카드 폭을 비율(1:1.651)에 맞춰 정하고,
+   · 자동 배치: 코트가 왼쪽부터 차곡차곡(justify-content:start) — 칸에 맞는 카드 폭을 비율(1:2.151)에 맞춰 정하고,
      카드가 남는 높이는 가운데 정렬.
    · 미세조정(자유 배치 freePositions): 사용자가 옮겨 저장한 좌표/상자는 그대로 두고, 그 상자 안에 비율을 지킨 카드를
      가운데 맞춰 그린다(좌표를 덮어쓰지 않는다). */
@@ -1595,15 +1635,29 @@ function layoutCourts(){
   var vid = state.currentVenue; if (!state.venues[vid]) return;
   var L = state.venues[vid].layout;
   var W = el.clientWidth, H = el.clientHeight; if (!(W > 8 && H > 8)) return;
-  var orient = courtOrient(), AR = courtAspect(), gap = 8;
+  var narrow = courtNarrow();
+  var orient = courtOrient(), AR = courtAspect();
+  /* v1.9.1 — 칸 간격은 CSS(가로 8px · 세로 화면 7px)가 정한 실제 gap 을 읽어 계산한다(좁은 화면에서 3열이 좌우 끝까지 정확히 차도록) */
+  var gap = parseFloat(getComputedStyle(el).columnGap) || 8;
   var cards = Array.prototype.slice.call(el.querySelectorAll('.crt'));
-  if (!L.freePositions){
-    var cellW = (W - gap * (L.cols - 1)) / L.cols, cellH = (H - gap * (L.rows - 1)) / L.rows;
+  /* v1.9.1 — 좁은 화면(아이폰 세로 ≤560px): 아이패드에서 맞춘 미세조정 좌표(freePositions)는 폰 화면에 맞지 않아
+     코트가 왼쪽 2/3만 차지하고 오른쪽·아래가 비므로, 좁은 화면에서는 자동 배치로 코트 패널 가로를 꽉 채운다.
+     한 줄 배치는 코트 수만큼 열을 잡아(3코트 · 저장 cols=4 → 3열) 카드를 가장 크게 보여 준다. */
+  var cols = L.cols, rows = L.rows;
+  if (narrow){
+    if (L.count > 4){ cols = Math.ceil(L.count / 2); rows = 2; }
+    else { cols = Math.max(1, L.count || cards.length || 1); rows = 1; }
+  }
+  var free = !narrow && !!L.freePositions;
+  el.classList.toggle('free', free);
+  cards.forEach(function(c){ c.classList.toggle('fpos', free); });
+  if (!free){
+    var cellW = (W - gap * (cols - 1)) / cols, cellH = (H - gap * (rows - 1)) / rows;
     var cw = Math.max(1, Math.min(cellW, cellH / AR));
     var ch = cw * AR;
-    el.style.gridTemplateColumns = 'repeat(' + L.cols + ', ' + cw.toFixed(2) + 'px)';
-    el.style.gridTemplateRows = 'repeat(' + L.rows + ', ' + ch.toFixed(2) + 'px)';
-    cards.forEach(function(c){ applyCourtMetrics(c, cw, ch, orient); });
+    el.style.gridTemplateColumns = 'repeat(' + cols + ', ' + cw.toFixed(2) + 'px)';
+    el.style.gridTemplateRows = 'repeat(' + rows + ', ' + ch.toFixed(2) + 'px)';
+    cards.forEach(function(c){ c.style.left = ''; c.style.top = ''; c.style.width = ''; c.style.height = ''; applyCourtMetrics(c, cw, ch, orient); });
   } else {
     el.style.gridTemplateColumns = '';
     el.style.gridTemplateRows = '';
