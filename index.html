@@ -3539,9 +3539,10 @@ function rzModelDims(P, size, ratio){
   return { w:cw, h:cw * AR };
 }
 /* 변 핸들 드래그: 원하는 (폭 tw, 높이 th) 에 가장 가까운 (size, ratio) 를 찾는다.
-   · axis 'x' → 높이 고정이 최우선(오차 최소) → 그 중 폭이 tw 에 가장 가까운 것
-   · axis 'y' → 폭 고정이 최우선 → 그 중 높이가 th 에 가장 가까운 것
-   먼 거리 주변부터 훑고, 반대 축 오차가 0.8px 를 넘으면 전체 범위(50~220%)를 다시 훑는다. */
+   · 고정 축(axis 'x' → 높이 · 'y' → 폭) 오차를 무겁게 본다: 1px 이내면 거의 무시, 눈금(1%) 때문에 1~2px 사이만 허용,
+     2px 를 넘으면 큰 벌점 → 반대 축은 그대로 두고 이동 축만 1:1 로 따라오는 해를 고른다.
+     (예: 코트 5개 한 줄에서는 size 1% = 높이 3.2px 라, 폭을 1:1 로 맞추려면 높이가 1.6px 정도 흔들리는 것이 최선)
+   먼 거리 주변부터 훑고, 반대 축 오차가 1px 를 넘으면 전체 범위(50~220%)를 다시 훑는다. */
 function rzSolveSizeRatio(P, axis, tw, th){
   var c = rzC(), s0 = c.size, r0 = c.ratio, best = null;
   function scan(sLo, sHi, rLo, rHi){
@@ -3550,9 +3551,8 @@ function rzSolveSizeRatio(P, axis, tw, th){
         var d = rzModelDims(P, s, r);
         var ow = Math.abs(d.w - tw), oh = Math.abs(d.h - th);
         var opp = (axis === 'x') ? oh : ow, main = (axis === 'x') ? ow : oh;
-        /* 반대 축 오차가 1px 이내면 통과(가점 0), 넘으면 큰 벌점 — 그 뒤 이동 축 오차 최소 · 반대 축 오차 작은 셈 · 현재값 가까운 순 */
-        var pen = (opp <= 1.0) ? 0 : (opp - 1.0) * 10000;
-        var score = pen + opp * 3 + main + (Math.abs(s - s0) + Math.abs(r - r0)) * 0.0001;
+        var pen = (opp > 2.0) ? (opp - 2.0) * 10000 : 0;
+        var score = pen + opp * 4 + main + (Math.abs(s - s0) + Math.abs(r - r0)) * 0.0001;
         if (!best || score < best.score) best = { s:s, r:r, score:score, opp:opp, main:main };
       }
     }
