@@ -1,7 +1,35 @@
-# 태전테크민턴 동호인 대기판 v2.3.0 (독립 PWA)
+# 태전테크민턴 동호인 대기판 v2.4.0 (독립 PWA)
 
 `work/club_queue/SPEC.md` 확정 구상 + `downloads/club_queue_mockup_main_v3.png` 시안 그대로 만든 독립 웹앱입니다.
 - 라이브: **https://caran-tech.github.io/club-queue/** (저장소 `caran-tech/club-queue` · `main` · GitHub Pages)
+
+## v2.4.0 변경 (2027-01-02)
+사용자 확정 기능 + 스티어링(패널 드래그 자리바꾸기·패널 모서리 ⤢·코트 ⤢ 직관 드래그·코트 간격 유지·아이패드 상단 흐림·타이머 콜론) 일괄 반영.
+1. **기기별 · 방향별 `localStorage` 완전 분리 저장** (`club_queue_view_cfg_v2` = `{ p:{...}, l:{...} }`)
+   - 방향마다 `size`(50~220) · `ratio`(50~220) · `leftPct`(42~78, 가로 왼쪽 단 폭 · 세로 미적용) · `rosterPct`(18~65) · `queuePct`(18~55) · 패널 배치(`side`, `lorder`, `porder`) 저장.
+   - v2 키가 없으면 기존 `club_queue_court_size_v1`/`club_queue_court_ratio_v1` 값을 fallback(업그레이드 손실 0), [저장] 때 기존 키에도 최신값 미러링.
+   - 화면 회전(`resize`/`orientationchange`) 시 새 방향의 저장값을 즉시 `applyViewCfg()` + `layoutCourts()` 로 반영. `[대기판 편집]` 저장은 localStorage 전용(**Firebase 쓰기 0** — 코트 수·방향·위치가 바뀔 때만 `save()`).
+2. **`[대기판 편집]` 분할선 · 패널 모서리 `⤢` 리사이즈** (편집 모드에서만 표시, 설명 글귀 0개)
+   - 가로 세로 분할선 `.spl-v`: 좌우 드래그 → `leftPct`(대기 48% 등 실시간 배지 `대기 XX%`). 가로 분할선 `.spl-h`: 상하 드래그 → `rosterPct`(명단 높이). 세로 모드: `queuePct`·`rosterPct` + 두 경계 `.spl-h`.
+   - `게임 대기`(.qpanel) · `출석·대기 명단`(.p-roster) 패널에도 코트와 같은 모서리 `⤢` 핸들(`.przh`) — 코트 `.rzh` 와 같은 모양·조작감으로 분할선과 같은 상태값(`leftPct`/`rosterPct`/`queuePct`)을 실시간 변경.
+   - `rosterPct` 가 정해지면 명단이 지정 높이를 확보(스크롤)하고 코트는 남은 공간을 차지(`grow-slot`, 크면 스크롤).
+   - `[기본 100%]`: 크기·비율 100% + `leftPct 67.2` + `rosterPct/queuePct null` + 기본 순서/좌우로 초기화.
+3. **패널 위치 자유 드래그 앤 드롭(손가락으로 자리 맞바꾸기)**
+   - 편집 모드에서 각 패널 상단 모서리에 작은 드래그 손잡이(`.phnd`, 점 6개). 한 패널을 다른 패널 위로 끌어 놓으면 두 패널의 자리를 즉시 맞바꾼다(대상 점선 초록 강조 `.pdrop`, 원본 `.pdrag`).
+   - 가로: 3슬롯 `lorder = [왼쪽 단 위, 왼쪽 단 아래, 옆 단]` + `side`(`right`/`left`, 프리셋 팝오버 `좌우 반전`) — 코트↔명단 위아래, 게임 대기↔코트 자리 맞바꾸기 등 어떤 둘이든 가능. 세로: `porder` 3패널 자유 순서.
+   - 저장/새로고침 유지, `[취소]`·`Esc`·다른 탭 이동 시 순서 변경까지 전부 진입 전으로 원복(저장 0).
+4. **수정 가능한 프리셋** (`club_queue_view_presets_v1`, 방향별 목록 · 최초 1회 기본 시딩)
+   - 가로: `기본`(100/100/left 67.2) · `대기판 넓게`(90/100/left 52 → 대기 48%) · `명단 넓게`(85/100/left 66/명단 55%). 세로: `기본` · `대기판 넓게`(90/100/대기 48/명단 30) · `명단 넓게`(85/100/대기 28/명단 52).
+   - 상단 편집 바 `[프리셋]` → 팝오버: 이름 탭 = 즉시 미리보기 적용([저장]으로 확정) · `[덮어쓰기]` · `[삭제]` · 이름 입력 + `[현재 상태 저장]` · `[기본값 복원]` · (가로) `[좌우 반전]`. 프리셋에는 크기·비율·분할 비율·패널 배치까지 함께 저장.
+5. **코트 `⤢` 모서리 드래그 직관화** — 손가락 끝(dx, dy)을 1:1 로 따라가는 자유 가로×세로 크기 조절.
+   - 세로 코트: `size = th/baseH`, `ratio = (tw/th)/(baseW/baseH)` · 가로 코트: `size = tw/baseW`, `ratio = (th/tw)/(baseH/baseW)` (50~220% 1% 스냅). 아래로 끌면 세로로 좁고 길게, 옆으로 끌면 가로로 짧고 뚱뚱하게, 대각선이면 비례 확대. 기존 `(size, ratio)` 저장 100% 호환.
+6. **코트 간격(`freePositions`) [저장] 후 유지 수정** — 비율 158%·크기 86% 처럼 넓은 코트에서 편집 중 넓힌 간격이 [저장] 직후(편집 바가 줄며 자동 기준 카드가 살짝 커질 때) 사라지던 문제 수정: `freeBoxesFit` 이 상자 폭을 자동 카드와 5px 비교하던 것을 15% 이상 좁을 때만 무시하도록 변경 → 저장·새로고침 후에도 가로 위치·크기·간격 diff 0.
+7. **아이패드 상단 글씨 반틈 흐림 복구** — `apple-mobile-web-app-status-bar-style` `default` → **`black`**(불투명 상태바), `theme-color` `#000000`, `.topbar` 항상 완전 불투명 `#FFFFFF` + `backdrop-filter:none` + `padding-top: calc(10px + env(safe-area-inset-top, 0px))` 이상(편집 바 2줄 포함). ※ 이미 홈 화면에 추가한 아이콘은 메타 태그 변경이 반영되도록 한 번 삭제 후 다시 추가해야 합니다.
+8. **타이머 콜론 세로 정렬** — 코트 타이머 `mm:ss` 의 `:` 를 `<span class="tmc">` 로 감싸 `top:-0.08em` 보정(Fredoka 콜론이 아래로 처지던 것 수정, 매초 갱신 유지).
+- 유지: v2.3.0(설정 맨 위 버튼 2개 · 통합 편집 모드 · 레슨 코트 톡 ON/OFF · 레슨중 유리막+입체 유리판 · 한글 밑받침 · 다크그레이 타이머 · 핸들 비례 · 아이폰 세로 무조건 적층) · Firebase `clubQueue/state` 기존 데이터 형식·값 변경 없음.
+- 서비스 워커 캐시 `club-queue-v2.4.0`(새 버전은 `index.html` 네트워크 우선이라 다시 열면 바로 반영).
+- QA: `work/club_queue/qa_v240.py` 101/101 PASS — 스크린샷 `downloads/club_queue_v240_iphone_land_edit.png` · `club_queue_v240_iphone_land_wide_queue.png` · `club_queue_v240_presets.png` · `club_queue_v240_iphone_port.png` · `club_queue_v240_drag_swapped.png`.
+
 
 ## v2.3.0 변경 (2027-01-01)
 사용자 확정 7건 + 스티어링(상단 바 배치·다크 그레이 타이머) + 아이폰 실기기 버그 3건 일괄 반영. 기존 Firebase `clubQueue/state` 데이터 형식·기존 값은 그대로다.

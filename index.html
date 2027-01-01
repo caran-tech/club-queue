@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0EA57A">
+<meta name="theme-color" content="#000000">
 <title>태전테크민턴 동호인 대기판</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="대기판">
 <style>
 @font-face{font-family:"KR";src:url("fonts/NotoSansKR-VF.woff") format("woff");font-weight:100 900;font-display:block}
@@ -38,7 +38,10 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
    #main 의 padding-top 은 바 높이(JS 가 실제 높이로 동기화: 가로 62px · 세로 2줄)만큼 띄운다. */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:20;height:calc(62px + env(safe-area-inset-top, 0px));
   /* v2.2 — 아이폰 가로 다이나믹 아일랜드 회피: 좌우 safe-area 를 상단 바 안쪽 여백에 더한다 */
-  padding:env(safe-area-inset-top, 0px) calc(16px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));background:#FFFFFF;border-bottom:1px solid #E2E6EE;
+  /* v2.4 — 아이패드 홈 화면 웹앱 상단 글씨 반틈 흐림 복구: 항상 완전 불투명 #FFFFFF · backdrop-filter 없음 ·
+     상태바 safe-area 위로 10px 여유(calc(10px + env(safe-area-inset-top))) · 상태바는 불투명 black(meta) */
+  padding:calc(10px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 0 calc(16px + env(safe-area-inset-left, 0px));background:#FFFFFF;border-bottom:1px solid #E2E6EE;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
   display:flex;align-items:center;gap:12px;min-width:0}
 .brand{display:flex;align-items:center;gap:10px;flex:none;min-width:0}
 .blogo{height:36px;width:auto;display:block;flex:none}
@@ -54,7 +57,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 /* ============ 대기판 2단 본문 (좌 67% / 우 33%) ============ */
 .board{flex:1;min-height:0;display:flex;gap:8px;padding:10px}
 /* v2.0 — 코트를 키우면 명단이 아래로 내려가고, 남은 공간이 모자라면 왼쪽 단(코트+명단)이 세로로 스크롤된다(스크롤바는 숨김) */
-.board .left{flex:0 0 67.2%;min-height:0;min-width:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:none}
+.board .left{flex:0 0 var(--left-pct, 67.2%);min-height:0;min-width:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;scrollbar-width:none}
 .board .left::-webkit-scrollbar{display:none}
 .panel{border-radius:6px;box-shadow:0 2px 10px rgba(15,23,42,.05);min-width:0;min-height:0;display:flex;flex-direction:column;padding:12px;background:#FFFFFF}
 /* v1.7 — 코트 패널은 제목 헤더 줄 없이 코트가 패널 위쪽부터 바로 시작한다(패딩도 슬림하게).
@@ -111,6 +114,8 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
   border:1px solid rgba(255,255,255,.18);box-shadow:0 1px 3px rgba(0,0,0,.22);font-variant-numeric:tabular-nums}
 /* v1.9.1 — 세로 코트 진행 시간: 타이머 윗변을 상단 복식 롱 서비스 라인(y=76)에 걸친다 → (76+12)/1364 = 6.4516% (renderCourts 가 --tm-top 으로 넣는다) */
 .crt:not(.h) .tm{top:var(--tm-top,8.169%)}
+/* v2.4 — 타이머 콜론(:) 세로 정중앙 정렬(Fredoka 콜론이 약간 아래로 처지는 것 보정) */
+.tm .tmc{display:inline-block;position:relative;top:-0.08em;line-height:1}
 /* v1.8 — 선수 이름 칩은 이름 길이에 딱 맞춘다(fit-content + 일정한 패딩). 각 칸 가로 정중앙, 아주 긴 이름만 말줄임.
    v1.9 — 글자 크기를 카드 폭에 맞춰 1.3~1.4배 크게(--cf). 위 팀·아래 팀은 코트 위·아래 끝이 아니라 중앙(네트) 쪽으로 모아 배치한다. */
 .cteam{position:relative;display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:3px;z-index:2;min-width:0}
@@ -368,20 +373,20 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 #scrBoard.lmmode .crt.lesson{outline-color:#FBBF24}
 #scrBoard.lmmode .crt.live{outline-color:rgba(248,113,113,.95)}
 #scrBoard.lmmode .crt:active{filter:brightness(1.08)}
-.rzh{position:absolute;right:0;bottom:0;z-index:7;width:var(--rzh,32px);height:var(--rzh,32px);display:flex;align-items:center;justify-content:center;
+.rzh,.przh{position:absolute;right:0;bottom:0;z-index:7;width:var(--rzh,32px);height:var(--rzh,32px);display:flex;align-items:center;justify-content:center;
   background:#0B1524;border:1.5px solid #FBBF24;border-right:0;border-bottom:0;border-radius:4px 0 0 0;cursor:nwse-resize;
   touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.rzh svg{width:56%;height:56%;display:block;pointer-events:none}
-.rzh path{stroke:#FFFFFF;stroke-width:2.4;fill:none;stroke-linecap:square;stroke-linejoin:miter}
-.rzh.on{background:#F59E0B;border-color:#FFFFFF}
-.rzh.on path{stroke:#0B1524}
+.rzh svg,.przh svg{width:56%;height:56%;display:block;pointer-events:none}
+.rzh path,.przh path{stroke:#FFFFFF;stroke-width:2.4;fill:none;stroke-linecap:square;stroke-linejoin:miter}
+.rzh.on,.przh.on{background:#F59E0B;border-color:#FFFFFF}
+.rzh.on path,.przh.on path{stroke:#0B1524}
 /* ============ v2.3 — 대기판 편집 · 레슨 코트 바 (상단 바 안 · 로고와 메뉴 탭 사이 인라인) ============
    · v2.3 스티어링: 바를 화면 아래가 아니라 .topbar 안에 — 사라진 23:10 시계 자리(로고 ↔ 대기판·출석·내 게임·랭킹·⚙️ 사이)에
      다크 5px 샤프 바로 끼워 넣는다. 고정 레이어로 덮지 않으므로 코트·타이머·명단·대기열을 가리는 픽셀 0.
    · 한 줄에 안 들어가면(좁은 태블릿·폰) body.bar2 — 편집 바가 자기 줄을 깔끔하게 쓰는 2줄 상단 헤더.
      (#main padding-top 은 .topbar 실측 높이로 자동 동기화 · init 의 ResizeObserver + render 의 syncTopbarOffset)
    · 아이폰 세로에서는 메뉴 탭 자리를 대신해 편집 바가 그 줄을 쓴다(.navs 숨김). */
-body.modebar .topbar{height:auto;min-height:0;flex-wrap:wrap;padding-top:calc(7px + env(safe-area-inset-top,0px));padding-bottom:7px}
+body.modebar .topbar{height:auto;min-height:0;flex-wrap:wrap;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:7px;background:#FFFFFF;-webkit-backdrop-filter:none;backdrop-filter:none}
 #rzBar,#lmBar{flex:none;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px 8px;flex-wrap:nowrap;
   padding:5px 8px;border-radius:5px;background:#0B1524;color:#FFFFFF;box-shadow:0 6px 14px -6px rgba(15,23,42,.5)}
 body.bar2 #rzBar,body.bar2 #lmBar{flex:1 1 100%;flex-wrap:wrap;order:3;justify-content:center}
@@ -406,15 +411,15 @@ body.bar2 .rzgrp{flex-wrap:wrap}
 #lmBar .rzb{padding:0 30px;height:40px;font-size:15.5px}
 @media (orientation:portrait){
   body.modebar .navs{display:none}
-  body.modebar .topbar{padding-top:calc(8px + env(safe-area-inset-top,0px));padding-bottom:8px}
+  body.modebar .topbar{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:8px}
   #rzBar,#lmBar{flex:1 1 100%;flex-wrap:wrap}
   .rzgrp{flex-wrap:wrap}
 }
 @media (max-width:760px){
-  .rzh svg{width:58%;height:58%}
+  .rzh svg,.przh svg{width:58%;height:58%}
 }
 @media (max-height:460px) and (orientation:landscape){
-  body.modebar .topbar{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}
+  body.modebar .topbar{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:4px}
   body.bar2 #rzBar,body.bar2 #lmBar{padding:3px 8px}
 }
 .fbtog{margin-left:auto}
@@ -583,7 +588,7 @@ body.bar2 .rzgrp{flex-wrap:wrap}
 
 /* ============ 세로 키오스크 (720×1280 등) ============ */
 @media (orientation: portrait){
-  .topbar{height:auto;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 8px calc(12px + env(safe-area-inset-left, 0px));gap:8px 10px}
+  .topbar{height:auto;flex-wrap:wrap;padding:calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) 8px calc(12px + env(safe-area-inset-left, 0px));gap:8px 10px}
   .brand{gap:6px}
   .blogo{height:30px}
   .bname{font-size:18px}
@@ -738,6 +743,63 @@ body.bar2 .rzgrp{flex-wrap:wrap}
 /* v2.3 — 아이폰 세로 편집 모드: 우하단 ⤢ 핸들이 맨 아래 이름 칩을 덮지 않게 적층 영역의 아래를 핸들 높이만큼 비운다
    (가로 폭은 그대로 두고 아래만 올려 이름 잘림 0 유지 · courtMetrics 가 편집 모드에서 같은 높이를 빼고 글자 크기를 계산) */
 #scrBoard.rzmode .crt.stack .stk{bottom:calc(2px + var(--rzh, 20px))}
+
+/* ============ v2.4 — 기기별·방향별 저장(v2) · 분할선/모서리 리사이즈 · 패널 드래그 자리바꾸기 · 프리셋 ============ */
+#scrBoard{position:relative}
+/* 가로 모드: 옆 단(panel-side)으로 간 패널도 단 폭 전체 높이를 쓰도록 */
+body.orient-l #scrBoard > .panel.panel-side{flex:1 1 0;min-width:0;min-height:0}
+body.orient-l #scrBoard > .p-court.panel-side{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none}
+body.orient-l #scrBoard > .p-court.panel-side::-webkit-scrollbar{display:none}
+/* 가로 모드: 왼쪽 단에서 명단/대기 높이 % 가 정해져 코트가 남은 공간을 채울 때(grow-slot) */
+body.orient-l #scrBoard .left > .p-court.grow-slot{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none}
+body.orient-l #scrBoard .left > .p-court.grow-slot::-webkit-scrollbar{display:none}
+/* 가로 모드: 자리바꾸기로 게임 대기가 왼쪽 단 안으로 들어왔을 때 카드 목록이 짜부러지지 않게 최소 높이 확보(왼쪽 단 스크롤) */
+body.orient-l #scrBoard .left > .qpanel{min-height:230px}
+#scrBoard.rzmode .panel{position:relative}
+#scrBoard.rzmode .p-roster .rtools{padding-left:34px}
+#scrBoard.rzmode .qpanel .qhd{padding-left:34px}
+/* 패널 모서리 ⤢ 핸들 — 코트 .rzh 와 같은 모양·조작감 */
+.przh{--rzh:28px}
+/* 패널 자리바꾸기 드래그 손잡이(⋮⋮ 점 6개) */
+.phnd{position:absolute;top:3px;left:3px;z-index:8;width:28px;height:22px;border-radius:4px;background:#0B1524;border:1.5px solid #FBBF24;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.phnd svg{width:16px;height:11px;display:block;pointer-events:none;fill:#FFFFFF}
+.phnd.on{background:#F59E0B;border-color:#FFFFFF}
+.phnd.on svg{fill:#0B1524}
+#scrBoard.rzmode .panel.pdrag{outline:3px solid #FBBF24;outline-offset:-3px;opacity:.6}
+#scrBoard.rzmode .panel.pdrop{outline:3px dashed #0EA57A;outline-offset:-4px;box-shadow:0 0 0 3px rgba(14,165,122,.28),0 10px 26px rgba(15,23,42,.18);z-index:5}
+/* 분할선 드래그 손잡이(편집 모드에서만 보임) */
+.spl{position:absolute;z-index:6;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.spl::before{content:"";position:absolute;border-radius:2px;background:rgba(251,191,36,.95);box-shadow:0 0 0 1px rgba(11,21,36,.35);pointer-events:none}
+.spl-v{width:20px;cursor:ew-resize}
+.spl-v::before{left:8px;top:12px;bottom:12px;width:4px}
+.spl-h{height:20px;cursor:ns-resize}
+.spl-h::before{top:8px;left:12px;right:12px;height:4px}
+.spl.on::before{background:#F59E0B;box-shadow:0 0 10px rgba(245,158,11,.95)}
+#splBadge{position:fixed;z-index:90;transform:translate(-50%,-150%);padding:5px 9px;border-radius:4px;background:#0B1524;color:#FFFFFF;font-size:13px;font-weight:900;white-space:nowrap;pointer-events:none;border:1.5px solid #FBBF24;box-shadow:0 8px 18px rgba(15,23,42,.35)}
+.rzb.pst{background:#0B3B2E;color:#5EEAD4;border:1.5px solid #0EA57A}
+/* 프리셋 팝오버 */
+#presetPop{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:14px calc(14px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))}
+.povl{position:absolute;inset:0}
+.pbox{position:relative;width:min(100%,430px);max-height:calc(100dvh - 28px);background:#FFFFFF;border-radius:6px;box-shadow:0 30px 80px rgba(15,23,42,.35);display:flex;flex-direction:column;padding:14px;gap:10px}
+.phd{flex:none;display:flex;align-items:center;gap:8px;padding:0 2px}
+.phd b{font-size:20px;font-weight:900;letter-spacing:-.02em;color:#111827}
+.pcls{margin-left:auto;width:36px;height:36px;border-radius:4px;background:#F1F3F7;color:#64748B;font-size:15px;font-weight:900;display:grid;place-items:center}
+.plist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:1px}
+.prow{flex:none;display:flex;align-items:center;gap:5px}
+.pname{flex:1;min-width:0;height:46px;padding:0 12px;border-radius:5px;background:#F4F6FA;border:1.5px solid #E2E6EE;font-size:16px;font-weight:900;letter-spacing:-.02em;color:#111827;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pname.on{background:#E6F8F1;border-color:#0EA57A;color:#0A6B4E}
+.pmini{flex:none;height:46px;padding:0 9px;border-radius:4px;background:#F1F3F7;color:#334155;font-size:12.5px;font-weight:900;white-space:nowrap}
+.pmini.del{background:#FEF2F2;color:#DC2626;border:1px solid #FCA5A5}
+.pmini.add{background:#0EA57A;color:#FFFFFF;box-shadow:0 6px 12px -6px rgba(14,165,122,.9)}
+.pfoot{flex:none;display:flex;gap:6px}
+.pnamein{flex:1;min-width:0;height:46px;border-radius:4px;border:1.5px solid #DDE2EA;background:#F7F8FB;padding:0 12px;font-size:16px;font-weight:800;outline:none;-webkit-user-select:text;user-select:text}
+.pnamein:focus{border-color:#0EA57A;background:#FFFFFF}
+.pfoot2{flex:none;display:flex;gap:6px;justify-content:flex-end}
+.pfoot2 .pmini{height:36px;background:#FFFFFF;border:1px solid #E2E6EE;color:#475569}
+@media (max-width:430px){
+  .przh{--rzh:24px}
+  .pmini{padding:0 7px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -839,6 +901,8 @@ body.bar2 .rzgrp{flex-wrap:wrap}
 <div id="modalRoot"></div>
 <div id="toast" hidden></div>
 <div id="ftOverlay" hidden></div>
+<div id="presetPop" hidden></div>
+<div id="splBadge" hidden></div>
 
 <script>
 (function(){
@@ -869,7 +933,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
-var APP_VERSION = 'v2.3.0';
+var APP_VERSION = 'v2.4.0';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -892,6 +956,8 @@ function monthKeyOf(dayKey){ return String(dayKey||'').slice(0,7); }
 function prevMonthKey(mk){ var p=String(mk).split('-'), y=Number(p[0]), m=Number(p[1]); var d=new Date(y, m-2, 1); return d.getFullYear()+'-'+pad2(d.getMonth()+1); }
 function monthLabel(mk){ var p=String(mk).split('-'); return Number(p[0])+'년 '+Number(p[1])+'월'; }
 function fmtMMSS(ms){ var s=Math.max(0, Math.floor(ms/1000)); var m=Math.floor(s/60); s=s%60; return pad2(m)+':'+pad2(s); }
+/* v2.4 — 코트 타이머 콜론(:)이 Fredoka 폰트에서 숫자 중앙보다 아래로 처져 보여서 tmc 로 올려 정중앙에 맞춘다 */
+function tmHtml(ms){ var s = fmtMMSS(ms); return s.slice(0,2) + '<span class="tmc">:</span>' + s.slice(3); }
 function fmtHM(ts){ var d=new Date(ts); return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
 function fmtMD(dayKey){ var p=String(dayKey).split('-'); return Number(p[1])+'/'+Number(p[2]); }
 function uid(prefix){ return prefix+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
@@ -1595,9 +1661,13 @@ function render(){
   Object.keys(map).forEach(function(k){ $('#'+map[k]).hidden = (ui.tab !== k); });
   /* v2.1 — 대기판 조절 모드 표시(점선 테두리·핸들·상단 편집 바) · v2.3 — 레슨 코트 선택 모드(lmmode) */
   var scrB = $('#scrBoard'); if (scrB && scrB.classList){ scrB.classList.toggle('rzmode', !!rz); scrB.classList.toggle('lmmode', !!lm); }
+  applyViewCfg();
   rzBarRender();
   layoutModeBar();
-  if (ui.tab === 'board') renderBoard();
+  if (ui.tab === 'board'){
+    renderBoard();
+    if (rz){ positionSplitters(); if (window.requestAnimationFrame) requestAnimationFrame(positionSplitters); }
+  }
   else if (ui.tab === 'attend') renderAttend();
   else if (ui.tab === 'my') renderMy();
   else if (ui.tab === 'rank') renderRank();
@@ -1746,11 +1816,73 @@ function applyCourtMetrics(el, cw, ch, orient, scale){
   el.style.setProperty('--hgap', (m.hgap * s).toFixed(2) + 'px');
   el.style.setProperty('--ptop', (m.ptop * s).toFixed(2) + 'px');
 }
-/* ---------- v2.0 코트 크기 (기기별 localStorage 전용) ---------- */
-function courtSizePct(){
-  if (rz) return rz.size;
+/* ============================================================
+   v2.4 — 기기별 · 방향별 화면 설정 (localStorage 전용 · Firebase 쓰기 0)
+   · 저장 키 club_queue_view_cfg_v2 = { p:{...}, l:{...} }
+     size(50~220) · ratio(50~220) · leftPct(42~78, 가로 왼쪽 단 폭) · rosterPct(18~65) · queuePct(18~55)
+     side('right'|'left') · lorder([왼쪽 단 위, 아래, 옆 단]) · porder([3개 패널 순서])
+   · v2 키가 없으면 기존 club_queue_court_size_v1 / ratio_v1 값을 fallback → 업그레이드 손실 0
+   · 세로(p)에서는 leftPct 를 적용하지 않는다.
+   ============================================================ */
+var LS_VIEW_CFG = 'club_queue_view_cfg_v2';
+var LS_VIEW_PRESETS = 'club_queue_view_presets_v1';
+var LEFT_PCT_DEF = 67.2, LEFT_PCT_MIN = 42, LEFT_PCT_MAX = 78;
+var ROSTER_PCT_MIN = 18, ROSTER_PCT_MAX = 65;
+var QUEUE_PCT_MIN = 18, QUEUE_PCT_MAX = 55;
+var PANEL_IDS = ['court','roster','queue'];
+var LORDER_DEF = ['court','roster','queue'];
+var PORDER_DEF = ['court','queue','roster'];
+var HANDLE_SVG = '<svg viewBox="0 0 24 24" focusable="false"><path d="M6 18 L18 6 M11 6 H18 V13 M13 18 H6 V11"/></svg>';
+var PHND_SVG = '<svg viewBox="0 0 18 12" focusable="false"><circle cx="4" cy="2" r="1.6"/><circle cx="9" cy="2" r="1.6"/><circle cx="14" cy="2" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="9" cy="10" r="1.6"/><circle cx="14" cy="10" r="1.6"/></svg>';
+function viewOrient(){
+  try{ return (window.matchMedia && window.matchMedia('(orientation: portrait)').matches) ? 'p' : 'l'; }catch(e){ return 'l'; }
+}
+function round1(v){ return Math.round(v * 10) / 10; }
+function legacyInt(key, def){
   var v = NaN;
-  try{ v = parseInt(localStorage.getItem(LS_SIZE), 10); }catch(e){}
+  try{ v = parseInt(localStorage.getItem(key), 10); }catch(e){}
+  return isFinite(v) ? v : def;
+}
+function isPerm3(a){
+  if (!Array.isArray(a) || a.length !== 3) return null;
+  var s = a.map(String).slice().sort().join(',');
+  if (s !== 'court,queue,roster') return null;
+  return [String(a[0]), String(a[1]), String(a[2])];
+}
+function viewCfgNorm(raw){
+  raw = (raw && typeof raw === 'object') ? raw : {};
+  var d = { size:100, ratio:100, leftPct:LEFT_PCT_DEF, rosterPct:null, queuePct:null, side:'right', lorder:LORDER_DEF.slice(), porder:PORDER_DEF.slice() };
+  var sz = Number(raw.size);
+  if (raw.size == null || !isFinite(sz)) sz = legacyInt(LS_SIZE, 100);
+  d.size = clamp(Math.round(sz / COURT_SIZE_STEP) * COURT_SIZE_STEP, COURT_SIZE_MIN, COURT_SIZE_MAX);
+  var rt = Number(raw.ratio);
+  if (raw.ratio == null || !isFinite(rt)) rt = legacyInt(LS_RATIO, 100);
+  d.ratio = clamp(Math.round(rt / COURT_RATIO_STEP) * COURT_RATIO_STEP, COURT_RATIO_MIN, COURT_RATIO_MAX);
+  var lp = Number(raw.leftPct);
+  d.leftPct = (raw.leftPct != null && isFinite(lp)) ? clamp(round1(lp), LEFT_PCT_MIN, LEFT_PCT_MAX) : LEFT_PCT_DEF;
+  if (raw.rosterPct != null && isFinite(Number(raw.rosterPct))) d.rosterPct = clamp(Math.round(Number(raw.rosterPct)), ROSTER_PCT_MIN, ROSTER_PCT_MAX);
+  if (raw.queuePct != null && isFinite(Number(raw.queuePct))) d.queuePct = clamp(Math.round(Number(raw.queuePct)), QUEUE_PCT_MIN, QUEUE_PCT_MAX);
+  d.side = (raw.side === 'left') ? 'left' : 'right';
+  d.lorder = isPerm3(raw.lorder) || LORDER_DEF.slice();
+  d.porder = isPerm3(raw.porder) || PORDER_DEF.slice();
+  return d;
+}
+var viewCfg = null;
+function viewCfgAll(){
+  if (viewCfg) return viewCfg;
+  var raw = null;
+  try{ raw = JSON.parse(localStorage.getItem(LS_VIEW_CFG) || 'null'); }catch(e){ raw = null; }
+  viewCfg = { p: viewCfgNorm(raw && raw.p), l: viewCfgNorm(raw && raw.l) };
+  return viewCfg;
+}
+function viewCfgPersist(){
+  try{ localStorage.setItem(LS_VIEW_CFG, JSON.stringify(viewCfgAll())); }catch(e){}
+}
+/* 지금 적용 중인 설정 — 편집 모드(rz)면 미리보기 사본(rz.cfg), 아니면 저장된 설정 */
+function curCfg(){ return rz ? rz.cfg[viewOrient()] : viewCfgAll()[viewOrient()]; }
+/* ---------- v2.0 코트 크기 (기기별·방향별 localStorage 전용) ---------- */
+function courtSizePct(){
+  var v = Number(curCfg().size);
   if (!isFinite(v)) v = 100;
   return clamp(Math.round(v / COURT_SIZE_STEP) * COURT_SIZE_STEP, COURT_SIZE_MIN, COURT_SIZE_MAX);
 }
@@ -1760,11 +1892,9 @@ function courtSizeSave(v){
   try{ localStorage.setItem(LS_SIZE, String(v)); }catch(e){}
   return v;
 }
-/* ---------- 코트 비율(폭) 50~220% · 100% = 정규 규격 6.1m : 13.4m (기기별 localStorage 전용) ---------- */
+/* ---------- 코트 비율(폭) 50~220% · 100% = 정규 규격 6.1m : 13.4m (기기별·방향별 localStorage 전용) ---------- */
 function courtRatioPct(){
-  if (rz) return rz.ratio;
-  var v = NaN;
-  try{ v = parseInt(localStorage.getItem(LS_RATIO), 10); }catch(e){}
+  var v = Number(curCfg().ratio);
   if (!isFinite(v)) v = 100;
   return clamp(Math.round(v / COURT_RATIO_STEP) * COURT_RATIO_STEP, COURT_RATIO_MIN, COURT_RATIO_MAX);
 }
@@ -1774,21 +1904,125 @@ function courtRatioSave(v){
   try{ localStorage.setItem(LS_RATIO, String(v)); }catch(e){}
   return v;
 }
+function panelEls(){
+  var b = document.querySelector('#scrBoard'); if (!b) return {};
+  return { court:b.querySelector('.p-court'), roster:b.querySelector('.p-roster'), queue:b.querySelector('.qpanel') };
+}
+function directChildCls(p, cls){
+  if (!p || !p.children) return null;
+  for (var i=0;i<p.children.length;i++){ var c = p.children[i]; if (c.classList && c.classList.contains(cls)) return c; }
+  return null;
+}
+/* v2.4 — 방향별 설정을 DOM에 적용: 화면 회전·편집 미리보기·저장 직후 모두 이 함수 하나로 반영 */
+function applyPanelLayout(){
+  var board = document.querySelector('#scrBoard'); if (!board) return;
+  var els = panelEls(); var court = els.court, roster = els.roster, queue = els.queue;
+  if (!court || !roster || !queue) return;
+  var o = viewOrient(), cfg = curCfg();
+  var leftEl = board.querySelector('.left');
+  document.body.classList.toggle('orient-l', o === 'l');
+  document.body.classList.toggle('orient-p', o === 'p');
+  board.style.setProperty('--left-pct', cfg.leftPct + '%');
+  function clearP(el){
+    if (!el) return;
+    el.style.flex = ''; el.style.minHeight = '';
+    el.classList.remove('panel-side'); el.classList.remove('grow-slot');
+  }
+  clearP(court); clearP(roster); clearP(queue);
+  function pctOf(id){ return id === 'roster' ? cfg.rosterPct : (id === 'queue' ? cfg.queuePct : null); }
+  if (o === 'l'){
+    var ord = cfg.lorder; /* [왼쪽 단 위, 왼쪽 단 아래, 옆 단] */
+    var m1 = els[ord[0]], m2 = els[ord[1]], sideEl = els[ord[2]];
+    if (leftEl && m1 && m2){
+      /* 왼쪽 단에 들어갈 두 패널을 순서대로 다시 붙인다(다른 부모에 있던 패널도 옮겨 온다) */
+      leftEl.appendChild(m1); leftEl.appendChild(m2);
+      if (leftEl.parentNode !== board) board.insertBefore(leftEl, board.firstChild);
+    }
+    if (sideEl && sideEl.parentNode !== board) board.appendChild(sideEl);
+    if (leftEl) leftEl.style.order = (cfg.side === 'left') ? '2' : '1';
+    if (sideEl){ sideEl.style.order = (cfg.side === 'left') ? '1' : '2'; sideEl.classList.add('panel-side'); }
+    if (m1) m1.style.order = '1';
+    if (m2) m2.style.order = '2';
+    /* 왼쪽 단 안 코트 + 다른 패널: 그 패널의 % 높이(rosterPct/queuePct)가 있으면 지정 높이, 코트는 남은 공간 */
+    var courtInMain = (ord[0] === 'court' || ord[1] === 'court');
+    var sized = null, sizedPct = null;
+    if (courtInMain){
+      var otherId = (ord[0] === 'court') ? ord[1] : ord[0];
+      var pp = pctOf(otherId);
+      if (pp != null){ sized = otherId; sizedPct = pp; }
+    } else {
+      var cand = [ord[1], ord[0]];
+      for (var i=0;i<cand.length;i++){ var pv = pctOf(cand[i]); if (pv != null){ sized = cand[i]; sizedPct = pv; break; } }
+    }
+    if (sized){
+      var sEl = els[sized];
+      sEl.style.flex = '0 0 ' + sizedPct + '%';
+      sEl.style.minHeight = '0';
+      var gId = (sized === ord[0]) ? ord[1] : ord[0];
+      var gEl = els[gId];
+      if (gEl){ gEl.style.flex = '1 1 0'; gEl.style.minHeight = '0'; if (gEl === court) gEl.classList.add('grow-slot'); }
+    } else if (!courtInMain){
+      /* 코트가 옆 단으로 갔고 왼쪽 단이 명단+대기(둘 다 % 없음) → 반반(각자 CSS 최소 높이 유지: 대기 230px · 명단 100px) */
+      if (m1) m1.style.flex = '1 1 1';
+      if (m2) m2.style.flex = '1 1 1';
+    }
+  } else {
+    /* 세로 모드: 세 패널의 순서(porder)를 order 로, 대기/명단 높이 % 를 flex-basis 로 */
+    var po = cfg.porder;
+    for (var k=0;k<po.length;k++){ var e = els[po[k]]; if (e) e.style.order = String(k + 1); }
+    if (leftEl) leftEl.style.order = '';
+    if (queue && cfg.queuePct != null){ queue.style.flex = '0 0 ' + cfg.queuePct + '%'; queue.style.minHeight = '0'; }
+    if (roster && cfg.rosterPct != null){ roster.style.flex = '0 0 ' + cfg.rosterPct + '%'; roster.style.minHeight = '0'; }
+  }
+}
+/* 편집 모드(rz)에서만 패널마다 모서리 ⤢ 핸들(.przh)과 자리바꾸기 손잡이(.phnd)를 붙인다 */
+function syncPanelChrome(){
+  var els = panelEls();
+  ['roster','queue'].forEach(function(id){
+    var p = els[id]; if (!p) return;
+    var h = directChildCls(p, 'przh');
+    if (rz && !h){
+      h = document.createElement('span'); h.className = 'przh'; h.setAttribute('aria-hidden','true'); h.innerHTML = HANDLE_SVG; p.appendChild(h);
+    } else if (!rz && h && h.parentNode) h.parentNode.removeChild(h);
+  });
+  ['court','roster','queue'].forEach(function(id){
+    var p = els[id]; if (!p) return;
+    var g = directChildCls(p, 'phnd');
+    if (rz && !g){
+      g = document.createElement('span'); g.className = 'phnd'; g.setAttribute('aria-hidden','true'); g.innerHTML = PHND_SVG; p.appendChild(g);
+    } else if (!rz && g && g.parentNode) g.parentNode.removeChild(g);
+  });
+}
+function applyViewCfg(){
+  if (!state) return;
+  applyPanelLayout();
+  syncPanelChrome();
+  syncSplitters();
+}
 /* 100% 기준 코트 패널의 안쪽 높이(px) — v1.9.1 의 flex-basis %( --court-basis )를 그대로 기준으로 쓴다.
-   가로: 왼쪽 단(.left) 높이 × 기준% · 세로: 보드(.board) 내용 높이 × 기준%. 여기서 패널 패딩·테두리를 뺀다. */
+   가로: 왼쪽 단(.left) 높이 × 기준% · 세로: 보드(.board) 내용 높이 × 기준%. 여기서 패널 패딩·테두리를 뺀다.
+   v2.4 — 가로 모드에서 옆 단(panel-side)에 있거나, 명단/대기 % 로 높이가 정해져 남은 공간을 채우는 코트(grow-slot)는
+   실제 패널 높이(clientHeight)를 그대로 쓴다. */
 function courtRefInnerH(scMul){
   var panel = document.querySelector('.p-court'); if (!panel) return 0;
   var cs = getComputedStyle(panel);
+  var padTB = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+  var portrait = (viewOrient() === 'p');
+  if (!portrait){
+    var inLeft = !!(panel.parentNode && panel.parentNode.classList && panel.parentNode.classList.contains('left'));
+    var flexible = (!inLeft) || panel.classList.contains('grow-slot');
+    if (flexible){
+      var ah = panel.clientHeight - padTB;
+      if (ah > 8) return Math.max(0, ah);
+    }
+  }
   var basis = parseFloat(cs.getPropertyValue('--court-basis')); if (!(basis > 0)) basis = 46;
-  var portrait = false;
-  try{ portrait = !!(window.matchMedia && window.matchMedia('(orientation: portrait)').matches); }catch(e){}
   var host = portrait ? document.querySelector('.board') : document.querySelector('.board .left');
   if (!host) return 0;
   var boxH = host.clientHeight;
   if (portrait){ var hs = getComputedStyle(host); boxH -= (parseFloat(hs.paddingTop) || 0) + (parseFloat(hs.paddingBottom) || 0); }
   var panelH = boxH * basis / 100 * ((scMul > 0) ? scMul : 1);
-  var inner = panelH - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - (parseFloat(cs.borderTopWidth) || 0) - (parseFloat(cs.borderBottomWidth) || 0);
-  return Math.max(0, inner);
+  return Math.max(0, panelH - padTB);
 }
 function boardCourtInner(n, c, stack){
   if (c){
@@ -1796,7 +2030,7 @@ function boardCourtInner(n, c, stack){
     /* v2.2 — 좁은 화면(≤560px) 세로 코트: 타이머 → N코트 → A팀 2명 위아래 → VS → B팀 2명 위아래 */
     if (stack){
       return courtLinesSvg()+
-        '<span class="tm" data-start="'+c.startedAt+'">'+fmtMMSS(Date.now()-c.startedAt)+'</span>'+
+        '<span class="tm" data-start="'+c.startedAt+'">'+tmHtml(Date.now()-c.startedAt)+'</span>'+
         '<div class="stk">'+
           '<span class="clabel">'+n+'코트</span>'+
           '<div class="cteam top">'+P.slice(0,2).map(cchipHtml).join('')+'</div>'+
@@ -1805,7 +2039,7 @@ function boardCourtInner(n, c, stack){
         '</div>';
     }
     return courtLinesSvg()+
-      '<span class="tm" data-start="'+c.startedAt+'">'+fmtMMSS(Date.now()-c.startedAt)+'</span>'+
+      '<span class="tm" data-start="'+c.startedAt+'">'+tmHtml(Date.now()-c.startedAt)+'</span>'+
       '<div class="cteam top">'+P.slice(0,2).map(cchipHtml).join('')+'</div>'+
       '<span class="clabel">'+n+'코트</span>'+
       '<div class="cteam bot">'+P.slice(2,4).map(cchipHtml).join('')+'</div>';
@@ -1889,7 +2123,9 @@ function freeBoxesFit(L, cards, W, cols, rows, gapX, gapY, AR, sc){
     }
     var bw = fp.w / 100 * W - 8, bh = fp.h / 100 * H - 8;
     if (!(bw > 1 && bh > 1)) return false;
-    if (bw <= bh / AR && bw < cwAuto - 5) return false;
+    /* v2.4 — [저장] 직후 편집 바가 줄며 자동 기준 카드가 살짝 커져도(예: 비율 158%·크기 86%)
+       사용자가 맞춘 자리·간격(freePositions)이 사라지지 않도록, 상자 폭이 자동 카드보다 15% 이상 좁을 때만 무시한다. */
+    if (bw <= bh / AR && bw < cwAuto * 0.85 - 5) return false;
   }
   return true;
 }
@@ -1931,7 +2167,7 @@ function layoutCourts(){
   if (panel){
     if (panel.style) panel.style.setProperty('--court-scale', String(sc));
     if (panel.classList) panel.classList.toggle('fixed', free);
-    if (panel.style && !free) panel.style.flexBasis = '';
+    if (panel.style && !free && !(panel.classList && panel.classList.contains('grow-slot'))) panel.style.flexBasis = '';
   }
   if (!free){
     var Hc = courtRefInnerH(); if (!(Hc > 8)) return;
@@ -1986,25 +2222,29 @@ function layoutCourts(){
    ============================================================ */
 var lm = null;   /* 레슨 코트 선택 모드 */
 var RZ_PX_PER_PCT = 2.5; /* 핸들을 2.5px 끌면 1% — 1% 눈금으로 스냅 */
+/* 지금 방향의 편집 중 설정 — 편집 모드(rz)의 미리보기 사본 { p, l } */
+function rzC(){ return rz.cfg[viewOrient()]; }
 function rzHandleHtml(){
   if (!rz) return '';
   return '<span class="rzh" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M6 18 L18 6 M11 6 H18 V13 M13 18 H6 V11"/></svg></span>';
 }
 function rzStart(){
   var v = state.currentVenue, L = state.venues[v].layout;
-  var s = courtSizePct(), r = courtRatioPct();
-  rz = { size:s, ratio:r, origSize:s, origRatio:r, drag:null, pos:null, pos0:null, moved:false,
+  rz = { cfg: JSON.parse(JSON.stringify(viewCfgAll())), drag:null, pos:null, pos0:null, moved:false,
          snap:{ orient:courtOrient(), count:L.count, rows:L.rows, cols:L.cols,
                 fp: L.freePositions ? JSON.parse(JSON.stringify(L.freePositions)) : null } };
   lm = null;
   ui.tab = 'board'; ui.arm = null;
   if (ui.modal) closeModal();
+  presetPopClose();
   render();
 }
 function rzStop(){ rz = null; }
 /* [취소]·Esc·다른 탭 이동 — 진입 전 스냅샷으로 방향·코트 수·행/열·위치를 전부 되돌리고 모드 종료(저장 0) */
 function rzCancel(){
   if (!rz) return;
+  v24CancelDrags();
+  presetPopClose();
   var v = state.currentVenue, L = state.venues[v].layout, S = rz.snap;
   state.courtOrientation = S.orient;
   L.count = S.count; L.rows = S.rows; L.cols = S.cols;
@@ -2014,13 +2254,23 @@ function rzCancel(){
   rzStop(); render();
   if (StorageAdapter._rzPending){ StorageAdapter._rzPending = false; StorageAdapter.requestReconcile(); }
 }
-/* [저장] — 크기·비율은 localStorage 저장, 방향·코트 수·위치가 바뀌었으면 save() 로 저장(안 바뀌었으면 Firebase 쓰기 0) */
+/* [저장] — 크기·비율·분할선 비율·패널 배치는 현재 방향의 localStorage(v2) 저장(파이어베이스 쓰기 0),
+   방향·코트 수·위치가 바뀌었으면 save() 로 저장(안 바뀌었으면 Firebase 쓰기 0) */
 function rzDone(){
   if (!rz) return;
+  v24CancelDrags();
+  presetPopClose();
+  var o = viewOrient(), c = rzC();
+  var fs = clamp(Math.round(c.size), COURT_SIZE_MIN, COURT_SIZE_MAX), fr = clamp(Math.round(c.ratio), COURT_RATIO_MIN, COURT_RATIO_MAX);
   var v = state.currentVenue, L = state.venues[v].layout, S = rz.snap;
-  var fs = courtSizeSave(rz.size), fr = courtRatioSave(rz.ratio);
   if (rz.drag) rzDragEnd();
   if (rzm) rzmEnd();
+  /* v2.4 — 두 방향 설정(편집 중 바꾼 현재 방향 포함)을 v2 키에 저장하고, 기존 키에도 최신값 미러링 */
+  var all = viewCfgAll();
+  all.p = viewCfgNorm(rz.cfg.p);
+  all.l = viewCfgNorm(rz.cfg.l);
+  viewCfgPersist();
+  courtSizeSave(c.size); courtRatioSave(c.ratio);
   var moved = rzPosChanged();
   var boxes = moved ? rzPosBoxes() : null;
   if (boxes) L.freePositions = boxes;
@@ -2071,10 +2321,13 @@ function rzCenter(){
 function rzSnap(v, min, max, step){ return clamp(Math.round(v / step) * step, min, max); }
 function rzApply(){
   if (!rz) return;
+  var c = rzC();
   var a = document.getElementById('rzSize'), b = document.getElementById('rzRatio');
-  if (a) a.textContent = rz.size + '%';
-  if (b) b.textContent = rz.ratio + '%';
+  if (a) a.textContent = c.size + '%';
+  if (b) b.textContent = c.ratio + '%';
+  applyViewCfg();
   layoutCourts();
+  positionSplitters();
 }
 /* 상단 바 안 인라인 바 배치 판정 — 로고·편집 바·메뉴 탭이 한 줄에 다 안 들어가면 body.bar2
    (2줄 상단 헤더: 로고·메뉴 줄은 그대로 + 편집 바가 자기 줄을 쓴다 · #main padding-top 이 자동으로 따라온다) */
@@ -2114,22 +2367,452 @@ function rzBarRender(){
         '<span class="rzvals">크기 <b id="rzSize">100%</b> · 비율 <b id="rzRatio">100%</b></span>'+
       '</div>'+
       '<div class="rzgrp rzg2">'+
+        '<button class="rzb pst" data-act="rz:presets" id="rzPreset">프리셋</button>'+
         '<button class="rzb def" data-act="rz:def" id="rzDef">기본 100%</button>'+
         '<button class="rzb ctr" data-act="rz:center" id="rzCenter">중앙 정렬</button>'+
         '<button class="rzb can" data-act="rz:cancel" id="rzCancel">취소</button>'+
         '<button class="rzb ok" data-act="rz:done" id="rzDone">저장</button>'+
       '</div>';
   }
-  var o = courtOrient(), cnt = state.venues[state.currentVenue].layout.count;
-  var a = document.getElementById('rzSize'), b = document.getElementById('rzRatio'), c = document.getElementById('rzCount');
-  if (a) a.textContent = rz.size + '%';
-  if (b) b.textContent = rz.ratio + '%';
-  if (c) c.textContent = cnt;
+  var o = courtOrient(), cnt = state.venues[state.currentVenue].layout.count, c = rzC();
+  var a = document.getElementById('rzSize'), b = document.getElementById('rzRatio'), cn = document.getElementById('rzCount');
+  if (a) a.textContent = c.size + '%';
+  if (b) b.textContent = c.ratio + '%';
+  if (cn) cn.textContent = cnt;
   var ov = document.getElementById('rzOriV'), oh = document.getElementById('rzOriH');
   if (ov) ov.classList.toggle('on', o === 'v');
   if (oh) oh.classList.toggle('on', o === 'h');
 }
 
+/* ============================================================
+   v2.4 — [대기판 편집] 모드 안 리사이즈 · 패널 자리바꾸기 · 프리셋
+   · 분할선(.spl-v 가로 / .spl-h 세로)과 패널 모서리 ⤢(.przh) 모두 같은 상태값(leftPct / rosterPct / queuePct)을 바꾼다.
+   · 패널 드래그 손잡이(.phnd)를 다른 패널 위에 놓으면 두 패널의 자리를 맞바꾼다(가로: lorder / 세로: porder).
+   · 모든 변경은 rz.cfg 미리보기 사본에만 적용 — [저장] 때 localStorage(v2), [취소]·Esc·탭 이동 때 원복(저장 0).
+   ============================================================ */
+function ensureSplitters(){
+  var board = document.querySelector('#scrBoard'); if (!board) return;
+  if (!board.querySelector('.spl-v')) board.insertAdjacentHTML('beforeend', '<div class="spl spl-v" data-spl="v" hidden></div>');
+  if (!board.querySelector('.spl-h[data-i="0"]')) board.insertAdjacentHTML('beforeend', '<div class="spl spl-h" data-spl="h" data-i="0" hidden></div>');
+  if (!board.querySelector('.spl-h[data-i="1"]')) board.insertAdjacentHTML('beforeend', '<div class="spl spl-h" data-spl="h" data-i="1" hidden></div>');
+}
+function syncSplitters(){
+  var board = document.querySelector('#scrBoard'); if (!board) return;
+  ensureSplitters();
+  var sv = board.querySelector('.spl-v');
+  var shs = board.querySelectorAll('.spl-h');
+  if (!rz || ui.tab !== 'board'){
+    if (sv) sv.hidden = true;
+    for (var i=0;i<shs.length;i++) shs[i].hidden = true;
+    return;
+  }
+  var o = viewOrient();
+  if (o === 'l'){
+    var cfg = curCfg();
+    if (sv) sv.hidden = false;
+    if (shs[0]){ shs[0].hidden = false; shs[0].setAttribute('data-a', cfg.lorder[0]); shs[0].setAttribute('data-b', cfg.lorder[1]); }
+    if (shs[1]) shs[1].hidden = true;
+  } else {
+    if (sv) sv.hidden = true;
+    var po = curCfg().porder;
+    if (shs[0]){ shs[0].hidden = false; shs[0].setAttribute('data-a', po[0]); shs[0].setAttribute('data-b', po[1]); }
+    if (shs[1]){ shs[1].hidden = false; shs[1].setAttribute('data-a', po[1]); shs[1].setAttribute('data-b', po[2]); }
+  }
+  positionSplitters();
+}
+function positionSplitters(){
+  var board = document.querySelector('#scrBoard'); if (!board || !rz || ui.tab !== 'board') return;
+  if (board.offsetParent === null) return;
+  var br = board.getBoundingClientRect();
+  if (!(br.width > 10)) return;
+  var sx = board.scrollLeft || 0, sy = board.scrollTop || 0;
+  function rel(rc){ return { l:rc.left - br.left + sx, t:rc.top - br.top + sy, r:rc.right - br.left + sx, b:rc.bottom - br.top + sy }; }
+  var els = panelEls();
+  var o = viewOrient();
+  if (o === 'l'){
+    var leftEl = board.querySelector('.left'); if (!leftEl) return;
+    var lr = rel(leftEl.getBoundingClientRect());
+    var cfg = curCfg();
+    var sideEl = els[cfg.lorder[2]];
+    var sv = board.querySelector('.spl-v');
+    if (sv && !sv.hidden && sideEl){
+      var sr = rel(sideEl.getBoundingClientRect());
+      var x = (cfg.side === 'left') ? ((sr.r + lr.l) / 2) : ((lr.r + sr.l) / 2);
+      var top = Math.min(lr.t, sr.t), bot = Math.max(lr.b, sr.b);
+      sv.style.left = (x - 10) + 'px';
+      sv.style.top = (top + 2) + 'px';
+      sv.style.width = '20px';
+      sv.style.height = Math.max(40, bot - top - 4) + 'px';
+    }
+    var sh = board.querySelector('.spl-h[data-i="0"]');
+    if (sh && !sh.hidden){
+      var a = els[sh.getAttribute('data-a')], b = els[sh.getAttribute('data-b')];
+      if (a && b){
+        var ar = rel(a.getBoundingClientRect()), br2 = rel(b.getBoundingClientRect());
+        var y = (ar.t < br2.t) ? ((ar.b + br2.t) / 2) : ((br2.b + ar.t) / 2);
+        var x0 = Math.min(ar.l, br2.l), x1 = Math.max(ar.r, br2.r);
+        sh.style.left = x0 + 'px';
+        sh.style.top = (y - 10) + 'px';
+        sh.style.width = Math.max(20, x1 - x0) + 'px';
+        sh.style.height = '20px';
+      }
+    }
+  } else {
+    var shs = board.querySelectorAll('.spl-h');
+    for (var i=0;i<shs.length;i++){
+      var s = shs[i]; if (s.hidden) continue;
+      var a = els[s.getAttribute('data-a')], b = els[s.getAttribute('data-b')];
+      if (!a || !b) continue;
+      var ar = rel(a.getBoundingClientRect()), br2 = rel(b.getBoundingClientRect());
+      var y = (ar.t <= br2.t) ? ((ar.b + br2.t) / 2) : ((br2.b + ar.t) / 2);
+      var x0 = Math.max(0, Math.min(ar.l, br2.l) - 2), x1 = Math.min(br.width, Math.max(ar.r, br2.r) + 2);
+      s.style.left = x0 + 'px';
+      s.style.top = (y - 10) + 'px';
+      s.style.width = Math.max(20, x1 - x0) + 'px';
+      s.style.height = '20px';
+    }
+  }
+}
+/* 패널의 현재 높이 % — 설정값이 없으면 화면에서 잰다 */
+function effectivePct(id, containerH, panelEl){
+  var cfg = curCfg();
+  var v = (id === 'roster') ? cfg.rosterPct : cfg.queuePct;
+  if (v != null) return v;
+  if (panelEl && containerH > 0){
+    var h = panelEl.getBoundingClientRect().height;
+    var mn = (id === 'roster') ? ROSTER_PCT_MIN : QUEUE_PCT_MIN, mx = (id === 'roster') ? ROSTER_PCT_MAX : QUEUE_PCT_MAX;
+    return clamp(round1(h / containerH * 100), mn, mx);
+  }
+  return (id === 'roster') ? 30 : 36;
+}
+function showSplBadge(txt, x, y){
+  var b = document.getElementById('splBadge'); if (!b) return;
+  b.hidden = false; b.textContent = txt;
+  b.style.left = Math.round(x) + 'px'; b.style.top = Math.round(y) + 'px';
+}
+function hideSplBadge(){ var b = document.getElementById('splBadge'); if (b){ b.hidden = true; b.textContent = ''; } }
+var splDrag = null, phDrag = null, phndDrag = null;
+function splBegin(el, sx, sy, pid, tid){
+  if (!rz || splDrag || phDrag || phndDrag || rz.drag || rzm) return;
+  var kind = el.getAttribute('data-spl');
+  var o = viewOrient(), cfg = curCfg();
+  var board = document.querySelector('#scrBoard'); if (!board) return;
+  var br = board.getBoundingClientRect();
+  var bcs = getComputedStyle(board);
+  var d = { el:el, kind:kind, sx:sx, sy:sy, pid:(pid==null?null:pid), tid:(tid==null?null:tid), o:o,
+            a:el.getAttribute('data-a'), b:el.getAttribute('data-b') };
+  if (kind === 'v'){
+    d.W = br.width - (parseFloat(bcs.paddingLeft) || 0) - (parseFloat(bcs.paddingRight) || 0);
+    if (!(d.W > 20)) return;
+    d.start = cfg.leftPct;
+    d.sign = (cfg.side === 'left') ? -1 : 1;
+    d.badge = function(v){ return '대기 ' + Math.round(100 - v) + '%'; };
+  } else {
+    var els = panelEls();
+    var aEl = els[d.a], bEl = els[d.b];
+    if (!aEl || !bEl) return;
+    var ar = aEl.getBoundingClientRect(), br2 = bEl.getBoundingClientRect();
+    var aIsTop = ar.top <= br2.top;
+    var earlierId = aIsTop ? d.a : d.b, laterId = aIsTop ? d.b : d.a;
+    var app = function(id){ return id === 'roster' || id === 'queue'; };
+    var target = null, isEarlier = false;
+    if (o === 'l'){
+      var leftEl = board.querySelector('.left');
+      if (!leftEl || aEl.parentNode !== leftEl || bEl.parentNode !== leftEl) return;
+      if (app(laterId)){ target = laterId; isEarlier = false; }
+      else if (app(earlierId)){ target = earlierId; isEarlier = true; }
+      d.H = leftEl.clientHeight;
+    } else {
+      if (app(laterId)){ target = laterId; isEarlier = false; }
+      else if (app(earlierId)){ target = earlierId; isEarlier = true; }
+      d.H = board.clientHeight - (parseFloat(bcs.paddingTop) || 0) - (parseFloat(bcs.paddingBottom) || 0);
+    }
+    if (!target || !(d.H > 40)) return;
+    d.target = target; d.sign = isEarlier ? 1 : -1;
+    d.start = effectivePct(target, d.H, els[target]);
+    d.badge = (target === 'roster') ? function(v){ return '명단 ' + v + '%'; } : function(v){ return '대기 ' + v + '%'; };
+  }
+  splDrag = d; el.classList.add('on');
+  if (pid != null && el.setPointerCapture){ try{ el.setPointerCapture(pid); }catch(e){} }
+  var b = (kind === 'v') ? (100 - cfg.leftPct) : d.start;
+  showSplBadge(d.badge(kind === 'v' ? Math.round(cfg.leftPct) : d.start), sx, sy);
+}
+function splMove(x, y){
+  var d = splDrag; if (!d || !rz) return;
+  var cfg = curCfg();
+  var dx = x - d.sx, dy = y - d.sy;
+  if (d.kind === 'v'){
+    var nl = clamp(round1(d.start + d.sign * dx / d.W * 100), LEFT_PCT_MIN, LEFT_PCT_MAX);
+    cfg.leftPct = nl;
+    showSplBadge('대기 ' + Math.round(100 - nl) + '%', x, y);
+  } else {
+    var mn = (d.target === 'roster') ? ROSTER_PCT_MIN : QUEUE_PCT_MIN;
+    var mx = (d.target === 'roster') ? ROSTER_PCT_MAX : QUEUE_PCT_MAX;
+    var nv = clamp(Math.round(d.start + d.sign * dy / d.H * 100), mn, mx);
+    if (d.target === 'roster') cfg.rosterPct = nv; else cfg.queuePct = nv;
+    showSplBadge((d.target === 'roster' ? '명단 ' : '대기 ') + nv + '%', x, y);
+  }
+  applyViewCfg(); layoutCourts(); positionSplitters();
+}
+function splEnd(){
+  var d = splDrag; if (!d) return;
+  try{ if (d.pid != null && d.el.releasePointerCapture) d.el.releasePointerCapture(d.pid); }catch(e){}
+  d.el.classList.remove('on'); splDrag = null;
+  hideSplBadge();
+}
+/* ---------- 패널 모서리 ⤢ 핸들 (.przh): 게임 대기 ↔ 출석·대기 명단 ---------- */
+function phBegin(el, sx, sy, pid, tid){
+  if (!rz || splDrag || phDrag || phndDrag || rz.drag || rzm) return;
+  var p = el.parentNode; var els = panelEls();
+  var id = (p === els.roster) ? 'roster' : (p === els.queue) ? 'queue' : null;
+  if (!id) return;
+  var o = viewOrient(), cfg = curCfg();
+  var board = document.querySelector('#scrBoard'); if (!board) return;
+  var br = board.getBoundingClientRect(), bcs = getComputedStyle(board);
+  var d = { el:el, id:id, sx:sx, sy:sy, pid:(pid==null?null:pid), tid:(tid==null?null:tid), o:o, startLeft:cfg.leftPct, lastAxis:'' };
+  d.W = br.width - (parseFloat(bcs.paddingLeft) || 0) - (parseFloat(bcs.paddingRight) || 0);
+  var leftEl = board.querySelector('.left');
+  d.inLeft = (o === 'l') && !!leftEl && (p.parentNode === leftEl);
+  if (o === 'l'){
+    d.leftSign = d.inLeft ? 1 : (cfg.side === 'left' ? -1 : 1);
+    if (d.inLeft){
+      var lh = leftEl.clientHeight;
+      d.H = lh;
+      var ord = cfg.lorder;
+      var idx = ord.indexOf(id);
+      d.vApplicable = (idx === 0 || idx === 1) && lh > 40;
+      d.vSign = (idx === 0) ? 1 : -1;
+      d.vStart = d.vApplicable ? effectivePct(id, lh, p) : null;
+    }
+  } else {
+    var bH = board.clientHeight - (parseFloat(bcs.paddingTop) || 0) - (parseFloat(bcs.paddingBottom) || 0);
+    d.H = bH; d.vApplicable = bH > 40; d.vSign = 1;
+    d.vStart = d.vApplicable ? effectivePct(id, bH, p) : null;
+  }
+  if (!(d.W > 20) && !d.vApplicable) return;
+  phDrag = d; el.classList.add('on');
+  if (pid != null && el.setPointerCapture){ try{ el.setPointerCapture(pid); }catch(e){} }
+}
+function phMove(x, y){
+  var d = phDrag; if (!d || !rz) return;
+  var cfg = curCfg();
+  var dx = x - d.sx, dy = y - d.sy;
+  var badge = '', changed = false;
+  if (d.o === 'l' && d.W > 20){
+    var nl = clamp(round1(d.startLeft + d.leftSign * dx / d.W * 100), LEFT_PCT_MIN, LEFT_PCT_MAX);
+    cfg.leftPct = nl; changed = true; d.lastAxis = 'h';
+    badge = '대기 ' + Math.round(100 - nl) + '%';
+  }
+  if (d.vApplicable && d.H > 40){
+    var mn = (d.id === 'roster') ? ROSTER_PCT_MIN : QUEUE_PCT_MIN;
+    var mx = (d.id === 'roster') ? ROSTER_PCT_MAX : QUEUE_PCT_MAX;
+    var nv = clamp(Math.round(d.vStart + d.vSign * dy / d.H * 100), mn, mx);
+    if (d.id === 'roster') cfg.rosterPct = nv; else cfg.queuePct = nv;
+    changed = true;
+    if (d.o === 'p' || !(d.o === 'l' && d.W > 20) || Math.abs(dy) >= Math.abs(dx)){
+      d.lastAxis = 'v'; badge = (d.id === 'roster' ? '명단 ' : '대기 ') + nv + '%';
+    }
+  }
+  if (!changed) return;
+  applyViewCfg(); layoutCourts(); positionSplitters();
+  if (badge) showSplBadge(badge, x, y);
+}
+function phEnd(){
+  var d = phDrag; if (!d) return;
+  try{ if (d.pid != null && d.el.releasePointerCapture) d.el.releasePointerCapture(d.pid); }catch(e){}
+  d.el.classList.remove('on'); phDrag = null;
+  hideSplBadge();
+}
+/* ---------- 패널 자리바꾸기 드래그 (.phnd) ---------- */
+function phndBegin(el, sx, sy, pid, tid){
+  if (!rz || splDrag || phDrag || phndDrag || rz.drag || rzm) return;
+  var p = el.parentNode; var els = panelEls();
+  var id = (p === els.court) ? 'court' : (p === els.roster) ? 'roster' : (p === els.queue) ? 'queue' : null;
+  if (!id) return;
+  phndDrag = { el:el, id:id, src:p, sx:sx, sy:sy, pid:(pid==null?null:pid), tid:(tid==null?null:tid),
+               moving:false, targetEl:null, th:(tid != null ? 8 : 4) };
+  el.classList.add('on');
+  if (pid != null && el.setPointerCapture){ try{ el.setPointerCapture(pid); }catch(e){} }
+}
+function phndMove(x, y){
+  var d = phndDrag; if (!d || !rz) return;
+  var dx = x - d.sx, dy = y - d.sy;
+  if (!d.moving){
+    if (Math.sqrt(dx*dx + dy*dy) < d.th) return;
+    d.moving = true; d.src.classList.add('pdrag');
+  }
+  var e = document.elementFromPoint(x, y);
+  var tEl = (e && e.closest) ? e.closest('.p-court, .p-roster, .qpanel') : null;
+  if (tEl === d.src) tEl = null;
+  if (tEl !== d.targetEl){
+    if (d.targetEl) d.targetEl.classList.remove('pdrop');
+    d.targetEl = tEl || null;
+    if (d.targetEl) d.targetEl.classList.add('pdrop');
+  }
+}
+function panelIdOfEl(e, els){
+  if (!e) return null;
+  if (e === els.court) return 'court';
+  if (e === els.roster) return 'roster';
+  if (e === els.queue) return 'queue';
+  return null;
+}
+function phndEnd(x, y){
+  var d = phndDrag; if (!d) return;
+  if (d.moving && x != null && y != null) phndMove(x, y);
+  try{ if (d.pid != null && d.el.releasePointerCapture) d.el.releasePointerCapture(d.pid); }catch(e){}
+  d.el.classList.remove('on');
+  if (d.targetEl) d.targetEl.classList.remove('pdrop');
+  d.src.classList.remove('pdrag');
+  phndDrag = null;
+  if (!d.moving || !d.targetEl || !rz) return;
+  var els = panelEls();
+  var dstId = panelIdOfEl(d.targetEl, els);
+  if (!dstId || dstId === d.id) return;
+  var o = viewOrient(), cfg = curCfg();
+  var arr = (o === 'l') ? cfg.lorder : cfg.porder;
+  var ia = arr.indexOf(d.id), ib = arr.indexOf(dstId);
+  if (ia < 0 || ib < 0) return;
+  arr[ia] = dstId; arr[ib] = d.id;   /* 두 패널의 자리 맞바꾸기 */
+  applyViewCfg();
+  renderBoard();
+  positionSplitters();
+}
+function phndCancel(){
+  var d = phndDrag; if (!d) return;
+  try{ if (d.pid != null && d.el.releasePointerCapture) d.el.releasePointerCapture(d.pid); }catch(e){}
+  d.el.classList.remove('on');
+  if (d.targetEl) d.targetEl.classList.remove('pdrop');
+  d.src.classList.remove('pdrag');
+  phndDrag = null;
+}
+function v24CancelDrags(){
+  if (splDrag) splEnd();
+  if (phDrag) phEnd();
+  if (phndDrag) phndCancel();
+  hideSplBadge();
+}
+/* ---------- v2.4 프리셋 (기기별·방향별 localStorage 전용) ---------- */
+var viewPresets = null;
+function presetNorm(x){
+  x = (x && typeof x === 'object') ? x : {};
+  var o = { id:String(x.id || uid('vp_')), name:String(x.name == null ? '프리셋' : x.name).slice(0, 24) };
+  var sz = Number(x.size); o.size = isFinite(sz) ? clamp(Math.round(sz), COURT_SIZE_MIN, COURT_SIZE_MAX) : 100;
+  var rt = Number(x.ratio); o.ratio = isFinite(rt) ? clamp(Math.round(rt), COURT_RATIO_MIN, COURT_RATIO_MAX) : 100;
+  var lp = Number(x.leftPct); o.leftPct = isFinite(lp) ? clamp(round1(lp), LEFT_PCT_MIN, LEFT_PCT_MAX) : LEFT_PCT_DEF;
+  o.rosterPct = (x.rosterPct != null && isFinite(Number(x.rosterPct))) ? clamp(Math.round(Number(x.rosterPct)), ROSTER_PCT_MIN, ROSTER_PCT_MAX) : null;
+  o.queuePct = (x.queuePct != null && isFinite(Number(x.queuePct))) ? clamp(Math.round(Number(x.queuePct)), QUEUE_PCT_MIN, QUEUE_PCT_MAX) : null;
+  o.side = (x.side === 'left') ? 'left' : 'right';
+  o.lorder = isPerm3(x.lorder) || LORDER_DEF.slice();
+  o.porder = isPerm3(x.porder) || PORDER_DEF.slice();
+  return o;
+}
+function builtInPresets(o){
+  function mk(id, name, size, ratio, leftPct, rosterPct, queuePct){
+    return presetNorm({ id:id, name:name, size:size, ratio:ratio, leftPct:leftPct, rosterPct:rosterPct, queuePct:queuePct,
+      side:'right', lorder:LORDER_DEF.slice(), porder:PORDER_DEF.slice() });
+  }
+  if (o === 'l') return [
+    mk('bp_l_default', '기본', 100, 100, 67.2, null, null),
+    mk('bp_l_queue', '대기판 넓게', 90, 100, 52, null, null),
+    mk('bp_l_roster', '명단 넓게', 85, 100, 66, 55, null)
+  ];
+  return [
+    mk('bp_p_default', '기본', 100, 100, 67.2, null, null),
+    mk('bp_p_queue', '대기판 넓게', 90, 100, 67.2, 30, 48),
+    mk('bp_p_roster', '명단 넓게', 85, 100, 67.2, 52, 28)
+  ];
+}
+function presetsSave(){
+  if (!viewPresets) return;
+  try{ localStorage.setItem(LS_VIEW_PRESETS, JSON.stringify(viewPresets)); }catch(e){}
+}
+function presetsLoad(){
+  if (viewPresets) return viewPresets;
+  var raw = null;
+  try{ raw = JSON.parse(localStorage.getItem(LS_VIEW_PRESETS) || 'null'); }catch(e){ raw = null; }
+  viewPresets = { p:[], l:[] };
+  var seeded = false;
+  ['p','l'].forEach(function(o){
+    if (raw && Array.isArray(raw[o])){
+      viewPresets[o] = raw[o].filter(function(x){ return x && typeof x === 'object' && x.id && x.name; }).map(presetNorm);
+    } else {
+      viewPresets[o] = builtInPresets(o);
+      seeded = true;
+    }
+  });
+  if (seeded) presetsSave();
+  return viewPresets;
+}
+function presetCapture(){
+  var c = curCfg();
+  return presetNorm({ id:uid('vp_'), name:'', size:c.size, ratio:c.ratio, leftPct:c.leftPct, rosterPct:c.rosterPct, queuePct:c.queuePct,
+    side:c.side, lorder:c.lorder, porder:c.porder });
+}
+function presetMatches(pr, c, o){
+  if (pr.size !== c.size || pr.ratio !== c.ratio) return false;
+  if ((pr.rosterPct == null ? null : pr.rosterPct) !== (c.rosterPct == null ? null : c.rosterPct)) return false;
+  if ((pr.queuePct == null ? null : pr.queuePct) !== (c.queuePct == null ? null : c.queuePct)) return false;
+  if (o === 'l'){
+    if (pr.leftPct !== c.leftPct) return false;
+    if (pr.side !== c.side) return false;
+    if (pr.lorder.join(',') !== c.lorder.join(',')) return false;
+  } else {
+    if (pr.porder.join(',') !== c.porder.join(',')) return false;
+  }
+  return true;
+}
+function presetApply(pr){
+  if (!rz || !pr) return;
+  var o = viewOrient(), c = rz.cfg[o];
+  c.size = clamp(Math.round(pr.size), COURT_SIZE_MIN, COURT_SIZE_MAX);
+  c.ratio = clamp(Math.round(pr.ratio), COURT_RATIO_MIN, COURT_RATIO_MAX);
+  c.rosterPct = (pr.rosterPct == null) ? null : clamp(Math.round(pr.rosterPct), ROSTER_PCT_MIN, ROSTER_PCT_MAX);
+  c.queuePct = (pr.queuePct == null) ? null : clamp(Math.round(pr.queuePct), QUEUE_PCT_MIN, QUEUE_PCT_MAX);
+  if (o === 'l'){
+    c.leftPct = clamp(round1(pr.leftPct), LEFT_PCT_MIN, LEFT_PCT_MAX);
+    c.side = (pr.side === 'left') ? 'left' : 'right';
+    c.lorder = isPerm3(pr.lorder) || LORDER_DEF.slice();
+  } else {
+    c.porder = isPerm3(pr.porder) || PORDER_DEF.slice();
+  }
+  applyViewCfg();
+  renderBoard();
+  rzBarRender();
+  layoutModeBar();
+  positionSplitters();
+}
+function presetPopIsOpen(){ var pop = document.getElementById('presetPop'); return !!(pop && !pop.hidden); }
+function presetPopClose(){ var pop = document.getElementById('presetPop'); if (pop){ pop.hidden = true; pop.innerHTML = ''; } }
+function presetPopOpen(){
+  if (!rz) return;
+  var pop = document.getElementById('presetPop'); if (!pop) return;
+  pop.hidden = false;
+  renderPresetPop();
+}
+function renderPresetPop(){
+  var pop = document.getElementById('presetPop'); if (!pop || pop.hidden) return;
+  var o = viewOrient(), list = presetsLoad()[o], c = curCfg();
+  var rows = list.map(function(pr){
+    var on = presetMatches(pr, c, o);
+    return '<div class="prow">' +
+      '<button class="pname'+(on ? ' on' : '')+'" data-pact="apply" data-pid="'+esc(pr.id)+'">'+esc(pr.name)+'</button>' +
+      '<button class="pmini" data-pact="over" data-pid="'+esc(pr.id)+'">덮어쓰기</button>' +
+      '<button class="pmini del" data-pact="del" data-pid="'+esc(pr.id)+'">삭제</button>' +
+    '</div>';
+  }).join('');
+  if (!rows) rows = '<div class="prow"></div>';
+  pop.innerHTML =
+    '<div class="povl" data-pact="close"></div>' +
+    '<div class="pbox">' +
+      '<div class="phd"><b>프리셋</b><button class="pcls" data-pact="close" aria-label="닫기">✕</button></div>' +
+      '<div class="plist">'+rows+'</div>' +
+      '<div class="pfoot"><input class="pnamein" id="presetName" placeholder="이름" autocomplete="off" spellcheck="false" maxlength="20">' +
+        '<button class="pmini add" data-pact="savecur" id="presetSaveCur">현재 상태 저장</button></div>' +
+      '<div class="pfoot2">' + (o === 'l' ? '<button class="pmini" data-pact="flip" id="presetFlip">좌우 반전</button>' : '') +
+        '<button class="pmini" data-pact="restore" id="presetRestore">기본값 복원</button></div>' +
+    '</div>';
+}
 /* ---------- v2.3 — 레슨 코트 선택 모드: 실제 대기판에서 코트를 톡! 누르면 즉시 ON/OFF ---------- */
 function lmStart(){
   if (rz) rzCancel();
@@ -2157,20 +2840,39 @@ function rzDragBegin(h, sx, sy, pid, tid){
   if (!rz || rz.drag) return;
   var card = h.closest ? h.closest('.crt') : null; if (!card) return;
   var w = card.offsetWidth, hh = card.offsetHeight; if (!(w > 8 && hh > 8)) return;
-  rz.drag = { sx:sx, sy:sy, s0:rz.size, r0:rz.ratio, pid:(pid==null?null:pid), tid:(tid==null?null:tid), h:h };
+  var c = rzC();
+  var sc = Math.max(0.05, c.size / 100);
+  var o = courtOrient();
+  var m = courtMgns(), long = CL_LEN + 2*m.len, short = CL_WID + 2*m.wid;
+  var AR0 = (o === 'h') ? (short / long) : (long / short);   /* 100% 비율(ratio 100) 카드의 세로/가로 */
+  var baseW, baseH;
+  if (o === 'h'){ baseW = w / sc; baseH = baseW * AR0; }
+  else { baseH = hh / sc; baseW = baseH / AR0; }
+  rz.drag = { sx:sx, sy:sy, w0:w, h0:hh, baseW:baseW, baseH:baseH, pid:(pid==null?null:pid), tid:(tid==null?null:tid), h:h };
   h.classList.add('on');
   if (pid != null && h.setPointerCapture){ try{ h.setPointerCapture(pid); }catch(e){} }
 }
+/* v2.4 — ⤢ 모서리가 손가락 끝(dx, dy)을 1:1 로 따라가는 자유 가로×세로 크기 조절
+   · 목표 폭 tw = w0 + dx · 목표 높이 th = h0 + dy (가로/세로 코트 공통)
+   · 세로 코트: size = th/baseH, ratio = (tw/th)/(baseW/baseH)
+   · 가로 코트: size = tw/baseW, ratio = (th/tw)/(baseH/baseW)
+   → 아래로만 끌면 세로로 좁고 길게, 옆으로 끌면 가로로 짧고 뚱뚱하게, 대각선이면 비례 확대. 기존 (size, ratio) 저장 100% 호환 */
 function rzDragMove(sx, sy){
   var D = rz && rz.drag; if (!D) return;
+  var c = rzC();
   var dx = sx - D.sx, dy = sy - D.sy;
   var o = courtOrient();
-  var ds = (o === 'h') ? dx : dy;   /* 긴 변(코트 길이 방향) 이동 → 코트 크기 */
-  var dr = (o === 'h') ? dy : dx;   /* 짧은 변(6.1m 폭) 이동 → 코트 비율(통통 ↔ 날씬) */
-  var ns = rzSnap(D.s0 + ds / RZ_PX_PER_PCT, COURT_SIZE_MIN, COURT_SIZE_MAX, COURT_SIZE_STEP);
-  var nr = rzSnap(D.r0 + dr / RZ_PX_PER_PCT, COURT_RATIO_MIN, COURT_RATIO_MAX, COURT_RATIO_STEP);
-  if (ns === rz.size && nr === rz.ratio) return;
-  rz.size = ns; rz.ratio = nr;
+  var tw = Math.max(40, D.w0 + dx), th = Math.max(40, D.h0 + dy);
+  var ns, nr;
+  if (o === 'h'){
+    ns = rzSnap(tw / D.baseW * 100, COURT_SIZE_MIN, COURT_SIZE_MAX, COURT_SIZE_STEP);
+    nr = rzSnap((th / tw) / (D.baseH / D.baseW) * 100, COURT_RATIO_MIN, COURT_RATIO_MAX, COURT_RATIO_STEP);
+  } else {
+    ns = rzSnap(th / D.baseH * 100, COURT_SIZE_MIN, COURT_SIZE_MAX, COURT_SIZE_STEP);
+    nr = rzSnap((tw / th) / (D.baseW / D.baseH) * 100, COURT_RATIO_MIN, COURT_RATIO_MAX, COURT_RATIO_STEP);
+  }
+  if (ns === c.size && nr === c.ratio) return;
+  c.size = ns; c.ratio = nr;
   rzApply();
 }
 function rzDragEnd(){
@@ -3281,11 +3983,17 @@ function handleAct(act, el, ev){
     case 'set:lessonmode': lmStart(); break;
     /* v2.1 — 대기판에서 직접 조절: 설정 → 대기판 탭으로 바로 넘어가 실시간 편집 모드 ON */
     case 'set:resize': rzStart(); break;
-    case 'rz:def': (function(){ if (!rz) return; rz.size = 100; rz.ratio = 100; rzApply(); })(); break;
+    case 'rz:def': (function(){ if (!rz) return; var c = rzC();
+      c.size = 100; c.ratio = 100; c.leftPct = LEFT_PCT_DEF; c.rosterPct = null; c.queuePct = null;
+      c.side = 'right'; c.lorder = LORDER_DEF.slice(); c.porder = PORDER_DEF.slice();
+      applyViewCfg(); renderBoard(); rzBarRender(); layoutModeBar(); positionSplitters();
+    })(); break;
     case 'rz:orient': (function(){ if (!rz) return; var oo = (el.getAttribute('data-o') === 'h') ? 'h' : 'v'; if (courtOrient() !== oo){ state.courtOrientation = oo; render(); } })(); break;
     case 'rz:count': rzCount(Number(el.getAttribute('data-d'))); break;
     case 'rz:center': rzCenter(); break;
     case 'rz:cancel': rzCancel(); break;
+    /* v2.4 — 프리셋 팝오버 열기 */
+    case 'rz:presets': presetPopOpen(); break;
     /* [저장] — 크기·비율은 기기별 localStorage 저장, 방향·코트 수·위치가 바뀌었으면 save()(Firebase 포함) */
     case 'rz:done': rzDone(); break;
     case 'lm:done': lmStop(); render(); break;
@@ -3296,7 +4004,12 @@ function handleAct(act, el, ev){
 
 function tick(){
   var now = Date.now();
-  $$('[data-start]').forEach(function(el){ var st = Number(el.getAttribute('data-start')); if (st) el.textContent = fmtMMSS(now - st); });
+  $$('[data-start]').forEach(function(el){
+    var st = Number(el.getAttribute('data-start')); if (!st) return;
+    /* v2.4 — 코트 타이머(.tm)는 콜론 전용 span 을 유지해야 하므로 매초 innerHTML 로 갱신 */
+    if (el.classList && el.classList.contains('tm')) el.innerHTML = tmHtml(now - st);
+    else el.textContent = fmtMMSS(now - st);
+  });
   if (ui.undo){
     var left = Math.ceil((ui.undo.until - now) / 1000);
     if (left <= 0) endUndoToast();
@@ -3317,6 +4030,9 @@ function init(){
   StorageAdapter.loadCfg();
   loadState();
   if (state.today.key !== dayKeyOf(Date.now())) rollover(true);
+  lastViewOrient = viewOrient();
+  ensureSplitters();
+  presetsLoad();
   syncTopbarOffset();
   render();
   var tbEl = document.querySelector('.topbar');
@@ -3329,6 +4045,15 @@ function init(){
   /* v2.0 — 보드 높이가 바뀌면(창 크기·상단 바 높이·방향 전환) 100% 기준 코트 크기도 바뀌므로 다시 계산 */
   var boardEl = document.querySelector('.board');
   if (boardEl && window.ResizeObserver){ try{ new ResizeObserver(function(){ courtModeSync(); }).observe(boardEl); }catch(e){} }
+  /* v2.4 — 편집 모드 분할선 핸들이 스크롤·패널 크기 변화에도 경계에 붙어 있게 */
+  ['#scrBoard', '.board .left', '.p-court', '.p-roster', '.qpanel'].forEach(function(sel){
+    var el = document.querySelector(sel);
+    if (el && el.addEventListener) el.addEventListener('scroll', function(){ if (rz){ if (window.requestAnimationFrame) requestAnimationFrame(positionSplitters); else positionSplitters(); } }, {passive:true});
+  });
+  ['.p-court', '.p-roster', '.qpanel', '.board .left'].forEach(function(sel){
+    var el = document.querySelector(sel);
+    if (el && window.ResizeObserver){ try{ new ResizeObserver(function(){ if (rz) positionSplitters(); }).observe(el); }catch(e){} }
+  });
   if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(syncTopbarOffset).catch(function(){});
   StorageAdapter.init();
   setInterval(tick, 1000);
@@ -3358,13 +4083,15 @@ document.addEventListener('input', function(ev){
 });
 document.addEventListener('keydown', function(ev){
   if (ev.key === 'Escape'){
+    if (presetPopIsOpen()){ presetPopClose(); return; }
     if (rz) rzCancel();
     else if (lm){ lmStop(); render(); }
     else if (ft) ftCancel();
     else if (ui.modal) closeModal();
     return;
   }
-  if (ev.key === 'Enter' && ev.target && ev.target.id === 'guestInput'){ ev.preventDefault(); guestAdd(); }
+  if (ev.key === 'Enter' && ev.target && ev.target.id === 'guestInput'){ ev.preventDefault(); guestAdd(); return; }
+  if (ev.key === 'Enter' && ev.target && ev.target.id === 'presetName'){ ev.preventDefault(); var sb = document.getElementById('presetSaveCur'); if (sb) sb.click(); return; }
 });
 /* 미세조정 드래그 — Pointer Events + Touch Events (iPad Safari 대응) */
 document.addEventListener('pointerdown', function(ev){
@@ -3563,8 +4290,139 @@ document.addEventListener('touchcancel', function(ev){
   cdrCancel();
 }, { passive:false });
 
-window.addEventListener('resize', function(){ syncTopbarOffset(); layoutModeBar(); syncTopbarOffset(); if (ui.tab === 'board') courtModeSync(); if (ft) renderFt(); });
-window.addEventListener('orientationchange', function(){ setTimeout(function(){ layoutModeBar(); syncTopbarOffset(); if (ui.tab === 'board') courtModeSync(); }, 120); });
+/* v2.4 — 프리셋 팝오버 동작 ([적용] · [덮어쓰기] · [삭제] · [현재 상태 저장] · [기본값 복원] · [좌우 반전]) */
+document.addEventListener('click', function(ev){
+  var t = ev.target;
+  var el = (t && t.closest) ? t.closest('[data-pact]') : null;
+  if (!el) return;
+  var act = el.getAttribute('data-pact');
+  if (act === 'close'){ presetPopClose(); return; }
+  var o = viewOrient(), list = presetsLoad()[o];
+  var pid = el.getAttribute('data-pid');
+  var idx = -1;
+  for (var i=0;i<list.length;i++) if (list[i].id === pid){ idx = i; break; }
+  if (act === 'apply'){
+    if (idx >= 0){ var pr = list[idx]; presetPopClose(); presetApply(pr); }
+  } else if (act === 'over'){
+    if (idx >= 0){
+      var cap = presetCapture();
+      list[idx] = presetNorm({ id:list[idx].id, name:list[idx].name, size:cap.size, ratio:cap.ratio, leftPct:cap.leftPct, rosterPct:cap.rosterPct, queuePct:cap.queuePct, side:cap.side, lorder:cap.lorder, porder:cap.porder });
+      presetsSave(); renderPresetPop(); toast(list[idx].name + ' 덮어쓰기');
+    }
+  } else if (act === 'del'){
+    if (idx >= 0){
+      var nm = list[idx].name; list.splice(idx, 1); presetsSave(); renderPresetPop(); toast(nm + ' 삭제');
+    }
+  } else if (act === 'savecur'){
+    var inp = document.getElementById('presetName');
+    var name = String((inp && inp.value) || '').trim().slice(0, 20);
+    if (!name){ if (inp){ try{ inp.focus(); }catch(e){} } return; }
+    var ex = -1;
+    for (var j=0;j<list.length;j++) if (list[j].name === name){ ex = j; break; }
+    var cap2 = presetCapture();
+    var rec = { size:cap2.size, ratio:cap2.ratio, leftPct:cap2.leftPct, rosterPct:cap2.rosterPct, queuePct:cap2.queuePct, side:cap2.side, lorder:cap2.lorder, porder:cap2.porder };
+    if (ex >= 0){ rec.id = list[ex].id; rec.name = name; list[ex] = presetNorm(rec); }
+    else { rec.id = uid('vp_'); rec.name = name; list.push(presetNorm(rec)); }
+    presetsSave(); renderPresetPop(); toast('프리셋 저장 · ' + name);
+  } else if (act === 'restore'){
+    var defs = builtInPresets(o);
+    var users = list.filter(function(p){ return !/^bp_/.test(p.id); });
+    viewPresets[o] = defs.concat(users);
+    presetsSave(); renderPresetPop(); toast('기본값 복원');
+  } else if (act === 'flip'){
+    if (rz){ var c2 = rz.cfg[o]; c2.side = (c2.side === 'left') ? 'right' : 'left'; applyViewCfg(); layoutCourts(); rzBarRender(); positionSplitters(); renderPresetPop(); }
+  }
+});
+/* v2.4 — 편집 모드: 분할선(.spl) · 패널 모서리 핸들(.przh) · 패널 자리바꾸기(.phnd) 드래그 (Pointer + Touch) */
+function v24Hit(el){
+  if (!el || !el.classList) return null;
+  if (el.classList.contains('spl')) return 'spl';
+  if (el.classList.contains('przh')) return 'ph';
+  if (el.classList.contains('phnd')) return 'phnd';
+  return null;
+}
+document.addEventListener('pointerdown', function(ev){
+  if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+  if (!rz || splDrag || phDrag || phndDrag) return;
+  var t = ev.target; if (!t || !t.closest) return;
+  var el = t.closest('.spl, .przh, .phnd'); if (!el) return;
+  var hit = v24Hit(el);
+  if (hit === 'spl') splBegin(el, ev.clientX, ev.clientY, ev.pointerId, null);
+  else if (hit === 'ph') phBegin(el, ev.clientX, ev.clientY, ev.pointerId, null);
+  else if (hit === 'phnd') phndBegin(el, ev.clientX, ev.clientY, ev.pointerId, null);
+  if (splDrag || phDrag || phndDrag){
+    if (ev.stopPropagation) ev.stopPropagation();
+    if (ev.preventDefault) ev.preventDefault();
+  }
+}, { passive:false });
+document.addEventListener('pointermove', function(ev){
+  if (splDrag && splDrag.pid != null && ev.pointerId === splDrag.pid) splMove(ev.clientX, ev.clientY);
+  else if (phDrag && phDrag.pid != null && ev.pointerId === phDrag.pid) phMove(ev.clientX, ev.clientY);
+  else if (phndDrag && phndDrag.pid != null && ev.pointerId === phndDrag.pid) phndMove(ev.clientX, ev.clientY);
+});
+document.addEventListener('pointerup', function(ev){
+  if (splDrag && splDrag.pid != null && ev.pointerId === splDrag.pid) splEnd();
+  else if (phDrag && phDrag.pid != null && ev.pointerId === phDrag.pid) phEnd();
+  else if (phndDrag && phndDrag.pid != null && ev.pointerId === phndDrag.pid) phndEnd(ev.clientX, ev.clientY);
+});
+document.addEventListener('pointercancel', function(ev){
+  if (splDrag && splDrag.pid != null && ev.pointerId === splDrag.pid) splEnd();
+  else if (phDrag && phDrag.pid != null && ev.pointerId === phDrag.pid) phEnd();
+  else if (phndDrag && phndDrag.pid != null && ev.pointerId === phndDrag.pid) phndCancel();
+});
+document.addEventListener('touchstart', function(ev){
+  if (!rz || splDrag || phDrag || phndDrag) return;
+  var t = ev.changedTouches && ev.changedTouches[0]; if (!t) return;
+  var el = ev.target && ev.target.closest ? ev.target.closest('.spl, .przh, .phnd') : null; if (!el) return;
+  var hit = v24Hit(el);
+  if (hit === 'spl') splBegin(el, t.clientX, t.clientY, null, t.identifier);
+  else if (hit === 'ph') phBegin(el, t.clientX, t.clientY, null, t.identifier);
+  else if (hit === 'phnd') phndBegin(el, t.clientX, t.clientY, null, t.identifier);
+  if ((splDrag || phDrag || phndDrag) && ev.cancelable) ev.preventDefault();
+}, { passive:false });
+document.addEventListener('touchmove', function(ev){
+  var d = splDrag || phDrag || phndDrag; if (!d || d.tid == null) return;
+  var list = ev.changedTouches, t = null;
+  for (var i=0;i<list.length;i++) if (list[i].identifier === d.tid) t = list[i];
+  if (!t) return;
+  if (ev.cancelable) ev.preventDefault();
+  if (splDrag) splMove(t.clientX, t.clientY);
+  else if (phDrag) phMove(t.clientX, t.clientY);
+  else phndMove(t.clientX, t.clientY);
+}, { passive:false });
+document.addEventListener('touchend', function(ev){
+  var d = splDrag || phDrag || phndDrag; if (!d || d.tid == null) return;
+  var list = ev.changedTouches, t = null;
+  for (var i=0;i<list.length;i++) if (list[i].identifier === d.tid) t = list[i];
+  if (!t) return;
+  if (ev.cancelable) ev.preventDefault();
+  if (splDrag) splEnd(); else if (phDrag) phEnd(); else phndEnd(t.clientX, t.clientY);
+}, { passive:false });
+document.addEventListener('touchcancel', function(ev){
+  if (splDrag) splEnd(); else if (phDrag) phEnd(); else if (phndDrag) phndCancel();
+}, { passive:false });
+
+/* v2.4 — 화면 방향이 바뀌면 새 방향(p/l)의 저장값을 즉시 읽어 applyViewCfg() + 레이아웃 반영 */
+var lastViewOrient = null;
+function v24Viewport(){
+  if (!state) return;
+  var o = viewOrient();
+  if (o !== lastViewOrient){
+    lastViewOrient = o;
+    applyViewCfg();
+    if (ui.tab === 'board'){
+      renderBoard();
+      if (rz){ rzBarRender(); layoutModeBar(); }
+      else if (presetPopIsOpen()) presetPopClose();
+      positionSplitters();
+      if (rz && window.requestAnimationFrame) requestAnimationFrame(positionSplitters);
+    }
+  } else if (rz){
+    positionSplitters();
+  }
+}
+window.addEventListener('resize', function(){ syncTopbarOffset(); layoutModeBar(); v24Viewport(); syncTopbarOffset(); if (ui.tab === 'board') courtModeSync(); if (ft) renderFt(); });
+window.addEventListener('orientationchange', function(){ setTimeout(function(){ layoutModeBar(); syncTopbarOffset(); v24Viewport(); syncTopbarOffset(); if (ui.tab === 'board') courtModeSync(); }, 120); });
 /* 잠자다 깬 기기: 날짜가 바뀐 리셋이 미해결이면 화면을 다시 볼 때 원격을 먼저 읽어 맞춘다 */
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && StorageAdapter._needReconcile) StorageAdapter.requestReconcile(); });
 window.addEventListener('focus', function(){ if (StorageAdapter._needReconcile) StorageAdapter.requestReconcile(); });
