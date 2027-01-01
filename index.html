@@ -1112,6 +1112,116 @@ body.modebar:not(.bar2) #lmBar .rzb{padding:0 22px;height:34px;font-size:14px}
   .qlist:not(.qcols) .qmins .qmini.del{margin-left:6px}
   .qlist:not(.qcols) .go{font-size:13.5px;padding:0 3px;letter-spacing:-.03em}
 }
+/* ============ v2.4.5 ============
+   ① 편집 바 ⋮⋮ 플로팅 이동 바 + 모든 도구 다시 꺼내기 (편집↔저장 높이 차 0px)
+   ② 오른쪽 사이드 가로 1~5코트 자동 맞춤 + overscroll-behavior:none(출렁임 차단)
+   ③ [경기 진행] → 게임 대기 N 헤더 줄 · 대기 N 카드 버튼 0개(고정 컴팩트)
+   ④ 인라인 트레이 열림 동안 명단 헤더 [+ 게임 등록] 숨김 · ⑤ 트레이 가운데 큰 VS (박스 없음)
+   ⑥ 반짝 통일 — 0.2s 딜레이 + 0.9s × 3회(총 ~2.9s)
+   ⑦ 코트 자리 바꾸기 1.2초 꾹 누르기 + 실시간 스르르 미리보기
+   ⑧ 대기 카드 1.0초 꾹 누르기 드래그 순서 변경 · 툭 터치 [맨 앞으로][선수 교체][대기 삭제][취소] */
+/* ② 출렁임(바운스) 스크롤 완전 차단 */
+.board,.board .left,.right,.panel,.p-court,.qpanel,.qlist,.rcols,.courts{overscroll-behavior:none}
+/* ① 편집 바 — 화면 어디로든 끌어 놓는 플로팅 바 (상단 바 높이·레이아웃 변화 0px) */
+#rzBar{position:fixed;z-index:45;left:50%;top:70px;transform:none;display:flex;align-items:center;justify-content:center;gap:5px 6px;flex-wrap:wrap;
+  width:max-content;padding:5px 7px;border-radius:6px;background:#0B1524;color:#FFFFFF;box-shadow:0 12px 28px rgba(15,23,42,.5);max-width:calc(100vw - 8px)}
+.rzmh{flex:none;width:30px;height:36px;border-radius:4px;background:#1E293B;border:1.5px solid #334155;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rzmh svg{width:16px;height:11px;display:block;pointer-events:none;fill:#E2E8F0}
+.rzmh.on{background:#F59E0B;border-color:#FFFFFF;cursor:grabbing}
+.rzmh.on svg{fill:#0B1524}
+#rzBar .rzlbl{font-size:11.5px}
+#rzBar .rzb.ctr{background:#1E293B;color:#E2E8F0;border:1.5px solid #334155}
+#rzBar .rzb.ctr.on{background:#0EA57A;color:#FFFFFF;border-color:#0EA57A}
+@media (max-width:600px){ #rzBar .rzgrp{flex:0 1 auto;min-width:0;flex-wrap:wrap;max-width:100%} }
+/* ③ 게임 대기 헤더 줄 [경기 진행] 버튼 */
+#qGoSlot{margin-left:auto;flex:none;display:flex;align-items:center;min-width:0}
+.qgobtn{flex:none;height:30px;padding:0 12px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;background:#0EA57A;color:#FFFFFF;font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;box-shadow:0 6px 12px -6px rgba(14,165,122,.8)}
+.qgobtn:active{filter:brightness(1.08)}
+.qgobtn.blocked{background:#94A3B8;box-shadow:none;color:#F1F5F9}
+/* ③ 대기 N 카드 — 버튼 0개 · 넓은 기둥(동일 높이) / 좁은 목록(고정 컴팩트 + 알약 배지) */
+@container qp (min-width:520px){
+  .qlist.qcols{align-items:flex-start;gap:10px}
+  .qlist.qcols .qbody,.qlist.qcols .qact{display:contents}
+  .qlist.qcols .qd,.qlist.qcols .qd.first{flex:0 0 150px;width:150px;min-width:150px;height:236px;min-height:0;max-height:none;padding:7px 8px 8px;gap:5px;display:flex;flex-direction:column;align-items:stretch;border-radius:6px}
+  .qlist.qcols .qd .qnum{order:1;flex:none;width:auto;height:30px;flex-direction:row;gap:4px;padding:0 6px;border-radius:999px;align-self:center}
+  .qlist.qcols .qd .qnum .ql{font-size:12px}
+  .qlist.qcols .qd .qnum .qn{font-size:18px}
+  .qlist.qcols .qd.first .qnum{background:#EA580C}
+  .qlist.qcols .qgrid{order:2;flex:1 1 auto;min-height:0;max-height:none;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:4px}
+  .qlist.qcols .qchip{flex:1 1 0;min-height:24px;max-height:44px;font-size:16px;padding:0 5px;border-radius:5px}
+  .qlist.qcols .qvs{flex:none;padding:0;font-size:10.5px}
+}
+@container qp (max-width:519px){
+  .qlist:not(.qcols) .qd,.qlist:not(.qcols) .qd.first{flex:none;height:112px;min-height:0;max-height:none;padding:8px 9px;align-items:center;gap:9px}
+  .qlist:not(.qcols) .qnum{align-self:center;flex:none;width:auto;min-width:46px;height:36px;flex-direction:row;gap:3px;padding:0 9px;border-radius:18px}
+  .qlist:not(.qcols) .qnum .ql{font-size:11px}
+  .qlist:not(.qcols) .qnum .qn{font-size:20px}
+  .qlist:not(.qcols) .qd.first .qnum{background:#EA580C}
+  .qlist:not(.qcols) .qbody{flex:1 1 auto;min-width:0;gap:0}
+  .qlist:not(.qcols) .qgrid{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);grid-template-rows:40px 40px;row-gap:5px}
+  .qlist:not(.qcols) .qchip{font-size:15.5px;letter-spacing:-.055em;padding:0 4px;flex-wrap:wrap;row-gap:0;align-content:center;line-height:1.12}
+  .qlist:not(.qcols) .qchip.long{font-size:13.5px}
+  .qlist:not(.qcols) .qchip .lv{font-size:9px;padding:0 3px;margin-left:2px;letter-spacing:-.02em;line-height:1.25}
+  .qlist:not(.qcols) .qvs{font-size:11px}
+}
+@media (orientation:portrait){
+  .qlist.qcols .qd,.qlist.qcols .qd.first{height:204px;padding:6px 6px 6px;gap:4px}
+  .qlist.qcols .qd .qnum{height:26px}
+  .qlist.qcols .qd .qnum .ql{font-size:11px}
+  .qlist.qcols .qd .qnum .qn{font-size:16px}
+  .qlist.qcols .qchip{min-height:20px;max-height:40px;font-size:14.5px}
+  .qlist.qcols .qvs{font-size:9px}
+}
+/* ⑤ 인라인 4칸 트레이 가운데 VS — 박스 없이 크고 진하게 */
+.qrvs{background:none;border:0;box-shadow:none;font-family:"KR","Fredoka",sans-serif;font-weight:900;font-size:32px;color:#0f172a;letter-spacing:0;line-height:1;padding:0 2px;min-width:46px;text-align:center}
+@container qp (min-width:520px){ .qrvs{align-self:center} }
+/* ⑥ 반짝 통일 — 0.2s 딜레이 + 0.9s × 3회 (또렷하게 3번) */
+@keyframes cflash{
+  0%{box-shadow:0 0 0 0 rgba(255,255,255,.95),0 0 30px 12px rgba(253,224,71,.95);filter:brightness(1.95)}
+  45%{box-shadow:0 0 0 5px rgba(255,255,255,.7),0 0 34px 14px rgba(253,224,71,.85);filter:brightness(1.45)}
+  100%{box-shadow:0 3px 8px -3px rgba(11,90,50,.45);filter:brightness(1)}
+}
+.crt.flash{animation:cflash .9s ease-out .2s 3}
+@keyframes gflash{
+  0%{box-shadow:0 0 0 0 rgba(253,224,71,.95),0 0 0 0 rgba(14,165,122,.55);filter:brightness(1.35)}
+  45%{box-shadow:0 0 0 6px rgba(253,224,71,.9),0 0 22px 8px rgba(14,165,122,.78);filter:brightness(1.28)}
+  100%{box-shadow:0 2px 5px rgba(15,23,42,.14);filter:brightness(1)}
+}
+.tile.gflash{animation:gflash .9s ease-out .2s 3;outline:3px solid #FDE047;outline-offset:-3px;z-index:3}
+@keyframes qflash{
+  0%{box-shadow:0 0 0 0 rgba(253,224,71,.98),0 0 24px 9px rgba(249,115,22,.8);filter:brightness(1.2)}
+  45%{box-shadow:0 0 0 5px rgba(253,224,71,.85),0 0 26px 10px rgba(249,115,22,.6);filter:brightness(1.12)}
+  100%{box-shadow:0 0 0 0 rgba(0,0,0,0);filter:brightness(1)}
+}
+.qd.flash{animation:qflash .9s ease-out .2s 3;z-index:4}
+/* ⑦ 코트 자리 바꾸기 — 1.2초 꾹 누르기(살짝 떠오름·테두리) · 대상 코트 스르르 비켜 주기 */
+.crt.chold{outline:3px solid #FDE047;outline-offset:-3px;box-shadow:0 14px 34px rgba(15,23,42,.42);filter:brightness(1.06);transform:scale(1.025);transition:transform .12s ease,box-shadow .12s ease;z-index:6}
+.crt.cshift{z-index:1}
+/* ⑧ 대기 카드 꾹 누르기 드래그 · 툭 터치 액션 팝업 */
+#qlist .qd{touch-action:pan-y;cursor:pointer}
+#qlist.qcols .qd{touch-action:pan-x}
+.qd.qhold{outline:3px solid #FDE047;outline-offset:-3px;box-shadow:0 10px 24px rgba(15,23,42,.28);filter:brightness(1.04)}
+.qd.qdrag{z-index:30;position:relative;pointer-events:none;box-shadow:0 16px 34px rgba(15,23,42,.32);outline:3px solid #FDE047;outline-offset:-3px;transition:none;will-change:transform}
+.qd.qshift{transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.qd[disabled]{pointer-events:none}
+.ovl.qactovl{justify-content:flex-end;align-items:center}
+.mbox.qactbox{width:min(100%,300px);padding:14px;gap:10px}
+.qactbox .mtitle{font-size:19px}
+.qactbox .mclose{width:34px;height:34px;font-size:15px}
+.qactbox .mbody{gap:8px;overflow:visible}
+.qactb{flex:none;height:50px;border-radius:5px;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;background:#F1F3F7;color:#334155;white-space:nowrap}
+.qactb.pri{background:#0EA57A;color:#FFFFFF}
+.qactb.danger{background:#FEF2F2;color:#DC2626;border:1.5px solid #FCA5A5}
+.qactb:disabled{opacity:.38}
+.qactb:active{filter:brightness(1.06)}
+.qswteams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qswp{height:58px;border-radius:5px;color:#FFFFFF;font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;letter-spacing:-.04em;padding:0 6px;min-width:0}
+.qswp.m,.qswc.m{background:#2276C3}
+.qswp.f,.qswc.f{background:#9333A8}
+.qswp em,.qswc em{font-style:normal;font-size:.72em;opacity:.9}
+.qswcands{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;padding:2px}
+.qswc{height:46px;border-radius:5px;color:#FFFFFF;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;letter-spacing:-.04em;padding:0 6px;min-width:0;overflow:hidden}
+.qswsub{font-size:14px;font-weight:900;color:#334155;padding:0 2px}
 </style>
 </head>
 <body>
@@ -1149,7 +1259,7 @@ body.modebar:not(.bar2) #lmBar .rzb{padding:0 22px;height:34px;font-size:14px}
         </section>
       </div>
       <section class="panel qpanel">
-        <div class="qhd"><span class="p-title">게임 대기</span><span class="qbadge" id="qBadge">0</span></div>
+        <div class="qhd"><span class="p-title">게임 대기</span><span class="qbadge" id="qBadge">0</span><span id="qGoSlot"></span></div>
         <div class="qlist" id="qlist"></div>
         <div class="qrtray" id="qRegTray" hidden></div>
         <button class="qcta" data-act="reg:open" id="btnGameReg">+ 게임 등록</button>
@@ -1246,7 +1356,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
-var APP_VERSION = 'v2.4.4';
+var APP_VERSION = 'v2.4.5';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -1319,7 +1429,7 @@ function cmpPerson(a, b){
    상태
    ============================================================ */
 var state = null;
-var ui = { tab:'board', rosterTab:'free', rankMonth:'cur', attQuery:'', myQuery:'', mySel:null, regSel:[], regFilter:'free', regInline:false, guestFlash:null, modal:null, arm:null, undo:null, fbOpen:false };
+var ui = { tab:'board', rosterTab:'free', rankMonth:'cur', attQuery:'', myQuery:'', mySel:null, regSel:[], regFilter:'free', regInline:false, guestFlash:null, queueFlash:null, modal:null, arm:null, undo:null, fbOpen:false };
 var toastTimer = null;
 var ft = null;
 /* v2.1 — 대기판 실시간 드래그 조절 모드(미리보기). null 이 아니면 저장 전 값으로 화면을 다시 그린다 */
@@ -2596,8 +2706,15 @@ function layoutCourts(){
     var cw0 = Math.max(1, Math.min(cellW, cellH / AR));        /* 100% 기준 카드 폭 */
     var cw = cw0 * sc;                                          /* 배율을 곱한 실제 카드 크기(비율 고정) */
     /* v2.4.1 — 사이드 슬롯 가로 스택: 카드는 패널 안쪽 폭을 넘지 않는다(잘림 0) · 높이는 비율대로라 넘치면 패널이 스크롤.
-       글자 크기는 실제 카드 크기 기준(effSc = cw / cw0)으로 다시 계산해 크기를 220%로 올려도 글자가 카드보다 커지지 않는다. */
-    if (sideH && cw > W) cw = W;
+       글자 크기는 실제 카드 크기 기준(effSc = cw / cw0)으로 다시 계산해 크기를 220%로 올려도 글자가 카드보다 커지지 않는다.
+       v2.4.5 — 사이드 슬롯 가로 1~N코트는 패널 안쪽 가용 높이(상·하 패딩·간격 정확히 차감) 안에 overflow 0px 로 자동 맞춤:
+       크기 배율(size%)과 무관하게 칸 높이(cellH)를 넘지 않도록 상한을 걸고 소수점 아래를 버려 반올림 초과도 막는다. */
+    if (sideH){
+      var fitW = Math.max(1, Math.min(cellW, cellH / AR));
+      if (cw > fitW) cw = fitW;
+      if (cw > W) cw = W;
+      cw = Math.floor(cw * 100) / 100;
+    }
     var ch = cw * AR;
     var effSc = cw / cw0;
     /* v2.2 — 자동 배치 기본 가운데 정렬: flex-wrap 줄마다(폭을 넘어 다음 줄로 넘어간 마지막 줄까지) 가운데 정렬한다.
@@ -2780,6 +2897,7 @@ function rzGmoveToggle(){
   if (!rz) return;
   rz.gmove = !rz.gmove;
   layoutCourts();
+  rzBarRender();
   if (presetPopIsOpen()) renderPresetPop();
 }
 /* v2.4.3 — 프리셋 팝오버 안 [기본 100%] · [중앙 정렬] */
@@ -2947,11 +3065,12 @@ function rzApply(){
    v2.4.3 — 넓은 화면(>=900px)은 로고 옆 흰 공간에 슬림하게 1줄 통합(편집 중/저장 후 높이 0px 차이) */
 function layoutModeBar(){
   var body = document.body; if (!body || !body.classList) return;
-  var on = !!(rz || lm);
-  body.classList.toggle('modebar', on);
+  /* v2.4.5 — 편집 바(rz)는 플로팅 이동 바(상단 바 높이변화 0)라 modebar/bar2 를 쓰지 않는다. 레슨 바(lm)만 기존 인라인 유지 */
+  var onLm = !!lm;
+  body.classList.toggle('modebar', onLm);
   body.classList.remove('bar2');
-  if (!on) return;
-  var bar = document.getElementById(rz ? 'rzBar' : 'lmBar');
+  if (!onLm) return;
+  var bar = document.getElementById('lmBar');
   if (!bar || bar.hidden) return;
   var tb = bar.parentNode;
   if (tb && tb.classList && tb.classList.contains('topbar')){
@@ -2960,10 +3079,29 @@ function layoutModeBar(){
     var gap = parseFloat(cs.columnGap) || 12;
     var avail = tb.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
     var need = (brand ? brand.offsetWidth : 0) + bar.offsetWidth + ((tr && tr.offsetWidth) || 0) + gap * 2;
-    /* v2.4.3 — 넓은 화면(>=900px)은 1줄 통합(여유 2px)만 보고, 좁은 화면(폰)은 기존 28px 여유 bar2 유지 */
     var wide = window.innerWidth >= 900;
     if (need + (wide ? 2 : 28) > avail) body.classList.add('bar2');
   }
+}
+/* v2.4.5 ① 플로팅 편집 바 위치(저장 좌표/기본 상단 중앙 · 화면 밖 clamp) */
+function rzBarPos(){
+  try{ var p = JSON.parse(localStorage.getItem('club_queue_editbar_pos_v1') || 'null'); if (p && isFinite(p.left) && isFinite(p.top)) return p; }catch(e){}
+  return null;
+}
+function rzBarSavePos(){
+  var bar = document.getElementById('rzBar'); if (!bar) return;
+  try{ localStorage.setItem('club_queue_editbar_pos_v1', JSON.stringify({ left:Math.round(parseFloat(bar.style.left) || 0), top:Math.round(parseFloat(bar.style.top) || 0) })); }catch(e){}
+}
+function rzBarPlace(){
+  var bar = document.getElementById('rzBar'); if (!bar || bar.hidden) return;
+  var w = bar.offsetWidth, h = bar.offsetHeight;
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var p = rzBarPos(), left, top, tb = document.querySelector('.topbar');
+  if (p){ left = p.left; top = p.top; }
+  else { left = Math.round((vw - w) / 2); top = Math.round((tb ? tb.getBoundingClientRect().bottom : 62) + 8); }
+  left = clamp(left, 4, Math.max(4, vw - w - 4));
+  top = clamp(top, 4, Math.max(4, vh - h - 4));
+  bar.style.left = left + 'px'; bar.style.top = top + 'px';
 }
 /* 상단 편집 헤더 바(다크 · 5px 샤프) · 레슨 바(완료 하나) — 모드가 아니면 숨긴다 */
 function rzBarRender(){
@@ -2974,17 +3112,27 @@ function rzBarRender(){
   bar.hidden = false;
   if (bar.getAttribute('data-built') !== '1'){
     bar.setAttribute('data-built', '1');
-    /* v2.4.3 — 크기·비율 숫자 삭제 · 필수 버튼만 슬림하게: [세로|가로] · [− N +] · [간격 − N +] · [프리셋] · [취소] · [저장]
-       ([전체 이동]·[중앙 정렬]·[기본 100%]는 [프리셋] 팝오버 안으로) */
+    /* v2.4.5 — 숨겨 두었던 [코트 − N +] · [중앙 정렬] · [전체 이동] · [기본 100%] 를 편집 바 위로 전부 꺼낸다 (⋮⋮ 이동 손잡이 왼쪽 끝) */
     bar.innerHTML =
+      '<span class="rzmh" id="rzMoveH" data-handle="⋮⋮" aria-label="편집 바 이동">'+PHND_SVG+'</span>'+
       '<div class="rzgrp rzg1">'+
         '<span class="rzseg"><button class="rzs" data-act="rz:orient" data-o="v" id="rzOriV">세로</button>'+
         '<button class="rzs" data-act="rz:orient" data-o="h" id="rzOriH">가로</button></span>'+
+        '<span class="rzcnt rzcount" id="rzCountGrp"><span class="rzlbl">코트</span>'+
+          '<button class="rzc" data-act="rz:count" data-d="-1" id="rzCntDn" aria-label="코트 줄이기">−</button><b id="rzCountVal">3</b>'+
+          '<button class="rzc" data-act="rz:count" data-d="1" id="rzCntUp" aria-label="코트 늘리기">+</button></span>'+
         '<span class="rzcnt rzgap" id="rzGap"><span class="rzlbl">간격</span>'+
           '<button class="rzc" data-act="rz:gap" data-d="-1" id="rzGapDn" aria-label="간격 줄이기">−</button><b id="rzGapVal">8</b>'+
           '<button class="rzc" data-act="rz:gap" data-d="1" id="rzGapUp" aria-label="간격 늘리기">+</button></span>'+
       '</div>'+
       '<div class="rzgrp rzg2">'+
+        '<button class="rzb ctr" data-act="rz:center" id="rzCenter">중앙 정렬</button>'+
+        '<button class="rzb ctr" data-act="rz:gmove" id="rzGmove">전체 이동</button>'+
+        '<span class="rzpad" id="rzPadBar"><button class="rzc" data-act="rz:gm" data-d="up" id="rzGmUp" aria-label="위로">↑</button>'+
+          '<button class="rzc" data-act="rz:gm" data-d="left" id="rzGmLeft" aria-label="왼쪽">←</button>'+
+          '<button class="rzc" data-act="rz:gm" data-d="down" id="rzGmDown" aria-label="아래">↓</button>'+
+          '<button class="rzc" data-act="rz:gm" data-d="right" id="rzGmRight" aria-label="오른쪽">→</button></span>'+
+        '<button class="rzb def" data-act="rz:def" id="rzDef">기본 100%</button>'+
         '<button class="rzb pst" data-act="rz:presets" id="rzPreset">프리셋</button>'+
         '<button class="rzb can" data-act="rz:cancel" id="rzCancel">취소</button>'+
         '<button class="rzb ok" data-act="rz:done" id="rzDone">저장</button>'+
@@ -2994,9 +3142,16 @@ function rzBarRender(){
   var ov = document.getElementById('rzOriV'), oh = document.getElementById('rzOriH');
   if (ov) ov.classList.toggle('on', o === 'v');
   if (oh) oh.classList.toggle('on', o === 'h');
+  var cv = document.getElementById('rzCountVal');
+  var lay = state.venues[state.currentVenue].layout;
+  if (cv) cv.textContent = lay.count;
   var gv = document.getElementById('rzGapVal');
   var c = rzC();
   if (gv) gv.textContent = (c.gap != null && isFinite(Number(c.gap))) ? clamp(Math.round(Number(c.gap) / GAP_STEP) * GAP_STEP, 0, GAP_MAX) : gapNatural();
+  var gm = document.getElementById('rzGmove'); if (gm) gm.classList.toggle('on', !!rz.gmove);
+  var pad = document.getElementById('rzPadBar'); if (pad) pad.hidden = !rz.gmove;
+  rzBarPlace();
+  if (window.requestAnimationFrame) requestAnimationFrame(rzBarPlace);
 }
 
 /* ============================================================
@@ -3430,24 +3585,6 @@ function renderPresetPop(){
       '<div class="pfoot2">' + (o === 'l' ? '<button class="pmini" data-pact="flip" id="presetFlip">좌우 반전</button>' : '') +
         '<button class="pmini" data-pact="flipv" id="presetFlipV">상하 반전</button>' +
         '<button class="pmini" data-pact="restore" id="presetRestore">기본값 복원</button></div>' +
-      /* v2.4.3 — 상단 1줄 편집 바에서 뺀 [코트 수 − N +] · [중앙 정렬] · [기본 100%] · [전체 이동 + 방향 패드]는 여기로 */
-      '<div class="ptools">' +
-        '<div class="ptrow"><span class="pzlbl">코트 수</span>' +
-          '<span class="pzcnt"><button data-pact="count" data-d="-1" id="rzCntDn" aria-label="코트 줄이기">−</button><b id="rzCount">'+cnt+'</b>' +
-          '<button data-pact="count" data-d="1" id="rzCntUp" aria-label="코트 늘리기">+</button></span>' +
-          '<button class="pmini" data-pact="center" id="rzCenter">중앙 정렬</button>' +
-          '<button class="pmini" data-pact="def" id="rzDef">기본 100%</button>' +
-        '</div>' +
-        '<div class="ptrow"><span class="pzlbl">이동</span>' +
-          '<button class="pmini'+(rz.gmove ? ' on' : '')+'" data-pact="gmove" id="rzGmove">전체 이동</button>' +
-          '<span class="pzcnt" id="rzPadPop"'+(rz.gmove ? '' : ' hidden')+'>' +
-            '<button data-pact="gm" data-d="up" id="rzGmUp" aria-label="위로">↑</button>' +
-            '<button data-pact="gm" data-d="left" id="rzGmLeft" aria-label="왼쪽">←</button>' +
-            '<button data-pact="gm" data-d="down" id="rzGmDown" aria-label="아래">↓</button>' +
-            '<button data-pact="gm" data-d="right" id="rzGmRight" aria-label="오른쪽">→</button>' +
-          '</span>' +
-        '</div>' +
-      '</div>' +
     '</div>';
 }
 /* ---------- v2.3 — 레슨 코트 선택 모드: 실제 대기판에서 코트를 톡! 누르면 즉시 ON/OFF ---------- */
@@ -3761,53 +3898,92 @@ function rzPosBoxes(){
    · 놓은 직후 이동·맞교환된 코트에 .flash(0.85s 반짝) — 화면에 설명 글귀 없음.
    · state.today.live 만 바꾸고 save() 로 저장(Firebase 포함).
    ============================================================ */
-var CDR_TH_TOUCH = 10, CDR_TH_MOUSE = 5;
+var CDR_TH_TOUCH = 10, CDR_TH_MOUSE = 5, CDR_HOLD_MS = 1200;
 var cdr = null, cdrFlash = null, cdrBlockClickUntil = 0;
 function cdrReady(){ return !rz && !lm && !ft && !ui.modal && ui.tab === 'board' && !!state && !!state.venues[state.currentVenue]; }
 function cdrBegin(card, sx, sy, pid, tid){
   if (cdr || !cdrReady()) return;
   if (!card || !card.classList || !card.classList.contains('live')) return;
   var n = parseInt(card.getAttribute('data-n'), 10); if (!(n >= 1)) return;
-  cdr = { n:n, sx:sx, sy:sy, pid:(pid==null?null:pid), tid:(tid==null?null:tid), card:card, dragging:false, target:0, targetEl:null,
-          th:(tid != null ? CDR_TH_TOUCH : CDR_TH_MOUSE) };
+  var b = card.getBoundingClientRect();
+  cdr = { n:n, sx:sx, sy:sy, pid:(pid==null?null:pid), tid:(tid==null?null:tid), card:card, dragging:false, ready:false, target:0, targetEl:null,
+          th:(tid != null ? CDR_TH_TOUCH : CDR_TH_MOUSE), rect0:{ left:b.left, top:b.top }, holdTimer:null };
+  /* v2.4.5 — 1.2초 꾹 누른 뒤에만 이동 시작 (살짝 떠오름 + 테두리 + 진동) */
+  cdr.holdTimer = setTimeout(cdrHoldReady, CDR_HOLD_MS);
+}
+function cdrHoldReady(){
+  if (!cdr || cdr.dragging || cdr.ready) return;
+  cdr.ready = true; cdr.holdTimer = null;
+  cdr.card.classList.add('chold');
+  /* 미리보기로 카드가 움직여도 목표 판정이 흔들리지 않게 시작 시점 카드 좌표를 기억 */
+  cdr.cards = Array.prototype.slice.call(document.querySelectorAll('#courts .crt')).map(function(c){
+    var b = c.getBoundingClientRect();
+    return { n:parseInt(c.getAttribute('data-n'), 10), el:c, l:b.left, t:b.top, r:b.right, b:b.bottom };
+  });
+  if (navigator.vibrate){ try{ navigator.vibrate(15); }catch(e){} }
+}
+function cdrAbortHold(suppress){
+  if (!cdr) return;
+  if (cdr.holdTimer){ clearTimeout(cdr.holdTimer); cdr.holdTimer = null; }
+  if (cdr.card) cdr.card.classList.remove('chold');
+  if (suppress) cdrBlockClickUntil = Date.now() + 400;
+  cdr = null;
 }
 function cdrTrack(x, y){
   if (!cdr) return 0;
-  var e = document.elementFromPoint(x, y);
-  var c = (e && e.closest) ? e.closest('#courts .crt') : null;
-  var n = c ? parseInt(c.getAttribute('data-n'), 10) : 0;
-  if (!(n >= 1) || n === cdr.n) n = 0;
-  else if (!((state.today.live[state.currentVenue] || {})[n]) && isLessonCourt(n, state.currentVenue)) n = 0;  /* 레슨 코트 드롭 차단 */
+  var hit = null, list = cdr.cards || [];
+  for (var i=0;i<list.length;i++){
+    var q = list[i];
+    if (q.n === cdr.n) continue;
+    if (x >= q.l && x <= q.r && y >= q.t && y <= q.b){ hit = q; break; }
+  }
+  var n = hit ? hit.n : 0, c = hit ? hit.el : null;
+  if (n && !((state.today.live[state.currentVenue] || {})[n]) && isLessonCourt(n, state.currentVenue)) { n = 0; c = null; }  /* 레슨 코트 드롭 차단 */
   if (n === cdr.target && (n === 0 || c === cdr.targetEl)) return n;
-  if (cdr.targetEl) cdr.targetEl.classList.remove('cdrop');
+  if (cdr.targetEl){
+    cdr.targetEl.classList.remove('cdrop','cshift');
+    cdr.targetEl.style.transform = ''; cdr.targetEl.style.transition = '';
+  }
   cdr.target = n; cdr.targetEl = n ? c : null;
-  if (cdr.targetEl) cdr.targetEl.classList.add('cdrop');
+  if (cdr.targetEl){
+    cdr.targetEl.classList.add('cdrop','cshift');
+    /* v2.4.5 — 밑에 있던 코트가 끌고 있는 코트의 원래 자리로 스르르 비켜 준다(실시간 미리보기) */
+    var mx = cdr.rect0.left - hit.l, my = cdr.rect0.top - hit.t;
+    cdr.targetEl.style.transition = 'transform .18s cubic-bezier(.2,.8,.2,1)';
+    cdr.targetEl.style.transform = 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px)';
+  }
   return n;
 }
 function cdrMove(x, y){
   if (!cdr) return false;
   var dx = x - cdr.sx, dy = y - cdr.sy;
+  if (!cdr.ready && !cdr.dragging){
+    /* 1.2초 꾹 누르기 전 — 움직이면 잡기를 취소(드래그 안 됨 · 스크롤·짧은 탭 그대로) */
+    if (Math.sqrt(dx*dx + dy*dy) >= cdr.th) cdrAbortHold(false);
+    return false;
+  }
   if (!cdr.dragging){
-    if (Math.sqrt(dx*dx + dy*dy) < cdr.th) return false;
+    if (Math.sqrt(dx*dx + dy*dy) < 3) return false;
     cdr.dragging = true;
+    if (cdr.holdTimer){ clearTimeout(cdr.holdTimer); cdr.holdTimer = null; }
+    cdr.card.classList.remove('chold');
     cdr.card.classList.add('cdrag');
     var ct = document.querySelector('#courts'); if (ct) ct.classList.add('dragging');
-    if (navigator.vibrate){ try{ navigator.vibrate(8); }catch(e){} }
   }
   cdr.card.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(1.04)';
   cdrTrack(x, y);
   return true;
 }
 function cdrCleanupDom(d){
-  if (d.card){ d.card.classList.remove('cdrag'); d.card.style.transform = ''; }
+  if (d.holdTimer){ clearTimeout(d.holdTimer); d.holdTimer = null; }
+  if (d.card){ d.card.classList.remove('cdrag','chold'); d.card.style.transform = ''; }
   var ct = document.querySelector('#courts'); if (ct) ct.classList.remove('dragging');
   var el = document.querySelectorAll('#courts .cdrop');
-  for (var i=0;i<el.length;i++) el[i].classList.remove('cdrop');
+  for (var i=0;i<el.length;i++){ el[i].classList.remove('cdrop','cshift'); el[i].style.transform = ''; el[i].style.transition = ''; }
 }
 function cdrEnd(x, y){
   var d = cdr; if (!d) return;
-  if (!d.dragging){ cdr = null; return; }     /* 짧은 탭 → 뒤따르는 클릭(court:tap)이 기존 종료 모달을 연다 */
-  if (x != null && y != null) cdrTrack(x, y);
+  if (!d.dragging){ cdrAbortHold(!!d.ready); return; }   /* 짧은 탭 → 뒤따르는 클릭(court:tap)이 경기 종료 모달. 꾹 눌렀다 놓기만 하면 모달 안 염 */
   cdr = null;
   cdrCleanupDom(d);
   cdrBlockClickUntil = Date.now() + 500;      /* 놓은 직후 따라오는 클릭으로 모달이 열리지 않게 */
@@ -3829,6 +4005,7 @@ function cdrCancel(){
   var d = cdr; if (!d) return;
   cdr = null;
   if (d.dragging){ cdrCleanupDom(d); cdrBlockClickUntil = Date.now() + 400; render(); }
+  else cdrAbortHold(true);
 }
 
 function tileTagHtml(a){
@@ -3923,30 +4100,27 @@ function renderQueue(){
   var q = state.today.queue[vid] || [];
   $('#qBadge').textContent = q.length;
   var el = $('#qlist');
-  if (!q.length) el.innerHTML = '<div class="qempty">대기 없음</div>';
-  else el.innerHTML = q.map(function(item, i){
-    var P = item.players.map(personSafe);
-    var chips = qchipHtml(P[0])+qchipHtml(P[1])+'<span class="qvs">VS</span>'+qchipHtml(P[2])+qchipHtml(P[3]);
-    var cf0 = (i===0) ? queueConflicts(item) : [];
-    var blocked = cf0.length > 0;
-    var noEmpty = (i===0) ? (emptyCourtNums(vid).length === 0) : false;
-    var act = '<div class="qact">'+
-      (i===0 ? '<button class="go'+((blocked||noEmpty)?' blocked':'')+'" data-act="q:go" data-q="'+item.id+'"'+((blocked||noEmpty)?' aria-disabled="true"':'')+'>'+(blocked?'🔒 경기 진행':'경기 진행')+'</button>' : '')+
-      /* v2.4.3 — ▲▼✕ 는 한 묶음(.qmins) — 세로 기둥 모드에서 [경기 진행]만 맨 위로 올리고 ▲▼✕는 맨 아래 유지
-         v2.4.4 — 넓은 기둥에서는 ◀ ▶ 좌우 삼각형(코트 쪽 = 앞 순서) · ✕ 는 떨어뜨려 배치(실수 삭제 방지) */
-      '<span class="qmins">'+
-        '<button class="qmini qord" data-ord="a" data-first="'+(i===0?1:0)+'" data-last="'+(i===q.length-1?1:0)+'" data-act="q:up" data-q="'+item.id+'"'+(i===0?' disabled':'')+' aria-label="앞 순서로">▲</button>'+
-        '<button class="qmini qord" data-ord="b" data-first="'+(i===0?1:0)+'" data-last="'+(i===q.length-1?1:0)+'" data-act="q:dn" data-q="'+item.id+'"'+(i===q.length-1?' disabled':'')+' aria-label="뒤 순서로">▼</button>'+
-        '<button class="qmini del" data-act="q:del" data-q="'+item.id+'" aria-label="삭제">✕</button>'+
-      '</span>'+
-    '</div>';
-    return '<div class="qd'+(i===0?' first':'')+'" data-qid="'+item.id+'">'+
-      /* v2.4.3 — 대기 2·3·4 도 [경기 진행] 과 같은 높이의 빈 자리(spacer) — 대기 N 배지·선수·▲▼✕ 수평 줄 맞춤 */
-      (i>0 ? '<span class="qghost" aria-hidden="true"></span>' : '')+
-      '<div class="qnum"><span class="ql">대기</span><span class="qn">'+(i+1)+'</span></div>'+
-      '<div class="qbody"><div class="qgrid">'+chips+'</div>'+act+'</div>'+
-    '</div>';
-  }).join('');
+  var goSlot = document.getElementById('qGoSlot');
+  if (!q.length){
+    el.innerHTML = '<div class="qempty">대기 없음</div>';
+    if (goSlot) goSlot.innerHTML = '';
+  } else {
+    /* v2.4.5 — 대기 N 카드 버튼 0개(배지+선수 4명+VS만) · 새로 등록/이동/교체 카드 반짝(.flash) */
+    var qf = (ui.queueFlash && Date.now() < ui.queueFlash.until) ? ui.queueFlash.id : null;
+    el.innerHTML = q.map(function(item, i){
+      var P = item.players.map(personSafe);
+      var chips = qchipHtml(P[0])+qchipHtml(P[1])+'<span class="qvs">VS</span>'+qchipHtml(P[2])+qchipHtml(P[3]);
+      return '<div class="qd'+(i===0?' first':'')+(qf===item.id?' flash':'')+'" data-act="q:act" data-qid="'+item.id+'">'+
+        '<div class="qnum"><span class="ql">대기</span><span class="qn">'+(i+1)+'</span></div>'+
+        '<div class="qbody"><div class="qgrid">'+chips+'</div></div>'+
+      '</div>';
+    }).join('');
+    /* v2.4.5 — [경기 진행] 은 게임 대기 N 헤더 줄 오른쪽 (대기 1 이 빈 코트로 출발 · 잠금 시 회색 🔒) */
+    var it0 = q[0];
+    var blocked = queueConflicts(it0).length > 0;
+    var noEmpty = emptyCourtNums(vid).length === 0;
+    if (goSlot) goSlot.innerHTML = '<button class="qgobtn'+((blocked||noEmpty)?' blocked':'')+'" id="qGoBtn" data-act="q:go" data-q="'+it0.id+'"'+((blocked||noEmpty)?' aria-disabled="true"':'')+'>'+(blocked?'🔒 경기 진행':'경기 진행')+'</button>';
+  }
   renderQRegTray();
   queueColsSync();
 }
@@ -4036,10 +4210,12 @@ function qRegTrayHtml(){
 function renderQRegTray(){
   var tray = document.getElementById('qRegTray'); if (!tray) return;
   var el = $('#qlist'), btn = document.getElementById('btnGameReg');
+  var goSlot = document.getElementById('qGoSlot');
   if (ui.regInline && !inlineRegEligible()){ ui.regInline = false; ui.regSel = []; }
   if (ui.regInline){
     tray.hidden = false; tray.innerHTML = qRegTrayHtml();
     if (el) el.hidden = true;
+    if (goSlot) goSlot.innerHTML = '';
     if (btn) btn.classList.add('on');
   } else {
     tray.hidden = true; tray.innerHTML = '';
@@ -4060,6 +4236,8 @@ function syncRegBtnPlace(){
     if (btn.parentNode !== qp){ qp.appendChild(btn); }
     rt.classList.remove('withreg'); btn.classList.remove('inrt');
   }
+  /* v2.4.5 — 인라인 4칸 트레이가 열려 있는 동안에는 중복 [+ 게임 등록] 버튼을 숨긴다([등록] 딱 1개만) */
+  btn.hidden = !!ui.regInline;
 }
 function inlineRegSync(){
   syncRegBtnPlace();
@@ -4524,6 +4702,45 @@ function renderModal(){
       '</div>'+
       '<div class="mfoot"><button class="mbtn" data-act="modal:close">취소</button><button class="mbtn pri" data-act="reg:submit"'+(sel.length!==4?' disabled':'')+'>대기 등록</button></div>'+
     '</div></div>';
+  } else if (m.kind === 'qact'){
+    /* v2.4.5 — 대기 카드 툭 터치 액션 팝업: [맨 앞으로] [선수 교체] [대기 삭제] [취소] */
+    var aq = state.today.queue[state.currentVenue] || [], ai = -1;
+    for (var qai=0;qai<aq.length;qai++) if (aq[qai].id === m.arg) ai = qai;
+    if (ai < 0){ closeModal(); return; }
+    html = '<div class="ovl qactovl" data-act="ovl:close"><div class="mbox qactbox" id="qactBox">'+
+      '<div class="mhd"><span class="mtitle">대기 '+(ai+1)+'</span>'+closeBtn+'</div>'+
+      '<div class="mbody">'+
+        '<button class="qactb pri" data-act="qact:front" data-q="'+esc(m.arg)+'" id="qactFront"'+(ai===0?' disabled':'')+'>맨 앞으로</button>'+
+        '<button class="qactb" data-act="qact:swap" data-q="'+esc(m.arg)+'" id="qactSwap">선수 교체</button>'+
+        '<button class="qactb danger" data-act="qact:del" data-q="'+esc(m.arg)+'" id="qactDel">대기 삭제</button>'+
+        '<button class="qactb" data-act="modal:close" id="qactCancel">취소</button>'+
+      '</div></div></div>';
+  } else if (m.kind === 'qswap'){
+    /* v2.4.5 — 선수 교체: 4명 중 바꿀 1명 톡 → 출석 명단에서 새 선수 톡 (순번 유지) */
+    var sw = (m.arg && typeof m.arg === 'object') ? m.arg : { qid:m.arg, slot:null };
+    var sq = state.today.queue[state.currentVenue] || [], si = -1;
+    for (var qsi=0;qsi<sq.length;qsi++) if (sq[qsi].id === sw.qid) si = qsi;
+    if (si < 0){ closeModal(); return; }
+    var sp = sq[si].players.map(personSafe);
+    var sbody = '';
+    if (sw.slot == null){
+      sbody = '<div class="qswteams">'+sp.map(function(p, ix){
+        return '<button class="qswp '+(p.gender==='f'?'f':'m')+'" data-act="qswap:slot" data-i="'+ix+'" id="qswapSlot'+ix+'">'+esc(p.name)+'<em>'+esc(p.grade)+'</em></button>';
+      }).join('')+'</div>';
+    } else {
+      var outId = sq[si].players[sw.slot];
+      var scands = attIds().filter(function(id){ return sq[si].players.indexOf(id) < 0 && !isRestMood(moodOf(state.today.attendance[id])); }).map(personSafe).sort(waitSorter());
+      var smen = scands.filter(function(p){ return p.gender !== 'f'; }), swom = scands.filter(function(p){ return p.gender === 'f'; });
+      var scHtml = function(list){ return list.map(function(p){ return '<button class="qswc '+(p.gender==='f'?'f':'m')+'" data-act="qswap:pick" data-id="'+p.id+'">'+esc(p.name)+'<em>'+esc(p.grade)+'</em></button>'; }).join(''); };
+      sbody = '<div class="qswsub">'+esc(personSafe(outId).name)+'</div>'+
+        '<div class="mscroll"><div class="qswsub" style="padding:2px 2px 4px">남 '+smen.length+'</div><div class="qswcands">'+(scHtml(smen)||'<div class="emptybox">없음</div>')+'</div>'+
+        '<div class="qswsub" style="padding:8px 2px 4px">여 '+swom.length+'</div><div class="qswcands">'+(scHtml(swom)||'<div class="emptybox">없음</div>')+'</div></div>';
+    }
+    html = '<div class="ovl" data-act="ovl:close"><div class="mbox m520" id="qswapBox">'+
+      '<div class="mhd"><span class="mtitle">선수 교체 <em>대기 '+(si+1)+'</em></span>'+closeBtn+'</div>'+
+      '<div class="mbody">'+sbody+'</div>'+
+      '<div class="mfoot">'+(sw.slot != null ? '<button class="mbtn" data-act="qswap:back" data-q="'+esc(sw.qid)+'" id="qswapBack">뒤로</button>' : '')+'<button class="mbtn" data-act="modal:close" id="qswapCancel">취소</button></div>'+
+    '</div></div>';
   } else if (m.kind === 'confirm'){
     html = '<div class="ovl" data-act="ovl:close"><div class="mbox m480">'+
       '<div class="mhd"><span class="mtitle">'+esc(m.title||'확인')+'</span>'+closeBtn+'</div>'+
@@ -4685,6 +4902,43 @@ function qDelAsk(qid){
   if (i < 0) return;
   openModal('qdel', qid, { idx:i });
 }
+/* v2.4.5 — 대기 카드 반짝(0.2s 딜레이 + 3회) + 새 카드로 스크롤 */
+function queueFlashShow(id){
+  var el = document.querySelector('#qlist .qd[data-qid="'+id+'"]');
+  if (el && el.scrollIntoView){ try{ el.scrollIntoView({ block:'nearest', inline:'nearest', behavior:'smooth' }); }catch(e){ try{ el.scrollIntoView(false); }catch(e2){} } }
+  var my = ui.queueFlash;
+  setTimeout(function(){
+    if (ui.queueFlash === my) ui.queueFlash = null;
+    var e2 = document.querySelector('#qlist .qd.flash');
+    if (e2 && e2.getAttribute('data-qid') === id) e2.classList.remove('flash');
+  }, 3300);
+}
+/* v2.4.5 — 대기 순서 이동(대기 N → 맨 앞 / 꾹 눌러 드래그) — 순번 유지한 채 자리만 옮기고 반짝 */
+function qReorder(qid, toIdx){
+  var v = state.currentVenue, q = state.today.queue[v] || [];
+  var i = -1; for (var k=0;k<q.length;k++) if (q[k].id === qid) i = k;
+  if (i < 0) return false;
+  toIdx = clamp(toIdx, 0, q.length - 1);
+  if (toIdx === i) return false;
+  var it = q.splice(i, 1)[0];
+  q.splice(toIdx, 0, it);
+  ui.queueFlash = { id:qid, until:Date.now() + 3200 };
+  save(); render();
+  queueFlashShow(qid);
+  return true;
+}
+/* v2.4.5 — 선수 교체: 대기 순번 그대로, 그 자리 선수 1명만 교체 */
+function qSwapPlayer(qid, slot, newId){
+  var v = state.currentVenue, q = state.today.queue[v] || [];
+  var item = null; for (var k=0;k<q.length;k++) if (q[k].id === qid) item = q[k];
+  if (!item || !(slot >= 0 && slot < 4) || !newId) return false;
+  if (item.players.indexOf(newId) >= 0) return false;
+  item.players[slot] = newId;
+  ui.queueFlash = { id:qid, until:Date.now() + 3200 };
+  save(); render();
+  queueFlashShow(qid);
+  return true;
+}
 function regRestBlock(id){
   var a = state.today.attendance[id], md = moodOf(a);
   if (isRestMood(md)){ toast(personSafe(id).name+' '+md+' 상태 · 게임 등록 불가'); return true; }
@@ -4708,11 +4962,15 @@ function regSubmit(){
   }
   var v = state.currentVenue;
   state.today.queue[v] = state.today.queue[v] || [];
-  state.today.queue[v].push({ id:uid('q_'), players:ui.regSel.slice(), at:Date.now() });
+  var nq = { id:uid('q_'), players:ui.regSel.slice(), at:Date.now() };
+  state.today.queue[v].push(nq);
   ui.regSel = [];
+  /* v2.4.5 — 새 대기 N 카드 반짝(0.2s 뒤 3번) + 그 카드로 스크롤 */
+  ui.queueFlash = { id:nq.id, until:Date.now() + 3200 };
   if (ui.regInline){ ui.regInline = false; renderBoard(); }
   else closeModal();
   save(); render();
+  queueFlashShow(nq.id);
 }
 function removeFromQueues(id){
   var removed = 0;
@@ -4769,8 +5027,8 @@ function guestAdd(){
   var id = uid('g');
   /* v2.4.3 — + 1일 입장 시 대기 시간 0분 시작(waitSince = now · waitPausedMs = null) */
   state.today.attendance[id] = { inAt:now, waitSince:now, waitPausedMs:null, guest:{ name:name, grade:(m.grade || 'C'), age:(m.age||0), gender:(m.gender==='f'?'f':'m') }, shuttle:!!m.shuttle, mood:null };
-  /* v2.4.2 — 새 1일 입장 카드 위치로 스크롤 + 약 2.4초 반짝(3회 펄스) */
-  ui.guestFlash = { id:id, until: now + 2500 };
+  /* v2.4.2 — 새 1일 입장 카드 위치로 스크롤 + 반짝(0.2s 딜레이 + 0.9s × 3회) */
+  ui.guestFlash = { id:id, until: now + 3100 };
   closeModal(); save(); render(); toast(name+' 입장');
   guestFlashShow(id);
 }
@@ -4782,7 +5040,7 @@ function guestFlashShow(id){
     if (ui.guestFlash === my) ui.guestFlash = null;
     var e2 = document.querySelector('#rgrid .tile.gflash');
     if (e2 && e2.getAttribute('data-id') === id) e2.classList.remove('gflash');
-  }, 2600);
+  }, 3300);
 }
 function readMemberForm(){
   var m = ui.modal; if (!m || m.kind !== 'member') return;
@@ -4980,6 +5238,13 @@ function handleAct(act, el, ev){
     case 'end:go': endGame(Number(el.getAttribute('data-n'))); break;
     case 'undo': undoEnd(); break;
     case 'q:go': qGo(el.getAttribute('data-q')); break;
+    case 'q:act': if (Date.now() < qDragBlockClickUntil) break; (function(){ var aqid = el.getAttribute('data-qid'); var aqq = state.today.queue[state.currentVenue] || []; for (var aqi=0;aqi<aqq.length;aqi++) if (aqq[aqi].id === aqid){ openModal('qact', aqid); break; } })(); break;
+    case 'qact:front': (function(){ var fqid = el.getAttribute('data-q'); closeModal(); qReorder(fqid, 0); })(); break;
+    case 'qact:swap': openModal('qswap', { qid:el.getAttribute('data-q'), slot:null }); break;
+    case 'qact:del': (function(){ var dqid = el.getAttribute('data-q'); closeModal(); qDelAsk(dqid); })(); break;
+    case 'qswap:slot': if (ui.modal && ui.modal.kind === 'qswap'){ ui.modal.arg.slot = Number(el.getAttribute('data-i')); renderModal(); } break;
+    case 'qswap:back': if (ui.modal && ui.modal.kind === 'qswap'){ ui.modal.arg.slot = null; renderModal(); } break;
+    case 'qswap:pick': (function(){ if (ui.modal && ui.modal.kind === 'qswap'){ var sa = ui.modal.arg, np = el.getAttribute('data-id'); closeModal(); qSwapPlayer(sa.qid, sa.slot, np); } })(); break;
     case 'q:up': qMove(el.getAttribute('data-q'), -1); break;
     case 'q:dn': qMove(el.getAttribute('data-q'), 1); break;
     case 'q:del': qDelAsk(el.getAttribute('data-q')); break;
@@ -5532,6 +5797,217 @@ document.addEventListener('touchcancel', function(ev){
   if (splDrag) splEnd(); else if (phDrag) phEnd(); else if (phndDrag) phndCancel();
 }, { passive:false });
 
+/* ============================================================
+   v2.4.5 ① 플로팅 편집 바 ⋮⋮ 드래그 이동 (Pointer + Touch)
+   ============================================================ */
+var rzbDrag = null;
+function rzbBegin(el, sx, sy, pid, tid){
+  if (!rz || rzbDrag) return;
+  var bar = document.getElementById('rzBar'); if (!bar) return;
+  rzbDrag = { sx:sx, sy:sy, ox:parseFloat(bar.style.left) || 0, oy:parseFloat(bar.style.top) || 0, pid:pid, tid:tid, el:el };
+  el.classList.add('on');
+}
+function rzbMove(x, y){
+  if (!rzbDrag) return;
+  var bar = document.getElementById('rzBar'); if (!bar) return;
+  var vw = window.innerWidth, vh = window.innerHeight;
+  var nx = clamp(rzbDrag.ox + (x - rzbDrag.sx), 4, Math.max(4, vw - bar.offsetWidth - 4));
+  var ny = clamp(rzbDrag.oy + (y - rzbDrag.sy), 4, Math.max(4, vh - bar.offsetHeight - 4));
+  bar.style.left = Math.round(nx) + 'px'; bar.style.top = Math.round(ny) + 'px';
+}
+function rzbEnd(){
+  if (!rzbDrag) return;
+  if (rzbDrag.el) rzbDrag.el.classList.remove('on');
+  rzbDrag = null;
+  rzBarSavePos();
+}
+document.addEventListener('pointerdown', function(ev){
+  if (ev.pointerType === 'touch') return;
+  if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+  if (!rz || rzbDrag) return;
+  var t = ev.target; if (!t || !t.closest) return;
+  var h = t.closest('#rzBar .rzmh'); if (!h) return;
+  rzbBegin(h, ev.clientX, ev.clientY, ev.pointerId, null);
+  if (ev.preventDefault) ev.preventDefault();
+}, { passive:false });
+document.addEventListener('pointermove', function(ev){
+  if (!rzbDrag || rzbDrag.pid == null || ev.pointerId !== rzbDrag.pid) return;
+  rzbMove(ev.clientX, ev.clientY);
+});
+document.addEventListener('pointerup', function(ev){
+  if (!rzbDrag || rzbDrag.pid == null || ev.pointerId !== rzbDrag.pid) return;
+  rzbEnd();
+});
+document.addEventListener('pointercancel', function(ev){
+  if (!rzbDrag || rzbDrag.pid == null || ev.pointerId !== rzbDrag.pid) return;
+  rzbEnd();
+});
+document.addEventListener('touchstart', function(ev){
+  if (!rz || rzbDrag) return;
+  var t = ev.changedTouches && ev.changedTouches[0]; if (!t) return;
+  var h = ev.target && ev.target.closest ? ev.target.closest('#rzBar .rzmh') : null; if (!h) return;
+  rzbBegin(h, t.clientX, t.clientY, null, t.identifier);
+  if (ev.cancelable) ev.preventDefault();
+}, { passive:false });
+document.addEventListener('touchmove', function(ev){
+  if (!rzbDrag || rzbDrag.tid == null) return;
+  var list = ev.changedTouches, t = null;
+  for (var i=0;i<list.length;i++) if (list[i].identifier === rzbDrag.tid) t = list[i];
+  if (!t) return;
+  if (ev.cancelable) ev.preventDefault();
+  rzbMove(t.clientX, t.clientY);
+}, { passive:false });
+document.addEventListener('touchend', function(ev){
+  if (!rzbDrag || rzbDrag.tid == null) return;
+  var list = ev.changedTouches, t = null;
+  for (var i=0;i<list.length;i++) if (list[i].identifier === rzbDrag.tid) t = list[i];
+  if (!t) return;
+  if (ev.cancelable) ev.preventDefault();
+  rzbEnd();
+}, { passive:false });
+document.addEventListener('touchcancel', function(ev){
+  if (rzbDrag && rzbDrag.tid != null) rzbEnd();
+}, { passive:false });
+
+/* ============================================================
+   v2.4.5 ⑧ 대기 카드 제스처 — 1.0초 꾹 누르기 드래그 순서 변경 · 툭 터치 액션 팝업
+   ============================================================ */
+var QH_HOLD_MS = 1000, qh = null, qDragBlockClickUntil = 0;
+function qhList(){
+  var el = document.getElementById('qlist'); if (!el) return [];
+  return Array.prototype.slice.call(el.querySelectorAll('.qd'));
+}
+function qhRestoreShifts(d){
+  if (!d || !d.list) return;
+  for (var i=0;i<d.list.length;i++){
+    var c = d.list[i]; if (!c) continue;
+    c.style.transform = ''; c.classList.remove('qshift');
+  }
+  if (d.el) d.el.style.transform = '';
+}
+function qhBegin(qd, sx, sy, pid, tid){
+  if (qh || !cdrReady()) return;
+  if (!qd || !qd.getAttribute('data-qid')) return;
+  var els = qhList(); var idx = els.indexOf(qd); if (idx < 0) return;
+  var el = document.getElementById('qlist');
+  var horiz = !!(el && el.classList.contains('qcols'));
+  qh = { qid:qd.getAttribute('data-qid'), el:qd, idx:idx, list:els, sx:sx, sy:sy, pid:pid, tid:tid,
+         phase:'hold', horiz:horiz, target:idx, timer:null, rects:null };
+  qh.timer = setTimeout(qhReady, QH_HOLD_MS);
+}
+function qhReady(){
+  if (!qh || qh.phase !== 'hold') return;
+  qh.phase = 'lift'; qh.timer = null;
+  qh.el.classList.add('qhold');
+  if (navigator.vibrate){ try{ navigator.vibrate(15); }catch(e){} }
+}
+function qhAbort(suppress){
+  if (!qh) return;
+  var d = qh; qh = null;
+  if (d.timer){ clearTimeout(d.timer); d.timer = null; }
+  if (d.el) d.el.classList.remove('qhold','qdrag');
+  qhRestoreShifts(d);
+  if (suppress) qDragBlockClickUntil = Date.now() + 450;
+}
+function qhApplyShift(){
+  if (!qh || !qh.rects) return;
+  var best = qh.target;
+  for (var i=0;i<qh.list.length;i++){
+    var c = qh.list[i]; if (c === qh.el) continue;
+    var slot = -1;
+    if (best > qh.idx && i > qh.idx && i <= best) slot = i - 1;
+    else if (best < qh.idx && i >= best && i < qh.idx) slot = i + 1;
+    var tr = '';
+    if (slot >= 0){ var r0 = qh.rects[slot], r1 = qh.rects[i]; tr = 'translate(' + (r0.cx - r1.cx).toFixed(1) + 'px,' + (r0.cy - r1.cy).toFixed(1) + 'px)'; }
+    c.classList.add('qshift');
+    c.style.transform = tr;
+  }
+}
+function qhMove(x, y){
+  if (!qh) return false;
+  var dx = x - qh.sx, dy = y - qh.sy;
+  if (qh.phase === 'hold'){
+    if (Math.sqrt(dx*dx + dy*dy) >= 8) qhAbort(false);
+    return false;
+  }
+  if (qh.phase === 'lift'){
+    if (Math.sqrt(dx*dx + dy*dy) < 4) return false;
+    qh.phase = 'drag';
+    qh.el.classList.remove('qhold'); qh.el.classList.add('qdrag');
+    qh.rects = qh.list.map(function(c){ var r = c.getBoundingClientRect(); return { l:r.left, t:r.top, w:r.width, h:r.height, cx:r.left + r.width/2, cy:r.top + r.height/2 }; });
+  }
+  qh.el.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(1.02)';
+  var coord = qh.horiz ? x : y, best = qh.idx, bd = Infinity;
+  for (var i=0;i<qh.rects.length;i++){
+    var r = qh.rects[i], mid = qh.horiz ? r.cx : r.cy, d2 = Math.abs(coord - mid);
+    if (d2 < bd){ bd = d2; best = i; }
+  }
+  if (best !== qh.target){ qh.target = best; qhApplyShift(); }
+  return true;
+}
+function qhEnd(){
+  if (!qh) return;
+  var d = qh;
+  if (d.phase === 'hold'){ if (d.timer) clearTimeout(d.timer); qh = null; return; }   /* 툭 터치 → 뒤따르는 클릭(q:act)이 액션 팝업 */
+  if (d.phase === 'lift'){ qhAbort(true); return; }                                    /* 꾹 눌렀다 놓기만 → 팝업 안 염 */
+  var qid = d.qid, from = d.idx, to = d.target;
+  qh = null;
+  d.el.classList.remove('qdrag');
+  qhRestoreShifts(d);
+  qDragBlockClickUntil = Date.now() + 500;
+  if (to !== from) qReorder(qid, to);
+  else render();
+}
+function qhCancel(){
+  if (!qh) return;
+  if (qh.phase === 'drag') qhAbort(true); else qhAbort(false);
+}
+document.addEventListener('pointerdown', function(ev){
+  if (ev.pointerType === 'touch') return;
+  if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+  if (qh || !cdrReady()) return;
+  var t = ev.target; if (!t || !t.closest) return;
+  var qd = t.closest('#qlist .qd'); if (!qd) return;
+  qhBegin(qd, ev.clientX, ev.clientY, ev.pointerId, null);
+});
+document.addEventListener('pointermove', function(ev){
+  if (!qh || qh.pid == null || ev.pointerId !== qh.pid) return;
+  qhMove(ev.clientX, ev.clientY);
+});
+document.addEventListener('pointerup', function(ev){
+  if (!qh || qh.pid == null || ev.pointerId !== qh.pid) return;
+  qhEnd();
+});
+document.addEventListener('pointercancel', function(ev){
+  if (!qh || qh.pid == null || ev.pointerId !== qh.pid) return;
+  qhCancel();
+});
+document.addEventListener('touchstart', function(ev){
+  if (qh || ev.touches.length !== 1 || !cdrReady()) return;
+  var t = ev.changedTouches && ev.changedTouches[0]; if (!t) return;
+  var qd = ev.target && ev.target.closest ? ev.target.closest('#qlist .qd') : null; if (!qd) return;
+  qhBegin(qd, t.clientX, t.clientY, null, t.identifier);
+}, { passive:true });
+document.addEventListener('touchmove', function(ev){
+  if (!qh || qh.tid == null) return;
+  var list = ev.changedTouches, t = null;
+  for (var i=0;i<list.length;i++) if (list[i].identifier === qh.tid) t = list[i];
+  if (!t) return;
+  qhMove(t.clientX, t.clientY);
+  if (qh && qh.phase === 'drag' && ev.cancelable) ev.preventDefault();
+}, { passive:false });
+document.addEventListener('touchend', function(ev){
+  if (!qh || qh.tid == null) return;
+  var list = ev.changedTouches, t = null;
+  for (var i=0;i<list.length;i++) if (list[i].identifier === qh.tid) t = list[i];
+  if (!t) return;
+  if (qh.phase === 'drag' && ev.cancelable) ev.preventDefault();
+  qhEnd();
+}, { passive:false });
+document.addEventListener('touchcancel', function(ev){
+  if (qh && qh.tid != null) qhCancel();
+}, { passive:false });
+
 /* v2.4 — 화면 방향이 바뀌면 새 방향(p/l)의 저장값을 즉시 읽어 applyViewCfg() + 레이아웃 반영 */
 var lastViewOrient = null;
 function v24Viewport(){
@@ -5551,8 +6027,8 @@ function v24Viewport(){
     positionSplitters();
   }
 }
-window.addEventListener('resize', function(){ syncTopbarOffset(); layoutModeBar(); v24Viewport(); syncTopbarOffset(); if (ui.tab === 'board'){ courtModeSync(); inlineRegSync(); } if (ft) renderFt(); });
-window.addEventListener('orientationchange', function(){ setTimeout(function(){ layoutModeBar(); syncTopbarOffset(); v24Viewport(); syncTopbarOffset(); if (ui.tab === 'board'){ courtModeSync(); inlineRegSync(); } }, 120); });
+window.addEventListener('resize', function(){ syncTopbarOffset(); if (rz) rzBarPlace(); layoutModeBar(); v24Viewport(); syncTopbarOffset(); if (ui.tab === 'board'){ courtModeSync(); inlineRegSync(); } if (ft) renderFt(); });
+window.addEventListener('orientationchange', function(){ setTimeout(function(){ layoutModeBar(); if (rz) rzBarPlace(); syncTopbarOffset(); v24Viewport(); syncTopbarOffset(); if (ui.tab === 'board'){ courtModeSync(); inlineRegSync(); } }, 120); });
 /* 잠자다 깬 기기: 날짜가 바뀐 리셋이 미해결이면 화면을 다시 볼 때 원격을 먼저 읽어 맞춘다 */
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && StorageAdapter._needReconcile) StorageAdapter.requestReconcile(); });
 window.addEventListener('focus', function(){ if (StorageAdapter._needReconcile) StorageAdapter.requestReconcile(); });
