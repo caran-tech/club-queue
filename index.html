@@ -823,6 +823,107 @@ body.orient-l #scrBoard .left > .qpanel{min-height:230px}
   .qact .qmini{flex:1 1 0;width:auto;min-width:0;height:28px;font-size:12px;border-radius:4px}
 }
 /* v2.4.1 주석: @media portrait/좁은 화면 규칙보다 뒤에 두어 넓은 슬롯에서는 컴팩트 규칙이 이긴다 */
+
+/* ============ v2.4.2 ============
+   ① 세로 기둥 대기판 (넓은 슬롯 ≥520px: 대기 4·3·2·1 → 코트 방향 자동 반전)
+   ② [대기판 편집] 바 [간격 − N +] · [전체 이동] 방향 패드
+   ③ 패드/넓은 화면(≥900px) [+ 게임 등록] 인라인 4칸 트레이 (아래 명단 터치 선택)
+   ④ + 1일 입장 새 회원 카드 반짝 강조 */
+/* ① 넓은 슬롯 게임 대기 — 세로 기둥(컬럼) 카드 */
+@container qp (min-width:520px){
+  .qlist.qcols{display:flex;flex-direction:row;gap:10px;overflow-x:auto;overflow-y:auto;align-items:stretch;padding:1px 1px 4px;scrollbar-width:none}
+  .qlist.qcols::-webkit-scrollbar{display:none}
+  .qlist.qcols.qrev{flex-direction:row-reverse}
+  .qlist.qcols .qd,.qlist.qcols .qd.first{flex:0 0 150px;width:150px;min-width:150px;min-height:282px;max-height:none;height:auto;flex-direction:column;align-items:stretch;gap:6px;padding:8px 8px 7px;border-radius:6px;background:#FFFFFF;border:1.5px solid #E7ECF4}
+  .qlist.qcols .qd.first{background:#FFF9F3;border-color:#F97316}
+  .qlist.qcols .qd .qnum{flex:none;width:auto;height:32px;flex-direction:row;gap:4px;padding:0 6px;border-radius:4px}
+  .qlist.qcols .qd .qnum .ql{font-size:12.5px}
+  .qlist.qcols .qd .qnum .qn{font-size:19px}
+  .qlist.qcols .qd.first .qnum{background:#EA580C}
+  .qlist.qcols .qbody{flex:1 1 auto;min-height:0;flex-direction:column;align-items:stretch;gap:6px}
+  .qlist.qcols .qgrid{flex:1 1 auto;max-width:none;min-height:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:6px}
+  .qlist.qcols .qchip{flex:1 1 0;min-height:26px;max-height:52px;font-size:17px;letter-spacing:-.045em;padding:0 6px;border-radius:5px}
+  .qlist.qcols .qchip.long{font-size:15px}
+  .qlist.qcols .qchip .lv{font-size:10px;padding:1px 4px}
+  .qlist.qcols .qvs{flex:none;width:auto;text-align:center;font-size:11px;line-height:1;padding:1px 0}
+  .qlist.qcols .qact{flex:none;width:auto;height:auto;margin-left:0;display:flex;flex-wrap:wrap;gap:4px}
+  .qlist.qcols .go{flex:1 1 100%;height:34px;font-size:15px;padding:0 4px}
+  .qlist.qcols .qact .qmini{flex:1 1 0;width:auto;min-width:0;height:28px;font-size:12px}
+}
+/* ② 편집 바 — 간격 [−] N [+] · 전체 이동 + 방향 패드 · (gmode) 절대 위치 */
+#courts.gmode .crt{position:absolute;margin:0;flex:none}
+.rzgap{gap:3px}
+.rzlbl{font-size:12px;font-weight:900;color:#94A3B8;white-space:nowrap;padding:0 1px}
+.rzgap b{min-width:20px;text-align:center;font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:17px;color:#5EEAD4;line-height:1}
+.rzpad{display:flex;align-items:center;gap:3px;flex:none}
+.rzpad .rzc{width:32px;height:34px;font-size:17px}
+.rzb.ctr.on{background:#0EA57A;color:#FFFFFF;border-color:#0EA57A;box-shadow:0 5px 12px -5px rgba(14,165,122,.9)}
+.rzb.ctr:active,.rzpad .rzc:active{filter:brightness(1.14)}
+/* ③ 인라인 게임 등록 트레이 — qpanel 안을 꽉 채운다(아래 명단 가리지 않음) */
+.qrtray{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px}
+.qrtop{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.qrteam{flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:column;gap:6px}
+.qthd{flex:none;font-size:15px;font-weight:900;color:#1B5FB0;letter-spacing:-.02em;line-height:1;text-align:center}
+.qrteam.qb .qthd{color:#7E2A90}
+.qrslots{flex:1 1 auto;min-height:0;display:flex;gap:8px}
+.qrslot{flex:1 1 0;min-width:0;border-radius:6px;background:#F4F6FA;border:2px dashed #C7CEDA;display:flex;align-items:center;justify-content:center;gap:4px;color:#94A3B8;font-size:15px;font-weight:900;padding:0 8px;white-space:nowrap;overflow:hidden}
+.qrslot:active{filter:brightness(1.05)}
+.qrslot .qri{font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:22px;color:#C0C8D4;line-height:1}
+.qrslot.filled{border:0;color:#FFFFFF;font-size:24px;letter-spacing:-.04em}
+.qrslot.filled.m{background:#2276C3}
+.qrslot.filled.f{background:#9333A8}
+.qrslot em{font-style:normal;font-size:.72em;opacity:.9}
+.qrvs{flex:none;align-self:center;font-family:"Fredoka","KR",sans-serif;font-weight:600;font-size:15px;color:#94A3B8;letter-spacing:.06em;line-height:1}
+.qrfoot{flex:none;display:flex;gap:8px;height:54px}
+.qrok{flex:1.4;height:54px;border-radius:5px;font-size:21px;font-weight:900;background:#0EA57A;color:#FFFFFF;box-shadow:0 8px 16px -8px rgba(14,165,122,.85)}
+.qrok:disabled{opacity:.38;box-shadow:none}
+.qrok:active{filter:brightness(1.07)}
+.qrcancel{flex:1;height:54px;border-radius:5px;font-size:21px;font-weight:900;background:#F1F3F7;color:#334155}
+@container qp (min-width:520px){
+  .qrtop{flex-direction:row;align-items:stretch;gap:8px}
+  .qrteam{flex:1 1 0}
+  .qrvs{align-self:center}
+}
+/* 인라인 등록 중 명단 선택 강조 */
+.tile.rimpicked{box-shadow:0 0 0 3px #0EA57A,0 6px 14px -6px rgba(14,165,122,.75);z-index:2}
+.tile .ord{position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#0EA57A;color:#FFFFFF;font-family:"Fredoka","KR",sans-serif;font-size:13px;line-height:1;display:grid;place-items:center;border:2px solid #FFFFFF;z-index:3}
+.tile.rimpicked .dot{left:24px}
+/* ④ + 1일 입장 — 새 카드 반짝(2.4초 · 3회 펄스) */
+@keyframes gflash{
+  0%{box-shadow:0 0 0 0 rgba(253,224,71,.95),0 0 0 0 rgba(14,165,122,.55);filter:brightness(1.32)}
+  12%{box-shadow:0 0 0 6px rgba(253,224,71,.9),0 0 22px 8px rgba(14,165,122,.78);filter:brightness(1.28)}
+  24%{box-shadow:0 0 0 1px rgba(253,224,71,.15),0 0 2px 2px rgba(14,165,122,.15);filter:brightness(1.04)}
+  36%{box-shadow:0 0 0 6px rgba(253,224,71,.9),0 0 22px 8px rgba(14,165,122,.78);filter:brightness(1.28)}
+  48%{box-shadow:0 0 0 1px rgba(253,224,71,.15),0 0 2px 2px rgba(14,165,122,.15);filter:brightness(1.04)}
+  60%{box-shadow:0 0 0 6px rgba(253,224,71,.9),0 0 22px 8px rgba(14,165,122,.78);filter:brightness(1.28)}
+  72%,100%{box-shadow:0 2px 5px rgba(15,23,42,.14);filter:brightness(1)}
+}
+.tile.gflash{animation:gflash 2.4s ease-out 1;outline:3px solid #FDE047;outline-offset:-3px;z-index:3}
+/* ⑤ 넓은 화면(≥900px · 명단 동시 노출): [+ 게임 등록] 을 명단 헤더 [전체][안 잡은 사람] … [+ 1일 입장] 사이로 */
+.rtools.withreg #btnGameReg{margin-left:auto}
+.rtools.withreg .addday{margin-left:0}
+.qcta.inrt{flex:none;height:28px;padding:0 11px;border-radius:4px;font-size:13.5px;box-shadow:0 4px 10px -4px rgba(14,165,122,.65)}
+.qcta.inrt.on{background:#0B8A66;box-shadow:inset 0 0 0 2px #064E3B}
+/* 편집 바: 좁은 폰(세로 600px 이하 · 가로 460px 이하)에서는 새 [간격]·[전체 이동]을 숨겨 기존 컴팩트 바 그대로 */
+@media (max-width:600px), (max-height:460px) and (orientation:landscape){
+  #rzGap,#rzGmove,#rzPad{display:none !important}
+}
+body.bar2 .rzgrp{flex:0 1 auto;max-width:100%}
+/* 세로 화면의 넓은 게임 대기(예: iPad 세로 768×1024 전체 폭) 기둥 카드 — 짧은 대기 패널 높이에 맞춘 슬림 치수(넘치면 스크롤) */
+@media (orientation:portrait){
+  .qlist.qcols .qd,.qlist.qcols .qd.first{min-height:198px;gap:4px;padding:6px 6px 5px}
+  .qlist.qcols .qd .qnum{height:26px}
+  .qlist.qcols .qd .qnum .ql{font-size:11px}
+  .qlist.qcols .qd .qnum .qn{font-size:16px}
+  .qlist.qcols .qbody{gap:4px}
+  .qlist.qcols .qgrid{gap:4px}
+  .qlist.qcols .qchip{min-height:20px;max-height:40px;font-size:14.5px}
+  .qlist.qcols .qchip.long{font-size:12.5px}
+  .qlist.qcols .qchip .lv{font-size:8.5px;padding:0 3px}
+  .qlist.qcols .qvs{font-size:9px;padding:0}
+  .qlist.qcols .go{height:28px;font-size:13px}
+  .qlist.qcols .qact .qmini{height:22px;font-size:10px}
+}
 </style>
 </head>
 <body>
@@ -851,8 +952,8 @@ body.orient-l #scrBoard .left > .qpanel{min-height:230px}
         <section class="panel p-roster">
           <div class="rtools">
             <div class="tabs" id="rosterTabs">
-              <button class="tab on" data-act="rtab" data-t="all">전체 0</button>
-              <button class="tab" data-act="rtab" data-t="free">안 잡은 사람 0</button>
+              <button class="tab" data-act="rtab" data-t="all">전체 0</button>
+              <button class="tab on" data-act="rtab" data-t="free">안 잡은 사람 0</button>
             </div>
             <button class="addday" data-act="guest:open" id="btnAddDay">+ 1일 입장</button>
           </div>
@@ -862,6 +963,7 @@ body.orient-l #scrBoard .left > .qpanel{min-height:230px}
       <section class="panel qpanel">
         <div class="qhd"><span class="p-title">게임 대기</span><span class="qbadge" id="qBadge">0</span></div>
         <div class="qlist" id="qlist"></div>
+        <div class="qrtray" id="qRegTray" hidden></div>
         <button class="qcta" data-act="reg:open" id="btnGameReg">+ 게임 등록</button>
       </section>
     </section>
@@ -956,7 +1058,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
-var APP_VERSION = 'v2.4.1';
+var APP_VERSION = 'v2.4.2';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -1029,7 +1131,7 @@ function cmpPerson(a, b){
    상태
    ============================================================ */
 var state = null;
-var ui = { tab:'board', rosterTab:'all', rankMonth:'cur', attQuery:'', myQuery:'', mySel:null, regSel:[], regFilter:'free', modal:null, arm:null, undo:null, fbOpen:false };
+var ui = { tab:'board', rosterTab:'free', rankMonth:'cur', attQuery:'', myQuery:'', mySel:null, regSel:[], regFilter:'free', regInline:false, guestFlash:null, modal:null, arm:null, undo:null, fbOpen:false };
 var toastTimer = null;
 var ft = null;
 /* v2.1 — 대기판 실시간 드래그 조절 모드(미리보기). null 이 아니면 저장 전 값으로 화면을 다시 그린다 */
@@ -1708,6 +1810,7 @@ function courtModeSync(){
   var st = (courtOrient() !== 'h') && courtStack(), nw = courtNarrow();
   if (st !== lastCourtStack || nw !== lastCourtNarrow) renderCourts();
   else layoutCourts();
+  queueColsSync();
 }
 
 function chipCls(p){ return p.name.length>=5 ? ' xlong' : (p.name.length===4 ? ' long' : ''); }
@@ -1902,7 +2005,7 @@ function isPerm3(a){
 }
 function viewCfgNorm(raw){
   raw = (raw && typeof raw === 'object') ? raw : {};
-  var d = { size:100, ratio:100, leftPct:LEFT_PCT_DEF, rosterPct:null, queuePct:null, side:'right', lorder:LORDER_DEF.slice(), porder:PORDER_DEF.slice() };
+  var d = { size:100, ratio:100, leftPct:LEFT_PCT_DEF, rosterPct:null, queuePct:null, side:'right', lorder:LORDER_DEF.slice(), porder:PORDER_DEF.slice(), gap:null, moveX:0, moveY:0 };
   var sz = Number(raw.size);
   if (raw.size == null || !isFinite(sz)) sz = legacyInt(LS_SIZE, 100);
   d.size = clamp(Math.round(sz / COURT_SIZE_STEP) * COURT_SIZE_STEP, COURT_SIZE_MIN, COURT_SIZE_MAX);
@@ -1916,6 +2019,12 @@ function viewCfgNorm(raw){
   d.side = (raw.side === 'left') ? 'left' : 'right';
   d.lorder = isPerm3(raw.lorder) || LORDER_DEF.slice();
   d.porder = isPerm3(raw.porder) || PORDER_DEF.slice();
+  /* v2.4.2 — [간격](px · 0~80 · 4px 눈금 · null=자동) · [전체 이동] 오프셋(px) */
+  if (raw.gap != null && isFinite(Number(raw.gap))) d.gap = clamp(Math.round(Number(raw.gap) / GAP_STEP) * GAP_STEP, 0, GAP_MAX);
+  else d.gap = null;
+  var mx = Number(raw.moveX), my = Number(raw.moveY);
+  d.moveX = (raw.moveX != null && isFinite(mx)) ? Math.round(mx) : 0;
+  d.moveY = (raw.moveY != null && isFinite(my)) ? Math.round(my) : 0;
   return d;
 }
 var viewCfg = null;
@@ -2187,6 +2296,10 @@ function layoutCourts(){
   var panel = el.parentNode;
   var W = el.clientWidth; if (!(W > 8)) return;
   var narrow = courtNarrow();
+  /* v2.4.2 — 지난번 [간격]·[전체 이동] 절대 배치(gmode)를 먼저 되돌리고 기준 배치를 잰다 */
+  el.classList.remove('gmode');
+  if (el._gapH){ el.style.height = ''; el._gapH = false; }
+  if (panel && panel._gapExt){ panel.style.flexBasis = ''; panel._gapExt = false; }
   var orient = courtOrient(), AR = courtAspect();
   /* v2.3 — 세로 젙층(.stack) 클래스가 지금 화면 폭과 다르면(회전 직후 등) 바로 다시 그린다.
      아이폰 세로(≤560px)에서는 freePositions·크기·비율·편집 모드와 관계없이 항상 젙층으로만 그린다. */
@@ -2268,7 +2381,185 @@ function layoutCourts(){
     });
     rzPanelCanvas(panel, canvasH0 > H + 0.5 ? canvasH0 : 0);
   }
+  courtShiftApply(el, cards, panel);
 }
+
+/* ============================================================
+   v2.4.2 — [간격] 균등 조절 · [전체 이동] (코트 그룹 이동 · 간격 유지)
+   · cfg.gap(px · 0~80 · 4px 눈금 · null=자동) · cfg.moveX/moveY(px) — 방향별 club_queue_view_cfg_v2 저장(기기별)
+   · 기준 배치(layoutCourts 본체)를 먼저 그린 뒤, 카드 크기는 그대로 두고 위치만 절대 좌표(gmode)로 재배치한다.
+   · 간격: 한 줄이면 좌→우, 한 열이면 위→아래, 여러 줄이면 가로·세로 모두 정확히 같은 픽셀 G.
+   · 전체 이동: 간격·크기 그대로 배치 전체를 dx·dy 만큼 평행 이동(간격 diff 0 유지).
+   ============================================================ */
+var GAP_STEP = 4, GAP_MAX = 80, GM_STEP = 8;
+var gapMoveBounds = null, gmd = null;
+function curGap(){
+  var c = curCfg(); if (!c) return null;
+  var g = c.gap;
+  if (g == null || !isFinite(Number(g))) return null;
+  return clamp(Math.round(Number(g) / GAP_STEP) * GAP_STEP, 0, GAP_MAX);
+}
+function curMove(){
+  var c = curCfg(); if (!c) return { x:0, y:0 };
+  var x = Number(c.moveX) || 0, y = Number(c.moveY) || 0;
+  return { x:isFinite(x) ? x : 0, y:isFinite(y) ? y : 0 };
+}
+function gapDistribute(rects, G){
+  var n = rects.length;
+  var out = rects.map(function(r){ return { l:r.l, t:r.t, w:r.w, h:r.h }; });
+  if (n < 2) return out;
+  var items = [];
+  for (var i=0;i<n;i++) items.push({ i:i, r:rects[i] });
+  var byTop = items.slice().sort(function(a,b){ return (a.r.t - b.r.t) || (a.r.l - b.r.l); });
+  var rows = [];
+  for (var k=0;k<byTop.length;k++){
+    var o = byTop[k], r = o.r, mid = r.t + r.h / 2;
+    var row = rows.length ? rows[rows.length - 1] : null;
+    if (row && Math.abs(mid - row.mid) < Math.min(r.h, row.h) * 0.5) row.items.push(o);
+    else rows.push({ mid:mid, h:r.h, items:[o] });
+  }
+  rows.forEach(function(rw){ rw.items.sort(function(a,b){ return a.r.l - b.r.l; }); });
+  if (rows.length === 1){
+    var row0 = rows[0], x = row0.items[0].r.l;
+    for (var a=0;a<row0.items.length;a++){ var it = row0.items[a]; out[it.i].l = x; out[it.i].t = it.r.t; x += it.r.w + G; }
+    return out;
+  }
+  var single = rows.every(function(rw){ return rw.items.length === 1; });
+  if (single){
+    var y = rows[0].items[0].r.t;
+    for (var b=0;b<rows.length;b++){ var it2 = rows[b].items[0]; out[it2.i].l = it2.r.l; out[it2.i].t = y; y += it2.r.h + G; }
+    return out;
+  }
+  var minL = Infinity; items.forEach(function(o){ if (o.r.l < minL) minL = o.r.l; });
+  var top = rows[0].items[0].r.t;
+  for (var c=0;c<rows.length;c++){
+    var rw = rows[c], x2 = minL, rowH = 0;
+    for (var d=0;d<rw.items.length;d++){
+      var it3 = rw.items[d];
+      out[it3.i].l = x2; out[it3.i].t = top;
+      x2 += it3.r.w + G;
+      if (it3.r.h > rowH) rowH = it3.r.h;
+    }
+    top += rowH + G;
+  }
+  return out;
+}
+/* 기준 배치(방금 그린 flex/자유 배치)에서 카드 크기를 그대로 두고 위치만 재배치 */
+function courtShiftApply(el, cards, panel){
+  if (!el || !cards || !cards.length || ui.tab !== 'board') return;
+  var g = curGap(), mv = curMove();
+  var active = (g != null) || !!mv.x || !!mv.y;
+  if (!active && !rz){ gapMoveBounds = null; return; }
+  var W = el.clientWidth; if (!(W > 8)) return;
+  var er = el.getBoundingClientRect();
+  var rects = [];
+  for (var i=0;i<cards.length;i++){
+    var b = cards[i].getBoundingClientRect();
+    if (!(b.width > 1 && b.height > 1)) return;
+    rects.push({ l:b.left - er.left, t:b.top - er.top, w:b.width, h:b.height });
+  }
+  var pos = (g != null) ? gapDistribute(rects, g) : rects.map(function(r){ return { l:r.l, t:r.t, w:r.w, h:r.h }; });
+  var minL = Infinity, maxR = -Infinity, minT = Infinity, maxB = -Infinity;
+  pos.forEach(function(p){ if (p.l < minL) minL = p.l; if (p.l + p.w > maxR) maxR = p.l + p.w; if (p.t < minT) minT = p.t; if (p.t + p.h > maxB) maxB = p.t + p.h; });
+  gapMoveBounds = { dxMin:-minL, dxMax:Math.max(0, W - maxR), dyMin:-minT, dyMax:2000 };
+  if (!active) return;
+  var dx = clamp(mv.x, Math.min(gapMoveBounds.dxMin, 0), Math.max(gapMoveBounds.dxMax, 0));
+  var dy = clamp(mv.y, Math.min(gapMoveBounds.dyMin, 0), gapMoveBounds.dyMax);
+  el.classList.add('gmode');
+  var bottom = 0;
+  for (var k=0;k<cards.length;k++){
+    var p = pos[k], card = cards[k];
+    var L = p.l + dx, T = p.t + dy;
+    card.style.left = L.toFixed(2) + 'px';
+    card.style.top = T.toFixed(2) + 'px';
+    card.style.width = p.w.toFixed(2) + 'px';
+    card.style.height = p.h.toFixed(2) + 'px';
+    if (T + p.h > bottom) bottom = T + p.h;
+  }
+  var needH = Math.ceil(bottom + 2);
+  if (panel && panel.classList && panel.classList.contains('fixed')){
+    var cs = getComputedStyle(panel);
+    var padTB = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+    var baseH = panel.clientHeight - padTB;
+    if (needH > baseH + 0.5){ panel.style.flexBasis = (needH + padTB).toFixed(2) + 'px'; panel._gapExt = true; }
+    else panel._gapExt = false;
+  } else {
+    el.style.height = needH + 'px'; el._gapH = true;
+  }
+}
+/* 지금 배치에서 자연 간격(px) — [간격] 첫 [−]/[+] 때 시작값 */
+function gapNatural(){
+  var el = $('#courts'); if (!el) return 8;
+  var cards = Array.prototype.slice.call(el.querySelectorAll('.crt'));
+  if (cards.length < 2) return 8;
+  var er = el.getBoundingClientRect();
+  var rects = cards.map(function(c){ var b = c.getBoundingClientRect(); return { l:b.left - er.left, t:b.top - er.top, w:b.width, h:b.height }; });
+  var hg = [], vg = [];
+  for (var i=0;i<rects.length;i++) for (var j=0;j<rects.length;j++){
+    if (i === j) continue;
+    var a = rects[i], b2 = rects[j];
+    if (Math.abs((a.t + a.h/2) - (b2.t + b2.h/2)) < Math.min(a.h, b2.h) * 0.5){
+      var gx = b2.l - (a.l + a.w);
+      if (gx >= -1 && gx < 300) hg.push(gx);
+    }
+    if (Math.abs((a.l + a.w/2) - (b2.l + b2.w/2)) < Math.min(a.w, b2.w) * 0.5){
+      var gy = b2.t - (a.t + a.h);
+      if (gy >= -1 && gy < 300) vg.push(gy);
+    }
+  }
+  var arr = hg.length ? hg : vg;
+  if (!arr.length) return 8;
+  var m = Math.min.apply(null, arr);
+  return clamp(Math.round(m / GAP_STEP) * GAP_STEP, 0, GAP_MAX);
+}
+/* [간격] [−]/[+] — 누를 때마다 카드 크기 유지한 채 간격만 4px 씩 균등 조절 */
+function rzGapStep(d){
+  if (!rz) return;
+  var c = rzC();
+  var cur = (c.gap != null && isFinite(Number(c.gap))) ? clamp(Math.round(Number(c.gap) / GAP_STEP) * GAP_STEP, 0, GAP_MAX) : gapNatural();
+  c.gap = clamp(cur + d * GAP_STEP, 0, GAP_MAX);
+  layoutCourts();
+  rzBarRender();
+}
+/* [전체 이동] 토글 + 방향 패드 — 간격·크기 유지한 채 모든 코트를 한 덩어리로 */
+function rzGmoveToggle(){
+  if (!rz) return;
+  rz.gmove = !rz.gmove;
+  layoutCourts();
+  rzBarRender();
+  layoutModeBar();
+}
+function rzGroupMove(dir){
+  if (!rz) return;
+  var b = gapMoveBounds; if (!b) return;
+  var c = rzC();
+  var dx = Number(c.moveX) || 0, dy = Number(c.moveY) || 0;
+  if (dir === 'left') dx -= GM_STEP;
+  else if (dir === 'right') dx += GM_STEP;
+  else if (dir === 'up') dy -= GM_STEP;
+  else if (dir === 'down') dy += GM_STEP;
+  dx = clamp(dx, Math.min(b.dxMin, 0), Math.max(b.dxMax, 0));
+  dy = clamp(dy, Math.min(b.dyMin, 0), b.dyMax);
+  c.moveX = Math.round(dx); c.moveY = Math.round(dy);
+  layoutCourts();
+}
+function gmdBegin(sx, sy, pid, tid){
+  if (!rz || !rz.gmove || rz.drag || rzm || gmd) return false;
+  var b = gapMoveBounds; if (!b) return false;
+  var c = rzC();
+  gmd = { sx:sx, sy:sy, x0:Number(c.moveX) || 0, y0:Number(c.moveY) || 0, pid:(pid==null?null:pid), tid:(tid==null?null:tid), moved:false, b:b };
+  return true;
+}
+function gmdMove(x, y){
+  if (!gmd || !rz) return;
+  var dx = x - gmd.sx, dy = y - gmd.sy;
+  if (!gmd.moved){ if (Math.abs(dx) + Math.abs(dy) < 3) return; gmd.moved = true; }
+  var c = rzC(), b = gmd.b;
+  c.moveX = Math.round(clamp(gmd.x0 + dx, Math.min(b.dxMin, 0), Math.max(b.dxMax, 0)));
+  c.moveY = Math.round(clamp(gmd.y0 + dy, Math.min(b.dyMin, 0), b.dyMax));
+  layoutCourts();
+}
+function gmdEnd(){ gmd = null; }
 
 /* ============================================================
    v2.3 — [대기판 편집] 모드 (rz) — 실제 대기판 화면 그대로 진입
@@ -2289,16 +2580,17 @@ function rzHandleHtml(){
 }
 function rzStart(){
   var v = state.currentVenue, L = state.venues[v].layout;
-  rz = { cfg: JSON.parse(JSON.stringify(viewCfgAll())), drag:null, pos:null, pos0:null, moved:false,
+  rz = { cfg: JSON.parse(JSON.stringify(viewCfgAll())), drag:null, pos:null, pos0:null, moved:false, gmove:false,
          snap:{ orient:courtOrient(), count:L.count, rows:L.rows, cols:L.cols,
                 fp: L.freePositions ? JSON.parse(JSON.stringify(L.freePositions)) : null } };
   lm = null;
   ui.tab = 'board'; ui.arm = null;
+  if (ui.regInline){ ui.regInline = false; ui.regSel = []; }
   if (ui.modal) closeModal();
   presetPopClose();
   render();
 }
-function rzStop(){ rz = null; }
+function rzStop(){ rz = null; gmd = null; }
 /* [취소]·Esc·다른 탭 이동 — 진입 전 스냅샷으로 방향·코트 수·행/열·위치를 전부 되돌리고 모드 종료(저장 0) */
 function rzCancel(){
   if (!rz) return;
@@ -2375,6 +2667,7 @@ function rzCenter(){
   if (!rz) return;
   var v = state.currentVenue, L = state.venues[v].layout;
   L.freePositions = null; rz.pos = null; rz.pos0 = null;
+  var c = rzC(); c.moveX = 0; c.moveY = 0;
   render();
 }
 function rzSnap(v, min, max, step){ return clamp(Math.round(v / step) * step, min, max); }
@@ -2431,6 +2724,16 @@ function rzBarRender(){
         '<button class="rzb pst" data-act="rz:presets" id="rzPreset">프리셋</button>'+
         '<button class="rzb def" data-act="rz:def" id="rzDef">기본 100%</button>'+
         '<button class="rzb ctr" data-act="rz:center" id="rzCenter">중앙 정렬</button>'+
+        '<span class="rzcnt rzgap" id="rzGap"><span class="rzlbl">간격</span>'+
+          '<button class="rzc" data-act="rz:gap" data-d="-1" id="rzGapDn" aria-label="간격 줄이기">−</button><b id="rzGapVal">8</b>'+
+          '<button class="rzc" data-act="rz:gap" data-d="1" id="rzGapUp" aria-label="간격 늘리기">+</button></span>'+
+        '<button class="rzb ctr" data-act="rz:gmove" id="rzGmove">전체 이동</button>'+
+        '<span class="rzpad" id="rzPad" hidden>'+
+          '<button class="rzc" data-act="rz:gm" data-d="up" id="rzGmUp" aria-label="위로">↑</button>'+
+          '<button class="rzc" data-act="rz:gm" data-d="left" id="rzGmLeft" aria-label="왼쪽">←</button>'+
+          '<button class="rzc" data-act="rz:gm" data-d="down" id="rzGmDown" aria-label="아래">↓</button>'+
+          '<button class="rzc" data-act="rz:gm" data-d="right" id="rzGmRight" aria-label="오른쪽">→</button>'+
+        '</span>'+
         '<button class="rzb can" data-act="rz:cancel" id="rzCancel">취소</button>'+
         '<button class="rzb ok" data-act="rz:done" id="rzDone">저장</button>'+
       '</div>';
@@ -2443,6 +2746,11 @@ function rzBarRender(){
   var ov = document.getElementById('rzOriV'), oh = document.getElementById('rzOriH');
   if (ov) ov.classList.toggle('on', o === 'v');
   if (oh) oh.classList.toggle('on', o === 'h');
+  var gv = document.getElementById('rzGapVal');
+  if (gv) gv.textContent = (c.gap != null && isFinite(Number(c.gap))) ? clamp(Math.round(Number(c.gap) / GAP_STEP) * GAP_STEP, 0, GAP_MAX) : gapNatural();
+  var gm = document.getElementById('rzGmove'), pad = document.getElementById('rzPad');
+  if (gm) gm.classList.toggle('on', !!rz.gmove);
+  if (pad) pad.hidden = !rz.gmove;
 }
 
 /* ============================================================
@@ -2881,6 +3189,7 @@ function lmStart(){
   if (rz) rzCancel();
   lm = { t0:Date.now() };
   ui.tab = 'board'; ui.arm = null;
+  if (ui.regInline){ ui.regInline = false; ui.regSel = []; }
   if (ui.modal) closeModal();
   render();
 }
@@ -3029,9 +3338,13 @@ function rzPosLayout(el, cards){
 }
 function rzmBegin(card, sx, sy, pid, tid){
   if (!rz || lm || rz.drag || rzm || ui.tab !== 'board' || !state || !state.venues[state.currentVenue]) return;
+  if (rz.gmove) return;   /* v2.4.2 — [전체 이동] 모드에서는 코트 본체 드래그는 그룹 이동(gmd)이 맡는다 */
   if (courtSideStack()) return;   /* v2.4.1 — 사이드 슬롯 가로 스택은 1열 자동 배치(위치 드래그 없음) */
   if (!card || !card.classList || !card.classList.contains('crt')) return;
   var n = parseInt(card.getAttribute('data-n'), 10); if (!(n >= 1)) return;
+  /* v2.4.2 — 개별 코트 수동 드래그를 시작하면 균등 [간격]·[전체 이동] 배치는 해제(미리보기 — [취소] 시 원복) */
+  var c0 = rzC();
+  if (c0.gap != null || c0.moveX || c0.moveY){ c0.gap = null; c0.moveX = 0; c0.moveY = 0; layoutCourts(); rzBarRender(); }
   var src = rz.pos || rzPosFromDom(); if (!src) return;
   var p = src[n] || src[String(n)]; if (!p) return;
   rzm = { n:n, sx:sx, sy:sy, x0:p.cx, y0:p.cy, pid:(pid==null?null:pid), tid:(tid==null?null:tid),
@@ -3187,9 +3500,13 @@ function rosterTileHtml(id){
   var rest = isRestMood(moodOf(a));
   var cls = rest ? 'rest' : (p.gender==='f' ? 'f' : 'm');
   var ab = ageBand(p.age);
+  /* v2.4.2 — 인라인 게임 등록 중 선택 강조(순번 배지) · + 1일 입장 새 카드 반짝 */
+  var selIx = ui.regInline ? ui.regSel.indexOf(id) : -1;
+  var gf = !!(ui.guestFlash && ui.guestFlash.id === id && Date.now() < ui.guestFlash.until);
   /* [이름(왼쪽)] — [상태 태그(중앙: 🏸 · 혼복 · 🏸 혼복 …)] — [급수·나이대 / 완·대(오른쪽)] : 상태가 있어도 급수·나이대가 항상 보인다 */
-  return '<div class="tile '+cls+'" data-act="tile:tap" data-id="'+id+'">'+
+  return '<div class="tile '+cls+(selIx>=0?' rimpicked':'')+(gf?' gflash':'')+'" data-act="tile:tap" data-id="'+id+'">'+
     (live ? '<span class="dot"></span>' : '')+
+    (selIx>=0 ? '<span class="ord">'+(selIx+1)+'</span>' : '')+
     '<span class="tname'+(p.name.length>=4?' long':'')+'">'+esc(p.name)+'</span>'+
     '<span class="ttag">'+tileTagHtml(a)+'</span>'+
     '<span class="tmeta"><span class="l1">'+esc(p.grade)+(ab?' · '+esc(ab):'')+'</span><span class="l2">완'+dn+' · 대'+qn+'</span></span>'+
@@ -3204,6 +3521,7 @@ function renderRoster(){
   tabs[0].classList.toggle('on', ui.rosterTab==='all');
   tabs[1].classList.toggle('on', ui.rosterTab==='free');
   var show = (ui.rosterTab==='free' ? ids.filter(isFree) : ids).map(personSafe);
+  syncRegBtnPlace();
   var el = $('#rgrid');
   if (!show.length){
     el.innerHTML = '<div class="rempty">'+(ui.rosterTab==='free' ? '모두 게임 잡음' : '출석 없음')+'</div>';
@@ -3244,8 +3562,8 @@ function renderQueue(){
   var q = state.today.queue[vid] || [];
   $('#qBadge').textContent = q.length;
   var el = $('#qlist');
-  if (!q.length){ el.innerHTML = '<div class="qempty">대기 없음</div>'; return; }
-  el.innerHTML = q.map(function(item, i){
+  if (!q.length) el.innerHTML = '<div class="qempty">대기 없음</div>';
+  else el.innerHTML = q.map(function(item, i){
     var P = item.players.map(personSafe);
     var chips = qchipHtml(P[0])+qchipHtml(P[1])+'<span class="qvs">VS</span>'+qchipHtml(P[2])+qchipHtml(P[3]);
     var cf0 = (i===0) ? queueConflicts(item) : [];
@@ -3262,6 +3580,95 @@ function renderQueue(){
       '<div class="qbody"><div class="qgrid">'+chips+'</div>'+act+'</div>'+
     '</div>';
   }).join('');
+  renderQRegTray();
+  queueColsSync();
+}
+
+/* ---------- v2.4.2 ① 세로 기둥 대기판(넓은 슬롯 ≥520px) — 대기 1 이 코트 바로 옆(방향 자동 반전) ---------- */
+function queueColsSync(){
+  var el = $('#qlist'), qp = document.querySelector('.qpanel'), pc = document.querySelector('.p-court');
+  if (!el || !qp || !pc) return;
+  var wide = qp.clientWidth >= 520;
+  if (!wide){ el.classList.remove('qcols','qrev'); return; }
+  var qr = qp.getBoundingClientRect(), cr = pc.getBoundingClientRect();
+  /* 코트 패널이 오른쪽에 있으면 row-reverse(대기 1 이 오른쪽 끝·코트 옆) · 왼쪽이면 row(대기 1 이 왼쪽 끝) */
+  var rev = (cr.left + cr.width / 2) > (qr.left + qr.width / 2) + 8;
+  el.classList.add('qcols');
+  el.classList.toggle('qrev', rev);
+  if (el.hidden) return;
+  qcolsScrollHome(el, qp);
+}
+function qcolsScrollHome(el, qp){
+  var first = el.querySelector('.qd'); if (!first) return;
+  function vis(){
+    var f = first.getBoundingClientRect(), q = qp.getBoundingClientRect();
+    return (f.left >= q.left - 1 && f.right <= q.right + 1);
+  }
+  el.scrollLeft = 0;
+  if (vis()) return;
+  el.scrollLeft = el.scrollWidth;
+  if (vis()) return;
+  el.scrollLeft = -el.scrollWidth;
+}
+
+/* ---------- v2.4.2 ③ 인라인 게임 등록 트레이 — 패드/넓은 화면(≥900px · 명단 동시 노출)만 ---------- */
+function wideRegMode(){
+  if (window.innerWidth < 900) return false;
+  var roster = document.querySelector('.p-roster'); if (!roster) return false;
+  if (roster.offsetParent === null) return false;
+  var r = roster.getBoundingClientRect();
+  if (!(r.width >= 200 && r.height >= 80)) return false;
+  var visTop = Math.max(r.top, 0), visBot = Math.min(r.bottom, window.innerHeight);
+  return (visBot - visTop) >= 60;
+}
+function inlineRegEligible(){ return wideRegMode(); }
+function inlineRegClose(){ if (!ui.regInline) return; ui.regInline = false; ui.regSel = []; renderBoard(); }
+function qRegTrayHtml(){
+  var sel = ui.regSel;
+  var slot = function(si){
+    var pid = sel[si], p = pid ? personSafe(pid) : null;
+    if (p) return '<button class="qrslot filled '+(p.gender==='f'?'f':'m')+'" data-act="ring:slot" data-i="'+si+'">'+esc(p.name)+'<em>'+esc(p.grade)+'</em></button>';
+    return '<button class="qrslot" data-act="ring:slot" data-i="'+si+'"><span class="qri">'+(si+1)+'</span></button>';
+  };
+  return '<div class="qrtop">'+
+      '<div class="qrteam qa"><b class="qthd">팀 A</b><div class="qrslots">'+slot(0)+slot(1)+'</div></div>'+
+      '<span class="qrvs">VS</span>'+
+      '<div class="qrteam qb"><b class="qthd">팀 B</b><div class="qrslots">'+slot(2)+slot(3)+'</div></div>'+
+    '</div>'+
+    '<div class="qrfoot"><button class="qrok" data-act="ring:ok" id="qRegOk"'+(sel.length!==4?' disabled':'')+'>등록</button>'+
+      '<button class="qrcancel" data-act="ring:cancel" id="qRegCancel">취소</button></div>';
+}
+function renderQRegTray(){
+  var tray = document.getElementById('qRegTray'); if (!tray) return;
+  var el = $('#qlist'), btn = document.getElementById('btnGameReg');
+  if (ui.regInline && !inlineRegEligible()){ ui.regInline = false; ui.regSel = []; }
+  if (ui.regInline){
+    tray.hidden = false; tray.innerHTML = qRegTrayHtml();
+    if (el) el.hidden = true;
+    if (btn) btn.classList.add('on');
+  } else {
+    tray.hidden = true; tray.innerHTML = '';
+    if (el) el.hidden = false;
+    if (btn) btn.classList.remove('on');
+  }
+}
+/* 넓은 화면: [+ 게임 등록] 을 명단 헤더([전체][안 잡은 사람] … [+ 1일 입장] 사이)로 · 폰: 게임 대기 하단 그대로 */
+function syncRegBtnPlace(){
+  var btn = document.getElementById('btnGameReg'); if (!btn) return;
+  var rt = document.querySelector('.p-roster .rtools'), qp = document.querySelector('.qpanel');
+  if (!rt || !qp) return;
+  var wide = wideRegMode();
+  if (wide){
+    if (btn.parentNode !== rt){ var add = rt.querySelector('.addday'); if (add) rt.insertBefore(btn, add); else rt.appendChild(btn); }
+    rt.classList.add('withreg'); btn.classList.add('inrt');
+  } else {
+    if (btn.parentNode !== qp){ qp.appendChild(btn); }
+    rt.classList.remove('withreg'); btn.classList.remove('inrt');
+  }
+}
+function inlineRegSync(){
+  syncRegBtnPlace();
+  if (ui.regInline && !inlineRegEligible()){ ui.regInline = false; ui.regSel = []; if (ui.tab === 'board') renderBoard(); }
 }
 
 /* ---------- 출석 탭 — 좌(남자) / 우(여자) 5:5 반반, 각 열은 급수(S>A>B>C>D>E) → 나이 많은 순 → 가나다순 ---------- */
@@ -3764,20 +4171,22 @@ function regPick(id){
   if (i >= 0) ui.regSel.splice(i, 1);
   else if (ui.regSel.length >= 4){ toast('4명 선택 완료'); return; }
   else ui.regSel.push(id);
-  renderModal();
+  if (ui.regInline) renderBoard(); else renderModal();
 }
-function regSlot(i){ if (i < ui.regSel.length) ui.regSel.splice(i, 1); renderModal(); }
+function regSlot(i){ if (i < ui.regSel.length) ui.regSel.splice(i, 1); if (ui.regInline) renderBoard(); else renderModal(); }
 function regSubmit(){
   if (ui.regSel.length !== 4){ toast('4명 선택'); return; }
   /* 선택한 뒤 상태가 바뀌었을 수 있으니 등록 직전에 한 번 더 막는다 */
   for (var k=0;k<ui.regSel.length;k++){
-    if (regRestBlock(ui.regSel[k])){ ui.regSel.splice(k, 1); renderModal(); return; }
+    if (regRestBlock(ui.regSel[k])){ ui.regSel.splice(k, 1); if (ui.regInline) renderBoard(); else renderModal(); return; }
   }
   var v = state.currentVenue;
   state.today.queue[v] = state.today.queue[v] || [];
   state.today.queue[v].push({ id:uid('q_'), players:ui.regSel.slice(), at:Date.now() });
   ui.regSel = [];
-  closeModal(); save(); render();
+  if (ui.regInline){ ui.regInline = false; renderBoard(); }
+  else closeModal();
+  save(); render();
 }
 function removeFromQueues(id){
   var removed = 0;
@@ -3825,7 +4234,20 @@ function guestAdd(){
   if (!p){ toast('40A이세종 형식'); return; }
   var id = uid('g');
   state.today.attendance[id] = { inAt:Date.now(), guest:{ name:p.name, grade:(m.grade || p.grade || 'C'), age:p.age||0, gender:(m.gender==='f'?'f':'m') }, shuttle:!!m.shuttle, mood:null };
+  /* v2.4.2 — 새 1일 입장 카드 위치로 스크롤 + 약 2.4초 반짝(3회 펄스) */
+  ui.guestFlash = { id:id, until: Date.now() + 2500 };
   closeModal(); save(); render(); toast(p.name+' 입장');
+  guestFlashShow(id);
+}
+function guestFlashShow(id){
+  var el = document.querySelector('#rgrid .tile[data-id="'+id+'"]');
+  if (el && el.scrollIntoView){ try{ el.scrollIntoView({ block:'nearest', behavior:'smooth' }); }catch(e){ try{ el.scrollIntoView(false); }catch(e2){} } }
+  var my = ui.guestFlash;
+  setTimeout(function(){
+    if (ui.guestFlash === my) ui.guestFlash = null;
+    var e2 = document.querySelector('#rgrid .tile.gflash');
+    if (e2 && e2.getAttribute('data-id') === id) e2.classList.remove('gflash');
+  }, 2600);
 }
 function readMemberForm(){
   var m = ui.modal; if (!m || m.kind !== 'member') return;
@@ -3861,7 +4283,7 @@ function delMember(){
 /* 설정 탭 데이터 초기화 — 반드시 확인 팝업을 거쳐 두 번 눌러야 실행된다 */
 function askConfirm(title, msg, btn, fn){ ui.modal = { kind:'confirm', title:title, msg:msg, btn:btn, onYes:fn }; renderModal(); }
 function doSampleClear(){ state = seedState(); ui.arm = null; ui.mySel = null; endUndoToast(); closeModal(); save(); render(); toast('샘플 초기화'); }
-function doAllClear(){ state = defaultState(); state.today.key = dayKeyOf(Date.now()); ui.arm = null; ui.mySel = null; ui.rosterTab = 'all'; endUndoToast(); closeModal(); save(); render(); toast('전체 비우기'); }
+function doAllClear(){ state = defaultState(); state.today.key = dayKeyOf(Date.now()); ui.arm = null; ui.mySel = null; ui.rosterTab = 'free'; endUndoToast(); closeModal(); save(); render(); toast('전체 비우기'); }
 function toggleFs(){
   try{
     if (document.fullscreenElement) document.exitFullscreen();
@@ -3998,7 +4420,7 @@ function handleAct(act, el, ev){
   var L, nv, d;
   switch (act){
     case 'gym': state.currentVenue = el.getAttribute('data-v'); ui.arm = null; save(); render(); break;
-    case 'tab': (function(){ var nt = el.getAttribute('data-t'); if (nt !== 'board'){ if (rz) rzCancel(); if (lm) lmStop(); } ui.tab = nt; ui.arm = null; if (ui.modal) closeModal(); render(); })(); break;
+    case 'tab': (function(){ var nt = el.getAttribute('data-t'); if (nt !== 'board'){ if (rz) rzCancel(); if (lm) lmStop(); if (ui.regInline){ ui.regInline = false; ui.regSel = []; } } ui.tab = nt; ui.arm = null; if (ui.modal) closeModal(); render(); })(); break;
     case 'rtab': ui.rosterTab = el.getAttribute('data-t'); renderRoster(); break;
     case 'modal:close': closeModal(); break;
     case 'ovl:close': if (ev.target === el) closeModal(); break;
@@ -4017,12 +4439,20 @@ function handleAct(act, el, ev){
     case 'q:dn': qMove(el.getAttribute('data-q'), 1); break;
     case 'q:del': qDel(el.getAttribute('data-q')); break;
     case 'cp:pick': if (ui.modal && ui.modal.kind === 'courtpick') qAssign(ui.modal.arg, Number(el.getAttribute('data-n'))); break;
-    case 'reg:open': ui.regSel = []; ui.regFilter = 'free'; ui.modal = { kind:'reg' }; renderModal(); break;
+    case 'reg:open':
+      if (ui.regInline){ inlineRegClose(); break; }   /* 인라인 트레이가 열려 있으면 버튼을 다시 누르면 취소 토글 */
+      ui.regSel = []; ui.regFilter = 'free';
+      if (inlineRegEligible()){ ui.regInline = true; ui.tab = 'board'; renderBoard(); }
+      else { ui.modal = { kind:'reg' }; renderModal(); }
+      break;
+    case 'ring:slot': regSlot(Number(el.getAttribute('data-i'))); break;
+    case 'ring:ok': regSubmit(); break;
+    case 'ring:cancel': inlineRegClose(); break;
     case 'reg:pick': regPick(el.getAttribute('data-id')); break;
     case 'reg:slot': regSlot(Number(el.getAttribute('data-i'))); break;
     case 'reg:filter': ui.regFilter = el.getAttribute('data-f'); renderModal(); break;
     case 'reg:submit': regSubmit(); break;
-    case 'tile:tap': openModal('tile', el.getAttribute('data-id')); break;
+    case 'tile:tap': if (ui.regInline){ regPick(el.getAttribute('data-id')); break; } openModal('tile', el.getAttribute('data-id')); break;
     case 'tile:shuttle': (function(){ var a = state.today.attendance[el.getAttribute('data-id')]; if (a){ a.shuttle = !a.shuttle; save(); render(); } })(); break;
     case 'tile:mood': (function(){ var a = state.today.attendance[el.getAttribute('data-id')]; if (a){ var md = el.getAttribute('data-m'); a.mood = (moodOf(a) === md) ? null : md; save(); render(); } })(); break;
     case 'tile:leave': leavePerson(el.getAttribute('data-id')); break;
@@ -4058,11 +4488,15 @@ function handleAct(act, el, ev){
     case 'rz:def': (function(){ if (!rz) return; var c = rzC();
       c.size = 100; c.ratio = 100; c.leftPct = LEFT_PCT_DEF; c.rosterPct = null; c.queuePct = null;
       c.side = 'right'; c.lorder = LORDER_DEF.slice(); c.porder = PORDER_DEF.slice();
+      c.gap = null; c.moveX = 0; c.moveY = 0;
       applyViewCfg(); renderBoard(); rzBarRender(); layoutModeBar(); positionSplitters();
     })(); break;
     case 'rz:orient': (function(){ if (!rz) return; var oo = (el.getAttribute('data-o') === 'h') ? 'h' : 'v'; if (courtOrient() !== oo){ state.courtOrientation = oo; render(); } })(); break;
     case 'rz:count': rzCount(Number(el.getAttribute('data-d'))); break;
     case 'rz:center': rzCenter(); break;
+    case 'rz:gap': rzGapStep(Number(el.getAttribute('data-d'))); break;
+    case 'rz:gmove': rzGmoveToggle(); break;
+    case 'rz:gm': rzGroupMove(el.getAttribute('data-d')); break;
     case 'rz:cancel': rzCancel(); break;
     /* v2.4 — 프리셋 팝오버 열기 */
     case 'rz:presets': presetPopOpen(); break;
@@ -4316,6 +4750,56 @@ document.addEventListener('touchcancel', function(ev){
   rzmEnd();
 }, { passive:false });
 
+/* v2.4.2 — [전체 이동] 모드: 코트(어느 것이든) 손가락·마우스로 한 덩어리 드래그 → 간격 유지 통째 이동 */
+document.addEventListener('pointerdown', function(ev){
+  if (ev.pointerType === 'touch') return;
+  if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+  if (!rz || !rz.gmove || rz.drag || rzm || gmd || ui.tab !== 'board') return;
+  var t = ev.target; if (!t || !t.closest) return;
+  if (t.closest('.rzh')) return;
+  var c = t.closest('#courts .crt'); if (!c) return;
+  if (gmdBegin(ev.clientX, ev.clientY, ev.pointerId, null)){ if (ev.preventDefault) ev.preventDefault(); }
+}, { passive:false });
+document.addEventListener('pointermove', function(ev){
+  if (!gmd || gmd.pid == null || ev.pointerId !== gmd.pid) return;
+  gmdMove(ev.clientX, ev.clientY);
+});
+document.addEventListener('pointerup', function(ev){
+  if (!gmd || gmd.pid == null || ev.pointerId !== gmd.pid) return;
+  gmdEnd();
+});
+document.addEventListener('pointercancel', function(ev){
+  if (!gmd || gmd.pid == null || ev.pointerId !== gmd.pid) return;
+  gmdEnd();
+});
+document.addEventListener('touchstart', function(ev){
+  if (ev.touches.length !== 1 || !rz || !rz.gmove || rz.drag || rzm || gmd || ui.tab !== 'board') return;
+  var t = ev.changedTouches && ev.changedTouches[0]; if (!t) return;
+  if (ev.target && ev.target.closest && ev.target.closest('.rzh')) return;
+  var c = ev.target && ev.target.closest ? ev.target.closest('#courts .crt') : null; if (!c) return;
+  gmdBegin(t.clientX, t.clientY, null, t.identifier);
+}, { passive:true });
+document.addEventListener('touchmove', function(ev){
+  if (!gmd || gmd.tid == null) return;
+  var list = ev.changedTouches, t = null;
+  for (var i=0;i<list.length;i++) if (list[i].identifier === gmd.tid) t = list[i];
+  if (!t) return;
+  gmdMove(t.clientX, t.clientY);
+  if (gmd && gmd.moved && ev.cancelable) ev.preventDefault();
+}, { passive:false });
+document.addEventListener('touchend', function(ev){
+  if (!gmd || gmd.tid == null) return;
+  var list = ev.changedTouches, t = null;
+  for (var i=0;i<list.length;i++) if (list[i].identifier === gmd.tid) t = list[i];
+  if (!t) return;
+  if (gmd.moved && ev.cancelable) ev.preventDefault();
+  gmdEnd();
+}, { passive:false });
+document.addEventListener('touchcancel', function(ev){
+  if (!gmd || gmd.tid == null) return;
+  gmdEnd();
+}, { passive:false });
+
 /* v2.2 — 경기 중 코트 드래그: 마우스·펜은 Pointer Events, 손가락은 Touch Events(드래그 중 스크롤 preventDefault) */
 document.addEventListener('pointerdown', function(ev){
   if (ev.pointerType === 'touch') return;
@@ -4495,8 +4979,8 @@ function v24Viewport(){
     positionSplitters();
   }
 }
-window.addEventListener('resize', function(){ syncTopbarOffset(); layoutModeBar(); v24Viewport(); syncTopbarOffset(); if (ui.tab === 'board') courtModeSync(); if (ft) renderFt(); });
-window.addEventListener('orientationchange', function(){ setTimeout(function(){ layoutModeBar(); syncTopbarOffset(); v24Viewport(); syncTopbarOffset(); if (ui.tab === 'board') courtModeSync(); }, 120); });
+window.addEventListener('resize', function(){ syncTopbarOffset(); layoutModeBar(); v24Viewport(); syncTopbarOffset(); if (ui.tab === 'board'){ courtModeSync(); inlineRegSync(); } if (ft) renderFt(); });
+window.addEventListener('orientationchange', function(){ setTimeout(function(){ layoutModeBar(); syncTopbarOffset(); v24Viewport(); syncTopbarOffset(); if (ui.tab === 'board'){ courtModeSync(); inlineRegSync(); } }, 120); });
 /* 잠자다 깬 기기: 날짜가 바뀐 리셋이 미해결이면 화면을 다시 볼 때 원격을 먼저 읽어 맞춘다 */
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && StorageAdapter._needReconcile) StorageAdapter.requestReconcile(); });
 window.addEventListener('focus', function(){ if (StorageAdapter._needReconcile) StorageAdapter.requestReconcile(); });
