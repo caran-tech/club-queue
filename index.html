@@ -62,7 +62,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
    · 미세조정(자유 배치) 저장 좌표가 있는 패널(.p-court.fixed)은 그 기준 높이 × 배율을 패널 높이로 잡는다. */
 .p-court{--court-basis:46%;--court-scale:1;flex:0 0 auto;min-height:0;background:#E8F6EF;box-shadow:none;border:1px solid #D5EEE1;padding:8px}
 .p-court.fixed{flex:0 0 calc(var(--court-basis) * var(--court-scale))}
-.p-roster{flex:1 1 0;min-height:80px;background:#FFFFFF;padding:6px 12px 8px}
+.p-roster{flex:1 1 0;min-height:100px;background:#FFFFFF;padding:6px 12px 8px}
 .qpanel{flex:1 1 0;min-width:0;background:#FFFFFF;gap:10px}
 
 .p-title{font-size:20.5px;font-weight:900;letter-spacing:-.02em;color:#111827;white-space:nowrap;line-height:1}
@@ -554,7 +554,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
   .panel{border-radius:6px;padding:10px}
   .p-court{--court-basis:30%;order:1;flex:0 0 auto;border-radius:6px}
   .qpanel{order:2;flex:0 0 36%;border-radius:6px;gap:8px}
-  .p-roster{order:3;flex:1 1 0;max-height:none;border-radius:6px;min-height:80px}
+  .p-roster{order:3;flex:1 1 0;max-height:none;border-radius:6px;min-height:140px}
   .p-title{font-size:19px}
   .courts{gap:7px;margin-top:0}
   .tab{padding:0 11px;font-size:14px}
@@ -637,6 +637,10 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 }
 @media (max-width:360px) and (orientation: portrait){
   .p-court{--court-basis:40%;padding:5px}
+}
+/* v2.0 — 320px 초소형 폰: 100% 에서 v1.9.1 처럼 한 화면에 다 들어가도록 명단 최소 높이를 낮춘다(키우면 보드가 스크롤) */
+@media (max-width:340px) and (orientation: portrait){
+  .p-roster{min-height:80px}
 }
 @media (max-width:360px){
   .qchip{font-size:14px;padding:0 4px}
