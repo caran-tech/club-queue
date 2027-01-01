@@ -27,11 +27,17 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 input,textarea{font-family:inherit;font-weight:800;color:#111827}
 [hidden]{display:none !important}
 #app{height:100vh;height:100dvh;display:flex;flex-direction:column;min-width:0}
-#main{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
+#main{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;padding-top:62px}
 
-/* ============ 상단 바 (화이트 · 얇은 경계선) ============ */
-.topbar{flex:none;height:62px;background:#FFFFFF;border-bottom:1px solid #E2E6EE;
-  display:flex;align-items:center;gap:12px;padding:0 16px;min-width:0;position:relative;z-index:5}
+/* ============ 상단 바 (화이트 · 얇은 경계선) ============
+   iOS 26+ 'Liquid Glass' 스크롤 에지 효과: 설치형 웹앱(iPadOS·iOS)은 맨 위에서부터 약 30~40pt
+   아래까지 반투명 흐림 막을 그린다. WebKit 은 맨 위에 고정(fixed)·전체 너비·불투명 박스가 있으면
+   그 색으로 막을 칠하므로, 상단 바를 position:fixed + 전체 너비 불투명 #FFFFFF 로 둔다.
+   (일반 흐름이면 페이지 배경색(#F2F4F8) 막이 상단 바 위쪽 절반을 덮어 글자가 반쯤 흐려진다.)
+   #main 의 padding-top 은 바 높이(JS 가 실제 높이로 동기화: 가로 62px · 세로 2줄)만큼 띄운다. */
+.topbar{position:fixed;top:0;left:0;right:0;z-index:20;height:calc(62px + env(safe-area-inset-top, 0px));
+  padding:env(safe-area-inset-top, 0px) 16px 0;background:#FFFFFF;border-bottom:1px solid #E2E6EE;
+  display:flex;align-items:center;gap:12px;min-width:0}
 .brand{display:flex;align-items:center;gap:10px;flex:none;min-width:0}
 .blogo{height:36px;width:auto;display:block;flex:none}
 .bname{font-size:19px;font-weight:900;letter-spacing:-.02em;color:#111827;white-space:nowrap}
@@ -121,23 +127,45 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .addday{margin-left:auto;flex:none;height:32px;padding:0 12px;border-radius:10px;display:inline-flex;align-items:center;
   background:#2276C3;color:#FFFFFF;font-size:14px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1;
   box-shadow:0 4px 10px -4px rgba(34,118,195,.65)}
-.rgrid{flex:1 1 auto;min-height:0;margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));grid-auto-rows:48px;gap:8px;overflow-y:auto;align-content:start;padding:4px 2px 2px}
-.tile{position:relative;border-radius:12px;display:flex;align-items:center;gap:4px;padding:0 8px 0 11px;min-width:0;
+/* 출석 · 대기 명단 — 좌(남) / 우(여) 반반. 각 열 안은 급수(S>A>B>C>D>E) → 나이 많은 순 → 가나다순 */
+.rcols{flex:1 1 auto;min-height:0;margin-top:4px;display:flex;flex-wrap:wrap;gap:0 12px;overflow-y:auto;align-content:flex-start;padding:2px 2px 2px}
+.rcolbox{flex:1 1 270px;min-width:0;display:flex;flex-direction:column;padding:0 1px 6px;container-type:inline-size}
+.rcolbox + .rcolbox{border-left:1px solid #EDF0F5;padding-left:12px}
+.rcolhd{flex:none;display:flex;align-items:center;gap:5px;height:22px;padding:0 2px;margin-bottom:4px}
+.rcolhd b{font-size:13px;font-weight:900;letter-spacing:-.01em;line-height:1}
+.rcolhd b.cm{color:#1B5FB0}
+.rcolhd b.cf{color:#7E2A90}
+.rcolhd em{font-style:normal;font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:12.5px;color:#64748B;line-height:1}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));grid-auto-rows:48px;gap:6px 7px;align-content:start}
+.rnone{grid-column:1/-1;padding:10px 4px;text-align:center;color:#94A3B8;font-size:13.5px;font-weight:900}
+.tile{position:relative;border-radius:12px;display:flex;align-items:center;gap:2px;padding:0 6px 0 9px;min-width:0;
   color:#FFFFFF;box-shadow:0 2px 5px rgba(15,23,42,.14);overflow:hidden;cursor:pointer}
 .tile:active{filter:brightness(1.08)}
 .tile.m{background:#2276C3}
 .tile.f{background:#9333A8}
 .tile.rest{background:#6B7280}
-.tname{flex:0 0 auto;font-size:19px;font-weight:900;letter-spacing:-.055em;white-space:nowrap;line-height:1.3;min-width:0;max-width:48%;overflow:hidden;text-overflow:ellipsis}
+.tname{flex:0 0 auto;font-size:18px;font-weight:900;letter-spacing:-.06em;white-space:nowrap;line-height:1.3;min-width:0;max-width:44%;overflow:hidden;text-overflow:ellipsis}
 .tname.long{font-size:15px;letter-spacing:-.045em}
 .tmeta{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;line-height:1;white-space:nowrap}
-.tmeta .l1{font-size:11.5px;font-weight:900;letter-spacing:-.03em;opacity:.98;display:inline-flex;align-items:center;gap:2px}
-.em{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:12.5px;line-height:1;display:inline-block}
-.tmeta .l2{font-size:11.5px;font-weight:800;letter-spacing:-.03em;opacity:.84}
-/* 상태 태그(혼복·빡센 게임·쉴게요·먼저 갈게요·🏸) — 이름(왼)과 급수·나이대(오른) 사이 중앙. 오른쪽 급수·나이대는 항상 그대로 보인다 */
+.tmeta .l1{font-size:10.5px;font-weight:900;letter-spacing:-.03em;opacity:.98;display:inline-flex;align-items:center;gap:2px}
+.em{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:12px;line-height:1;display:inline-block}
+.tmeta .l2{font-size:10.5px;font-weight:800;letter-spacing:-.03em;opacity:.84}
+/* 상태 태그(혼복·빡센 게임·쉴게요·먼저 갈게요 + 🏸 셔틀콕 냄) — 이름(왼)과 급수·나이대(오른) 사이 중앙.
+   오른쪽 급수·나이대는 항상 그대로 보인다. 🏸 와 상태가 함께 켜지면 `🏸 혼복` 처럼 둘 다 한 알약에 표시 */
 .ttag{flex:1 1 auto;min-width:0;display:flex;justify-content:center;align-items:center;overflow:hidden}
-.ttag b{display:inline-block;max-width:100%;height:23px;line-height:23px;padding:0 6px;border-radius:7px;background:rgba(255,255,255,.26);
-  color:#FFFFFF;font-size:11px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttag b{display:inline-block;max-width:100%;height:22px;line-height:22px;padding:0 4px;border-radius:7px;background:rgba(255,255,255,.26);
+  color:#FFFFFF;font-size:10px;font-weight:900;letter-spacing:-.045em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttag b .em{font-size:11px;vertical-align:-1px}
+/* 1024pt 아이패드 · 720pt 키오스크처럼 열이 좀게(≈316~332px) 될 때만 이름카드를 살짝 줄여
+   `🏸 빡센 게임` 같은 긴 상태 알약까지도 잘리지 않게 한다 (기본 규칙 뒤에 둬야 이긴다) */
+@container (max-width: 340px){
+  .tile{padding:0 5px 0 7px}
+  .tname{font-size:16.5px}
+  .tname.long{font-size:13.5px}
+  .tmeta .l1,.tmeta .l2{font-size:10px}
+  .ttag b{font-size:9.5px;padding:0 3px}
+  .ttag b .em{font-size:10px}
+}
 .dot{position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#FFB01F;
   border:2px solid #FFFFFF;box-shadow:0 1px 4px rgba(0,0,0,.32);z-index:2}
 .rempty{grid-column:1/-1;padding:18px;text-align:center;color:#94A3B8;font-size:16px;font-weight:900}
@@ -351,11 +379,29 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .regfilters{flex:none;display:flex;gap:6px;flex-wrap:wrap}
 .regfbtn{height:40px;padding:0 13px;border-radius:11px;background:#F1F3F7;color:#64748B;font-size:15px;font-weight:900;white-space:nowrap}
 .regfbtn.on{background:#E6F8F1;color:#0B8A66;box-shadow:inset 0 0 0 2px #0EA57A}
+.regcols{display:flex;flex-wrap:wrap;gap:0 10px;align-items:flex-start;min-width:0}
+.regcolwrap{flex:1 1 250px;min-width:0}
+.regcols.single .regcolwrap{flex:1 1 100%}
+.regcolhd{display:flex;align-items:center;gap:5px;padding:0 2px 6px}
+.regcolhd b{font-size:13.5px;font-weight:900;line-height:1}
+.regcolhd b.cm{color:#1B5FB0}
+.regcolhd b.cf{color:#7E2A90}
+.regcolhd em{font-style:normal;font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:12.5px;color:#64748B;line-height:1}
 .regcands{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:4px 2px 2px}
 .regcand{position:relative;border-radius:14px;padding:8px 10px;background:#F4F6FA;border:2px solid transparent;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0}
 .regcand.m{background:#EAF3FB}
 .regcand.f{background:#F5EBF8}
 .regcand.on{border-color:#0EA57A;background:#E6F8F1}
+/* 쉴게요 · 먼저 갈게요 — 회색 비활성(선택 차단) + 상태 라벨 */
+.regcand.rest{background:#ECEFF3;border-color:transparent;filter:grayscale(.5)}
+.regcand.rest .rcn{color:#64748B}
+.regcand.rest .rcs{color:#7C8798}
+.regcand .rtags{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.regcand .rtags i{font-style:normal;font-size:11px;font-weight:900;line-height:1;height:19px;padding:0 6px;border-radius:6px;display:inline-flex;align-items:center;white-space:nowrap;letter-spacing:-.02em}
+.rtags .rtm{background:#E4ECF8;color:#33557A}
+.rtags .rtf{background:#FDEBD0;color:#8A5200}
+.rtags .rte{background:#FFF0C2;color:#7A5600}
+.rtags .rtx{background:#D9DDE5;color:#4B5563}
 .regcand .rcn{font-size:18.5px;font-weight:900;letter-spacing:-.045em;white-space:nowrap;line-height:1.3;display:flex;align-items:baseline;gap:2px;overflow:hidden}
 .regcand .rcn em{font-style:normal;font-size:.72em;opacity:.85}
 .regcand .rcs{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:900;color:#64748B;white-space:nowrap}
@@ -397,7 +443,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 
 /* ============ 세로 키오스크 (720×1280 등) ============ */
 @media (orientation: portrait){
-  .topbar{height:auto;flex-wrap:wrap;padding:8px 12px;gap:8px 10px}
+  .topbar{height:auto;flex-wrap:wrap;padding:calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;gap:8px 10px}
   .brand{gap:6px}
   .blogo{height:30px}
   .bname{font-size:18px}
@@ -425,7 +471,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
   .eb{font-size:15px}
   .tabs{margin-left:6px}
   .tab{padding:0 11px;font-size:14px}
-  .rgrid{grid-template-columns:repeat(auto-fill,minmax(176px,1fr));grid-auto-rows:46px;gap:7px;margin-top:7px}
+  .rgrid{grid-auto-rows:46px;gap:6px}
   .tname{font-size:18px}
   .tname.long{font-size:14.5px}
   .qhd{height:32px}
@@ -460,6 +506,11 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
   .mbox{padding:14px;gap:10px}
   .mtitle{font-size:21px}
   .mbtn{height:52px;font-size:18px}
+}
+@media (max-width:640px){
+  /* 좁은 화면: 좌(남)/우(여) 반반을 세로로 쌓는다 */
+  .rcols{gap:2px 0}
+  .rcolbox + .rcolbox{border-left:0;border-top:1px solid #EDF0F5;padding-left:1px;padding-top:8px}
 }
 @media (max-width:480px){
   .agegrid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -503,7 +554,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
             </div>
             <button class="addday" data-act="guest:open" id="btnAddDay">+ 1일 입장</button>
           </div>
-          <div class="rgrid" id="rgrid"></div>
+          <div class="rcols" id="rgrid"></div>
         </section>
       </div>
       <section class="panel qpanel">
@@ -586,12 +637,13 @@ var LS_FB = 'club_queue_fb_config_v1';
 var VENUES = ['A','B','C'];
 var VENUE_NAME = {A:'A체육관', B:'B체육관', C:'C체육관'};
 var MOODS = ['혼복','빡센 게임','쉴게요','먼저 갈게요'];
-var GRADES = ['A','B','C','D','E'];
+var GRADES = ['S','A','B','C','D','E'];
+var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
 var PRESETS = [[1,2],[1,3],[2,2],[2,3],[2,4]];
-var APP_VERSION = 'v1.1.0';
+var APP_VERSION = 'v1.2.0';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -643,8 +695,17 @@ function normGuestAge(v){
   var a = parseInt(v,10);
   return (a>=1 && a<=99) ? a : 0;
 }
-function cmpAttend(a, b){
-  var d = ageBandIdx(b.age) - ageBandIdx(a.age);
+/* 회원 이름 정렬 기준 (출석 탭 · 출석·대기 명단 · 게임 등록 팝업 3곳 공통)
+   1순위: 높은 급수 (S > A > B > C > D > E)
+   2순위: 나이 많은 순 (표준 연령대 10구간 내림차순, 같은 구간이면 숫자 나이 내림차순)
+   3순위: 이름 가나다순 */
+function gradeRank(g){ var r = GRADE_RANK[g]; return (r == null) ? 9 : r; }
+function cmpPerson(a, b){
+  var d = gradeRank(a.grade) - gradeRank(b.grade);
+  if (d) return d;
+  d = ageBandIdx(b.age) - ageBandIdx(a.age);
+  if (d) return d;
+  d = (Number(b.age)||0) - (Number(a.age)||0);
   if (d) return d;
   return String(a.name).localeCompare(String(b.name), 'ko');
 }
@@ -1201,7 +1262,10 @@ function doneToday(id){
   }
   return n;
 }
-function isFree(id){ return doneToday(id)===0 && queueEntriesOf(id).length===0 && !liveOf(id); }
+/* '안 잡은 사람': 지금 코트에서 경기 중이 아니고, 게임 대기 줄에도 없고, 쉴게요·먼저 갈게요 상태가 아닌 사람.
+   오늘 이미 경기를 했는지(완료 경기 수)는 따지지 않는다. */
+function isRestMood(mood){ return mood === '쉴게요' || mood === '먼저 갈게요'; }
+function isFree(id){ var a = state.today.attendance[id]; return queueEntriesOf(id).length===0 && !liveOf(id) && !(a && isRestMood(a.mood)); }
 function greeting(){ return ''; }
 /* ============================================================
    렌더링
@@ -1276,10 +1340,25 @@ function renderCourts(){
   el.innerHTML = html;
 }
 
-function tileTag(a){
-  if (a && a.mood) return a.mood;
-  if (a && a.shuttle) return '🏸';
-  return '';
+/* 이름카드 중앙 상태 알약 — 🏸(셔틀콕 냄)과 상태(혼복·빡센 게임·쉴게요·먼저 갈게요)는 함께 켜질 수 있고, 둘 다 보여 준다 */
+function tileTagHtml(a){
+  var sh = !!(a && a.shuttle), md = (a && a.mood) ? a.mood : '';
+  if (!sh && !md) return '';
+  return '<b'+(sh?' title="셔틀콕 냄"':'')+'>'+(sh?'<i class="em">🏸</i>'+(md?' ':''):'')+esc(md)+'</b>';
+}
+function rosterTileHtml(id){
+  var p = personSafe(id), a = state.today.attendance[id] || {};
+  var live = !!liveOf(id), dn = doneToday(id), qn = queueEntriesOf(id).length;
+  var rest = a.mood === '쉴게요';
+  var cls = rest ? 'rest' : (p.gender==='f' ? 'f' : 'm');
+  var ab = ageBand(p.age);
+  /* [이름(왼쪽)] — [상태 태그(중앙: 🏸 · 혼복 · 🏸 혼복 …)] — [급수·나이대 / 완·대(오른쪽)] : 상태가 있어도 급수·나이대가 항상 보인다 */
+  return '<div class="tile '+cls+'" data-act="tile:tap" data-id="'+id+'">'+
+    (live ? '<span class="dot"></span>' : '')+
+    '<span class="tname'+(p.name.length>=4?' long':'')+'">'+esc(p.name)+'</span>'+
+    '<span class="ttag">'+tileTagHtml(a)+'</span>'+
+    '<span class="tmeta"><span class="l1">'+esc(p.grade)+(ab?' · '+esc(ab):'')+'</span><span class="l2">완'+dn+' · 대'+qn+'</span></span>'+
+  '</div>';
 }
 function renderRoster(){
   var ids = attIds();
@@ -1290,27 +1369,21 @@ function renderRoster(){
   tabs[1].textContent = '안 잡은 사람 '+freeN;
   tabs[0].classList.toggle('on', ui.rosterTab==='all');
   tabs[1].classList.toggle('on', ui.rosterTab==='free');
-  var show = ui.rosterTab==='free' ? ids.filter(isFree) : ids;
+  var show = (ui.rosterTab==='free' ? ids.filter(isFree) : ids).map(personSafe);
   var el = $('#rgrid');
   if (!show.length){
     el.innerHTML = '<div class="rempty">'+(ui.rosterTab==='free' ? '모두 게임 잡음' : '출석 없음')+'</div>';
     return;
   }
-  el.innerHTML = show.map(function(id){
-    var p = personSafe(id), a = state.today.attendance[id] || {};
-    var live = !!liveOf(id), dn = doneToday(id), qn = queueEntriesOf(id).length;
-    var rest = a.mood === '쉴게요';
-    var cls = rest ? 'rest' : (p.gender==='f' ? 'f' : 'm');
-    var tag = tileTag(a);
-    var ab = ageBand(p.age);
-    /* [이름(왼쪽)] — [상태 태그(중앙)] — [급수·나이대 / 완·대(오른쪽)] : 상태가 있어도 급수·나이대가 항상 보인다 */
-    return '<div class="tile '+cls+'" data-act="tile:tap" data-id="'+id+'">'+
-      (live ? '<span class="dot"></span>' : '')+
-      '<span class="tname'+(p.name.length>=4?' long':'')+'">'+esc(p.name)+'</span>'+
-      '<span class="ttag">'+(tag?'<b'+(tag==='🏸'?' title="셔틀콕 냄"':'')+'>'+esc(tag)+'</b>':'')+'</span>'+
-      '<span class="tmeta"><span class="l1">'+esc(p.grade)+(ab?' · '+esc(ab):'')+'</span><span class="l2">완'+dn+' · 대'+qn+'</span></span>'+
-    '</div>';
-  }).join('');
+  /* 좌(남자) / 우(여자) 반반 — 각 열 안은 급수 → 나이 많은 순 → 이름 가나다순 */
+  var men = show.filter(function(p){ return p.gender !== 'f'; }).sort(cmpPerson);
+  var women = show.filter(function(p){ return p.gender === 'f'; }).sort(cmpPerson);
+  var colHtml = function(label, cls, list){
+    return '<div class="rcolbox"><div class="rcolhd"><b class="'+cls+'">'+label+'</b><em>'+list.length+'</em></div>'+
+      '<div class="rgrid">'+(list.length ? list.map(function(p){ return rosterTileHtml(p.id); }).join('') :
+        '<div class="rnone">'+(ui.rosterTab==='free' ? '모두 잡힘' : '없음')+'</div>')+'</div></div>';
+  };
+  el.innerHTML = colHtml('남','cm',men) + colHtml('여','cf',women);
 }
 
 function qchipHtml(p){
@@ -1355,7 +1428,7 @@ function renderQueue(){
   }).join('');
 }
 
-/* ---------- 출석 탭 — 좌(남자) / 우(여자) 5:5 반반, 각 열은 나이 많은 순(동률은 가나다순) ---------- */
+/* ---------- 출석 탭 — 좌(남자) / 우(여자) 5:5 반반, 각 열은 급수(S>A>B>C>D>E) → 나이 많은 순 → 가나다순 ---------- */
 function attendCardHtml(m, att){
   var on = !!att[m.id], live = on && !!liveOf(m.id);
   var st = on ? (live ? '경기 중' : '출석 ✓') : '출석';
@@ -1371,8 +1444,8 @@ function renderAttend(){
   var att = state.today.attendance;
   $('#attPill').textContent = '오늘 '+Object.keys(att).length+'명';
   var mems = state.members.filter(function(m){ return !q || m.name.indexOf(q) >= 0; });
-  var men = mems.filter(function(m){ return m.gender !== 'f'; }).sort(cmpAttend);
-  var women = mems.filter(function(m){ return m.gender === 'f'; }).sort(cmpAttend);
+  var men = mems.filter(function(m){ return m.gender !== 'f'; }).sort(cmpPerson);
+  var women = mems.filter(function(m){ return m.gender === 'f'; }).sort(cmpPerson);
   $('#attPillM').textContent = men.length+'명';
   $('#attPillF').textContent = women.length+'명';
   var none = '<div class="emptybox">'+(q?'검색 없음':'회원 없음')+'</div>';
@@ -1547,7 +1620,7 @@ function openModal(kind, arg, extra){
 function parseGuest(str){
   var s = String(str||'').replace(/\s+/g,'');
   if (!s) return null;
-  var m = /^(\d{1,3})?([A-Ea-e])?(.*)$/.exec(s);
+  var m = /^(\d{1,3})?([SsA-Ea-e])?(.*)$/.exec(s);
   if (!m) return null;
   var age = m[1] ? parseInt(m[1], 10) : null;
   var grade = m[2] ? m[2].toUpperCase() : null;
@@ -1557,23 +1630,38 @@ function parseGuest(str){
   if (!name) return null;
   return { age: (age && age>=1 && age<=99) ? age : null, grade: grade, name: name };
 }
+function guestEffGrade(g){
+  if (!g) return '';
+  if (GRADES.indexOf(g.grade) >= 0) return g.grade;
+  var p = parseGuest(g.text||'');
+  return (p && p.grade) ? p.grade : '';
+}
 function guestPrevHtml(g){
   var p = parseGuest(g.text||'');
   if (!p) return '<span class="gpill off">40A이세종</span>';
+  var gd = guestEffGrade(g);
   var out = '';
   out += '<span class="gpill'+(p.age?'':' off')+'">'+(p.age?('나이 '+ageBand(p.age)):'나이 -')+'</span>';
-  out += '<span class="gpill'+(p.grade?'':' off')+'">급수 '+(p.grade||'C')+'</span>';
+  out += '<span class="gpill'+(gd?'':' off')+'">급수 '+(gd||'C')+'</span>';
   out += '<span class="gpill">이름 '+esc(p.name)+'</span>';
   return out;
 }
+/* 게임 등록 후보 카드 — 🏸·혼복·빡센 게임은 작은 라벨로 참고 표시,
+   쉴게요·먼저 갈게요는 회색 비활성(선택 차단) + 상태 라벨 */
 function regCandHtml(id){
-  var p = personSafe(id);
+  var p = personSafe(id), a = state.today.attendance[id] || {};
   var selIx = ui.regSel.indexOf(id), on = selIx >= 0;
   var live = !!liveOf(id), dn = doneToday(id), qn = queueEntriesOf(id).length;
-  return '<button class="regcand '+(p.gender==='f'?'f':'m')+(on?' on':'')+'" data-act="reg:pick" data-id="'+id+'">'+
+  var rest = isRestMood(a.mood);
+  var tags = '';
+  if (a.shuttle) tags += '<i class="rte">🏸 셔틀콕</i>';
+  if (a.mood) tags += '<i class="'+(rest?'rtx':'rt'+(a.mood==='혼복'?'m':'f'))+'">'+esc(a.mood)+'</i>';
+  if (rest) tags += '<i class="rtx">등록 불가</i>';
+  return '<button class="regcand '+(p.gender==='f'?'f':'m')+(on?' on':'')+(rest?' rest':'')+'" data-act="reg:pick" data-id="'+id+'"'+(rest?' aria-disabled="true"':'')+'>'+
     (on ? '<span class="ord">'+(selIx+1)+'</span>' : '')+
     '<span class="rcn">'+esc(p.name)+'<em>'+esc(p.grade)+'</em></span>'+
     '<span class="rcs"><b>완'+dn+'</b>'+(live?'<i class="lv">경기 중</i>':'')+(qn?'<i class="qp">대'+qn+'</i>':'')+'</span>'+
+    (tags ? '<span class="rtags">'+tags+'</span>' : '')+
   '</button>';
 }
 function renderModal(){
@@ -1588,6 +1676,7 @@ function renderModal(){
       '<div class="mbody">'+
         '<input class="ginput" id="guestInput" value="'+esc(m.text||'')+'" placeholder="40A이세종" autocomplete="off" spellcheck="false">'+
         '<div class="gprev" id="guestPrev">'+guestPrevHtml(m)+'</div>'+
+        '<div class="grow"><span class="glbl">급수</span><div class="gseg">'+GRADES.map(function(g){ return '<button class="gsegbtn'+(m.grade===g?' on':'')+'" data-act="guest:grade" data-g="'+g+'" aria-pressed="'+(m.grade===g?'true':'false')+'">'+g+'</button>'; }).join('')+'</div></div>'+
         '<div class="grow"><span class="glbl">성별</span>'+
           '<button class="gsegbtn'+(m.gender!=='f'?' on':'')+'" data-act="guest:gender" data-g="m">남</button>'+
           '<button class="gsegbtn'+(m.gender==='f'?' on':'')+'" data-act="guest:gender" data-g="f">여</button>'+
@@ -1646,20 +1735,35 @@ function renderModal(){
       if (pp) return '<button class="rslot filled '+(pp.gender==='f'?'f':'m')+'" data-act="reg:slot" data-i="'+si+'">'+esc(pp.name)+'<em>'+esc(pp.grade)+'</em></button>';
       return '<button class="rslot" data-act="reg:slot" data-i="'+si+'">'+(si<2?'A팀 ':'B팀 ')+(si%2+1)+'</button>';
     };
-    var cands = attIds().filter(function(id){
-      var p = person(id); if (!p) return false;
-      if (ui.regFilter === 'free') return isFree(id);
+    var cands = attIds().map(person).filter(function(p){
+      if (!p) return false;
+      if (ui.regFilter === 'free') return isFree(p.id);
       if (ui.regFilter === 'm') return p.gender !== 'f';
       if (ui.regFilter === 'f') return p.gender === 'f';
       return true;
     });
+    /* 게임 등록 후보도 좌(남) / 우(여) 반반 + 급수(S>A>B>C>D>E) → 나이 많은 순 → 가나다순.
+       남/여 필터를 고른 때는 한 성별만 고르는 것이므로 한 열로 넓게 보여 준다. */
+    var oneGender = (ui.regFilter === 'm' || ui.regFilter === 'f');
+    var candCol = function(label, cls, list){
+      var body = list.length ? list.map(function(p){ return regCandHtml(p.id); }).join('') : '<div class="emptybox">'+(ui.regFilter==='free' ? '안 잡은 사람 없음' : '없음')+'</div>';
+      return '<div class="regcolwrap">'+(oneGender ? '' : '<div class="regcolhd"><b class="'+cls+'">'+label+'</b><em>'+list.length+'</em></div>')+'<div class="regcands">'+body+'</div></div>';
+    };
+    var candHtml = '';
+    if (oneGender){
+      candHtml = candCol('', '', cands.slice().sort(cmpPerson));
+    } else {
+      var cMen = cands.filter(function(p){ return p.gender !== 'f'; }).sort(cmpPerson);
+      var cWomen = cands.filter(function(p){ return p.gender === 'f'; }).sort(cmpPerson);
+      candHtml = candCol('남','cm',cMen) + candCol('여','cf',cWomen);
+    }
     var fbtn = function(f, label){ return '<button class="regfbtn'+(ui.regFilter===f?' on':'')+'" data-act="reg:filter" data-f="'+f+'">'+label+'</button>'; };
     html = '<div class="ovl" data-act="ovl:close"><div class="mbox m720">'+
       '<div class="mhd"><span class="mtitle">게임 등록</span>'+closeBtn+'</div>'+
       '<div class="mbody">'+
         '<div class="regslots"><div class="rcol">'+slotOne(0)+slotOne(1)+'</div><span class="regvs">VS</span><div class="rcol">'+slotOne(2)+slotOne(3)+'</div></div>'+
         '<div class="regfilters">'+fbtn('all','전체')+fbtn('free','안 잡은 사람')+fbtn('m','남')+fbtn('f','여')+'</div>'+
-        '<div class="mscroll"><div class="regcands">'+(cands.length ? cands.map(regCandHtml).join('') : '<div class="emptybox">명단 없음</div>')+'</div></div>'+
+        '<div class="mscroll"><div class="regcols'+(oneGender?' single':'')+'">'+candHtml+'</div></div>'+
       '</div>'+
       '<div class="mfoot"><button class="mbtn" data-act="modal:close">취소</button><button class="mbtn pri" data-act="reg:submit"'+(sel.length!==4?' disabled':'')+'>대기 등록</button></div>'+
     '</div></div>';
@@ -1766,7 +1870,14 @@ function qDel(qid){
   if (i < 0) return;
   q.splice(i, 1); save(); render(); toast('대기 삭제');
 }
+function regRestBlock(id){
+  var a = state.today.attendance[id];
+  if (a && isRestMood(a.mood)){ toast(personSafe(id).name+' '+a.mood+' 상태 · 게임 등록 불가'); return true; }
+  return false;
+}
 function regPick(id){
+  /* 쉴게요 · 먼저 갈게요 상태는 게임 등록 선택 차단 */
+  if (regRestBlock(id)) return;
   var i = ui.regSel.indexOf(id);
   if (i >= 0) ui.regSel.splice(i, 1);
   else if (ui.regSel.length >= 4){ toast('4명 선택 완료'); return; }
@@ -1776,6 +1887,10 @@ function regPick(id){
 function regSlot(i){ if (i < ui.regSel.length) ui.regSel.splice(i, 1); renderModal(); }
 function regSubmit(){
   if (ui.regSel.length !== 4){ toast('4명 선택'); return; }
+  /* 선택한 뒤 상태가 바뀌었을 수 있으니 등록 직전에 한 번 더 막는다 */
+  for (var k=0;k<ui.regSel.length;k++){
+    if (regRestBlock(ui.regSel[k])){ ui.regSel.splice(k, 1); renderModal(); return; }
+  }
   var v = state.currentVenue;
   state.today.queue[v] = state.today.queue[v] || [];
   state.today.queue[v].push({ id:uid('q_'), players:ui.regSel.slice(), at:Date.now() });
@@ -1819,6 +1934,7 @@ function syncGuest(){
   var g = ui.modal; if (!g || g.kind !== 'guest') return;
   var pv = $('#guestPrev'); if (pv) pv.innerHTML = guestPrevHtml(g);
   $$('#modalRoot [data-act="guest:gender"]').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-g') === g.gender); });
+  $$('#modalRoot [data-act="guest:grade"]').forEach(function(b){ var on = (b.getAttribute('data-g') === g.grade); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on?'true':'false'); });
   var sb = $('#modalRoot [data-act="guest:shuttle"]'); if (sb) sb.classList.toggle('on', !!g.shuttle);
 }
 function guestAdd(){
@@ -1826,7 +1942,7 @@ function guestAdd(){
   var p = parseGuest(m.text || '');
   if (!p){ toast('40A이세종 형식'); return; }
   var id = uid('g');
-  state.today.attendance[id] = { inAt:Date.now(), guest:{ name:p.name, grade:p.grade||'C', age:p.age||0, gender:(m.gender==='f'?'f':'m') }, shuttle:!!m.shuttle, mood:null };
+  state.today.attendance[id] = { inAt:Date.now(), guest:{ name:p.name, grade:(m.grade || p.grade || 'C'), age:p.age||0, gender:(m.gender==='f'?'f':'m') }, shuttle:!!m.shuttle, mood:null };
   closeModal(); save(); render(); toast(p.name+' 입장');
 }
 function readMemberForm(){
@@ -1975,8 +2091,9 @@ function handleAct(act, el, ev){
     case 'rtab': ui.rosterTab = el.getAttribute('data-t'); renderRoster(); break;
     case 'modal:close': closeModal(); break;
     case 'ovl:close': if (ev.target === el) closeModal(); break;
-    case 'guest:open': openModal('guest', null, { text:'', gender:'m', shuttle:false }); break;
+    case 'guest:open': openModal('guest', null, { text:'', gender:'m', shuttle:false, grade:null }); break;
     case 'guest:gender': if (ui.modal){ ui.modal.gender = el.getAttribute('data-g'); syncGuest(); } break;
+    case 'guest:grade': if (ui.modal){ var gg = el.getAttribute('data-g'); ui.modal.grade = (ui.modal.grade === gg) ? null : gg; syncGuest(); } break;
     case 'guest:shuttle': if (ui.modal){ ui.modal.shuttle = !ui.modal.shuttle; syncGuest(); } break;
     case 'guest:add': guestAdd(); break;
     case 'guest:info': openModal('guestinfo', el.getAttribute('data-id')); break;
@@ -2036,11 +2153,23 @@ function tick(){
   if (state && state.today.key !== dayKeyOf(now)) rollover(false);
 }
 
+/* 상단 바는 position:fixed(iOS 상단 흐림 방지) — 본문(#main)이 바 밑에서 시작하도록 바의 실제 높이를 띄운다.
+   가로는 62px, 세로(2줄)는 글꼴·줄바꿈에 따라 달라지므로 실측값을 padding-top 으로 준다. */
+function syncTopbarOffset(){
+  var tb = document.querySelector('.topbar'), mn = $('#main');
+  if (!tb || !mn) return;
+  var h = Math.ceil(tb.getBoundingClientRect().height);
+  if (h > 0 && mn.style.paddingTop !== h + 'px') mn.style.paddingTop = h + 'px';
+}
 function init(){
   StorageAdapter.loadCfg();
   loadState();
   if (state.today.key !== dayKeyOf(Date.now())) rollover(true);
+  syncTopbarOffset();
   render();
+  var tbEl = document.querySelector('.topbar');
+  if (tbEl && window.ResizeObserver){ try{ new ResizeObserver(syncTopbarOffset).observe(tbEl); }catch(e){} }
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(syncTopbarOffset).catch(function(){});
   StorageAdapter.init();
   setInterval(tick, 1000);
   /* 서비스 워커 (http/https 에서만) */
@@ -2120,7 +2249,8 @@ document.addEventListener('touchcancel', function(ev){
   ftDragEnd();
 }, { passive:false });
 
-window.addEventListener('resize', function(){ if (ft) renderFt(); });
+window.addEventListener('resize', function(){ syncTopbarOffset(); if (ft) renderFt(); });
+window.addEventListener('orientationchange', function(){ setTimeout(syncTopbarOffset, 120); });
 /* 잠자다 깬 기기: 날짜가 바뀐 리셋이 미해결이면 화면을 다시 볼 때 원격을 먼저 읽어 맞춘다 */
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && StorageAdapter._needReconcile) StorageAdapter.requestReconcile(); });
 window.addEventListener('focus', function(){ if (StorageAdapter._needReconcile) StorageAdapter.requestReconcile(); });
