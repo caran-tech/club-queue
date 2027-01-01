@@ -50,34 +50,25 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .nv.ic.on{background:#E6F8F1}
 
 /* ============ 대기판 2단 본문 (좌 67% / 우 33%) ============ */
-.board{flex:1;min-height:0;display:flex;gap:12px;padding:12px}
-.board .left{flex:0 0 67.2%;min-height:0;min-width:0;display:flex;flex-direction:column;gap:12px}
+.board{flex:1;min-height:0;display:flex;gap:8px;padding:10px}
+.board .left{flex:0 0 67.2%;min-height:0;min-width:0;display:flex;flex-direction:column;gap:8px}
 .panel{border-radius:22px;box-shadow:0 2px 10px rgba(15,23,42,.05);min-width:0;min-height:0;display:flex;flex-direction:column;padding:12px;background:#FFFFFF}
-.p-court{flex:0 0 56%;min-height:min(calc(66px + var(--crows,1) * var(--crowh,146px)),58%);background:#E8F6EF;box-shadow:none;border:1px solid #D5EEE1}
-.p-roster{flex:1 1 0;min-height:0;background:#FFFFFF}
+/* v1.7 — 코트 패널은 제목 헤더 줄 없이 코트가 패널 위쪽부터 바로 시작한다(패딩도 슬림하게).
+   46% 기준은 아이패드 가로(1180×820)에서 코트 카드가 v1.2(IMG_1175 ≈ 245×323px)만큼 시원한 크기를 유지하면서
+   아래 출석·대기 명단 패널에 48px 타일 6줄이 다 들어가는 높이. 여러 줄 배치(2줄·3줄)는 --crowh 로 줄별 최소 높이를 보장한다. */
+.p-court{flex:0 0 46%;min-height:min(calc(10px + var(--crows,1) * var(--crowh,154px)),60%);background:#E8F6EF;box-shadow:none;border:1px solid #D5EEE1;padding:8px}
+.p-roster{flex:1 1 0;min-height:0;background:#FFFFFF;padding:6px 12px 8px}
 .qpanel{flex:1 1 0;min-width:0;background:#FFFFFF;gap:10px}
 
-.p-hd{flex:none;height:40px;display:flex;align-items:center;gap:8px;min-width:0;padding:0 4px}
 .p-title{font-size:20.5px;font-weight:900;letter-spacing:-.02em;color:#111827;white-space:nowrap;line-height:1}
-.p-title.green{color:#0A6B4E}
 .cntpill{flex:none;height:26px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;
   font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:15px;letter-spacing:.01em;color:#FFFFFF;white-space:nowrap;line-height:1}
-.cntpill.g{background:#0EA57A}
-.cntpill.b{background:#2276C3;font-family:"KR";font-weight:900;font-size:14px;letter-spacing:-.01em;padding:0 10px}
 .cntpill.k{background:#0EA57A;font-family:"KR";font-weight:900;font-size:14px;letter-spacing:-.01em;padding:0 10px}
-.empty-pill{margin-left:auto;flex:none;height:28px;padding:0 11px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;
-  background:#FFFFFF;color:#64748B;font-size:13.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 1px 3px rgba(15,23,42,.08)}
-.empty-pill i{width:8px;height:8px;border-radius:50%;background:#C2C9D6;display:block}
-.lesson-pill{flex:none;height:28px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;
-  background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;font-size:13.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
 
 /* ============ 경기 코트 ============ */
-/* 코트가 한 줄일 때(cols×1)는 코트 카드가 실제 배드민턴 코트처럼 세로로 긴 비율(가로:세로 = 1:1.5)을
-   갖도록 높이에 맞춘 폭(aspect-ratio)으로 만들고 가운데 정렬·균등 간격으로 둔다(선이 가로로 찌그러지지 않는다).
-   여러 줄 배치(2×2 등)는 카드가 작아지므로 기존처럼 칸을 채우는 그리드를 그대로 쓴다. */
-.courts.rowfit{display:flex;justify-content:center;align-items:stretch;gap:10px}
-.courts.rowfit .crt{flex:0 0 auto;height:100%;width:auto;aspect-ratio:1/1.5;max-width:calc((100% - var(--cgaps,0px)) * var(--cinv,1))}
-.courts{flex:1;min-height:0;display:grid;gap:8px;margin-top:8px;position:relative}
+/* v1.7 — v1.2(IMG_1175)처럼 코트가 패널 좌우 끝까지 꽉 채우는 그리드다(좌우 죽은 여백 0).
+   한 줄 배치도 repeat(N, 1fr)로 균등 분할하고 높이는 패널에 꽉 채운다(비율로 줄여 가운데 몰리게 하지 않는다). */
+.courts{flex:1;min-height:0;display:grid;gap:8px;margin-top:0;position:relative}
 .courts.free{display:block}
 .crt{--cpad:46px;position:relative;border-radius:14px;overflow:hidden;min-width:0;min-height:0;
   background:linear-gradient(180deg,#1B9553 0%,#148044 100%);box-shadow:0 3px 8px -3px rgba(11,90,50,.45);
@@ -118,7 +109,8 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .crt.empty .cl-svg line.net{stroke:#7C9C8A;stroke-opacity:1}
 /* 코트 번호 배지(빈 코트·레슨 코트 좌상단) — 흰 바탕 + 진한 글씨 + 또렷한 테두리,
    바깥 3px 흰 링이 코트 상단·사이드 선을 배지 둘레에서 끊어 선과 겹치지 않는다 */
-.en{position:absolute;top:8px;left:8px;height:24px;padding:0 8px 0 7px;border-radius:8px;display:inline-flex;align-items:center;
+/* v1.7 — z-index:2 로 코트 라인(z-index:1) 위에 올렸다(전에는 라인이 배지 위를 지나갔다) */
+.en{position:absolute;z-index:2;top:8px;left:8px;height:24px;padding:0 8px 0 7px;border-radius:8px;display:inline-flex;align-items:center;
   background:#FFFFFF;color:#111827;border:1.5px solid #475569;font-size:14px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1;
   box-shadow:0 0 0 3px #FFFFFF,0 2px 4px rgba(15,23,42,.22)}
 /* 빈 코트 알약 — 불투명 흰 바탕 + 빈 코트 바탕색 링(3px)이 점선(네트)을 알약 둘레에서 끊는다 */
@@ -144,14 +136,17 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .courts.xd .en{height:17px;font-size:11px;top:4px;left:4px;padding:0 5px}
 
 /* ============ 출석 · 대기 명단 ============ */
-.tabs{flex:none;margin-left:10px;height:36px;display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:#EEF1F6}
-.tab{height:30px;padding:0 13px;border-radius:9px;display:inline-flex;align-items:center;font-size:15px;font-weight:900;letter-spacing:-.02em;color:#64748B;white-space:nowrap;line-height:1}
+/* v1.7 — 제목·인원 배지 없이 버튼만 슬림한 한 줄: [전체 N] [안 잡은 사람 N] … [+ 1일 입장] */
+.rtools{flex:none;height:30px;display:flex;align-items:center;gap:8px;min-width:0}
+.tabs{flex:none;height:30px;display:flex;align-items:center;gap:2px;padding:2px;border-radius:10px;background:#EEF1F6}
+.tab{height:26px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;font-size:14.5px;font-weight:900;letter-spacing:-.02em;color:#64748B;white-space:nowrap;line-height:1}
 .tab.on{background:#FFFFFF;color:#1B5FB0;box-shadow:0 1px 4px rgba(15,23,42,.14)}
 .addday{margin-left:auto;flex:none;height:32px;padding:0 12px;border-radius:10px;display:inline-flex;align-items:center;
   background:#2276C3;color:#FFFFFF;font-size:14px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1;
   box-shadow:0 4px 10px -4px rgba(34,118,195,.65)}
+.rtools .addday{height:28px;padding:0 11px;border-radius:9px;font-size:13.5px}
 /* 출석 · 대기 명단 — 좌(남) / 우(여) 반반. 각 열 안은 급수(S>A>B>C>D>E) → 나이 많은 순 → 가나다순 */
-.rcols{flex:1 1 auto;min-height:0;margin-top:4px;display:flex;flex-wrap:wrap;gap:0 12px;overflow-y:auto;align-content:flex-start;padding:2px 2px 2px}
+.rcols{flex:1 1 auto;min-height:0;margin-top:0;display:flex;flex-wrap:wrap;gap:0 12px;overflow-y:auto;align-content:flex-start;padding:1px 2px 2px}
 .rcolbox{flex:1 1 270px;min-width:0;display:flex;flex-direction:column;padding:0 1px 6px;container-type:inline-size}
 .rcolbox + .rcolbox{border-left:1px solid #EDF0F5;padding-left:12px}
 .rcolhd{flex:none;display:flex;align-items:center;gap:5px;height:22px;padding:0 2px;margin-bottom:4px}
@@ -523,9 +518,8 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
   .p-court{order:1;flex:0 0 30%;border-radius:20px}
   .qpanel{order:2;flex:0 0 36%;border-radius:20px;gap:8px}
   .p-roster{order:3;flex:1 1 0;max-height:none;border-radius:20px}
-  .p-hd{height:36px}
   .p-title{font-size:19px}
-  .courts{gap:7px;margin-top:6px}
+  .courts{gap:7px;margin-top:0}
   .crt{--cpad:38px;padding:var(--cpad) 8px}
   .tm{font-size:13px;height:20px;top:5px;padding:0 6px}
   .cteam{gap:4px}
@@ -534,7 +528,6 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
   .clabel{height:21px;font-size:13px}
   .en{height:20px;font-size:12px;top:6px;left:6px}
   .eb{font-size:15px;height:26px;padding:0 11px}
-  .tabs{margin-left:6px}
   .tab{padding:0 11px;font-size:14px}
   .rgrid{grid-auto-rows:46px;gap:6px}
   .tname{font-size:18px}
@@ -579,9 +572,6 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 }
 /* 아주 낮은 가로 화면(휴대폰 가로 390px 높이 등) — 코트 안 요소를 한 단계 더 줄여 겹침을 막는다 */
 @media (max-height:460px) and (orientation:landscape){
-  /* 낮은 화면에서는 세로 비율 카드가 너무 작아지므로 한 줄 배치도 칸을 채우는 그리드로 돌린다 */
-  .courts.rowfit{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-auto-rows:100%}
-  .courts.rowfit .crt{height:auto;width:auto;aspect-ratio:auto;max-width:none}
   #courts .crt{--cpad:20px;padding:var(--cpad) 5px}
   #courts .cchip{height:21px;font-size:11px;border-radius:6px}
   #courts .tm{font-size:11px;height:17px;top:2px;padding:0 5px}
@@ -625,18 +615,10 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
     <section id="scrBoard" class="board">
       <div class="left">
         <section class="panel p-court">
-          <div class="p-hd">
-            <span class="p-title green">경기 코트</span>
-            <span class="cntpill g" id="courtPill">0/3</span>
-            <span class="lesson-pill" id="lessonPill" hidden>레슨 0</span>
-            <span class="empty-pill" id="emptyPill"><i></i>빈 코트 3</span>
-          </div>
           <div class="courts" id="courts"></div>
         </section>
         <section class="panel p-roster">
-          <div class="p-hd">
-            <span class="p-title">출석 · 대기 명단</span>
-            <span class="cntpill b" id="rosterPill">0명</span>
+          <div class="rtools">
             <div class="tabs" id="rosterTabs">
               <button class="tab on" data-act="rtab" data-t="all">전체 0</button>
               <button class="tab" data-act="rtab" data-t="free">안 잡은 사람 0</button>
@@ -735,7 +717,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
 var PRESETS = [[1,2],[1,3],[2,2],[2,3],[2,4]];
-var APP_VERSION = 'v1.6.0';
+var APP_VERSION = 'v1.7.0';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -1530,30 +1512,17 @@ function boardLessonInner(n){
 function renderCourts(){
   var vid = state.currentVenue, L = state.venues[vid].layout, count = L.count;
   var live = state.today.live[vid] || {};
-  var liveN = 0, lessonN = 0;
-  for (var n=1;n<=count;n++){ if (live[n]) liveN++; else if (isLessonCourt(n, vid)) lessonN++; }
-  var usable = count - lessonN; /* 경기 코트 수 = 전체 코트 − 레슨 코트 */
-  $('#courtPill').textContent = liveN+'/'+usable;
-  var lp = $('#lessonPill'); if (lp){ lp.hidden = !lessonN; lp.textContent = '레슨 '+lessonN; }
-  $('#emptyPill').innerHTML = '<i></i>빈 코트 '+Math.max(0, usable-liveN);
   var el = $('#courts');
   /* 코트가 여러 줄이면(가로·세로 배치) 줄별로 읽을 수 있는 최소 높이를 보장한다.
-     · 기본 1줄: 56%(v1.2와 같은 크기 복원, 아이패드 가로 약 411px) · 2줄 이상은 dense, 3줄 이상은 xd 축소 모드와 함께 */
+     · 기본 1줄 카드 최소 높이 146px · 2줄 이상은 dense, 3줄 이상은 xd 축소 모드와 함께. --crowh 는 카드 높이+줄 사이 간격 */
   var denseC = (count>=4 || L.rows>=2), xdC = (count>=7 || L.rows>=3);
   if (el.parentNode && el.parentNode.style){
     el.parentNode.style.setProperty('--crows', String(L.rows));
-    el.parentNode.style.setProperty('--crowh', (xdC ? 130 : (denseC ? 162 : 146)) + 'px');
+    el.parentNode.style.setProperty('--crowh', (xdC ? 138 : (denseC ? 170 : 154)) + 'px');
   }
   el.className = 'courts'+(denseC?' dense':'')+(xdC?' xd':'')+(L.freePositions?' free':'');
-  var singleRow = !L.freePositions && L.rows === 1 && L.count <= 12;
-  if (singleRow){
-    /* 한 줄 배치 — 실제 코트 비율(aspect-ratio 1:1.5) 카드를 가운데 정렬. 칸보다 넓어지면 칸 안으로 줄인다 */
-    el.classList.add('rowfit');
-    el.style.setProperty('--cgaps', ((L.count - 1) * 10) + 'px');
-    el.style.setProperty('--cinv', String(1 / L.count));
-    el.style.gridTemplateColumns = '';
-    el.style.gridTemplateRows = '';
-  } else if (!L.freePositions){
+  if (!L.freePositions){
+    /* v1.7 — 한 줄 배치도 v1.2처럼 패널 좌우 끝까지 균등하게 꽉 채우는 그리드(좌우 죽은 여백 0) */
     el.style.gridTemplateColumns = 'repeat('+L.cols+',minmax(0,1fr))';
     el.style.gridTemplateRows = 'repeat('+L.rows+',minmax(0,1fr))';
   } else {
@@ -1596,7 +1565,6 @@ function rosterTileHtml(id){
 function renderRoster(){
   var ids = attIds();
   var freeN = 0; ids.forEach(function(id){ if (isFree(id)) freeN++; });
-  $('#rosterPill').textContent = ids.length+'명';
   var tabs = $('#rosterTabs').children;
   tabs[0].textContent = '전체 '+ids.length;
   tabs[1].textContent = '안 잡은 사람 '+freeN;
