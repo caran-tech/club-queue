@@ -53,7 +53,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .board{flex:1;min-height:0;display:flex;gap:12px;padding:12px}
 .board .left{flex:0 0 67.2%;min-height:0;min-width:0;display:flex;flex-direction:column;gap:12px}
 .panel{border-radius:22px;box-shadow:0 2px 10px rgba(15,23,42,.05);min-width:0;min-height:0;display:flex;flex-direction:column;padding:12px;background:#FFFFFF}
-.p-court{flex:0 0 56%;min-height:0;background:#E8F6EF;box-shadow:none;border:1px solid #D5EEE1}
+.p-court{flex:0 0 39%;min-height:min(calc(66px + var(--crows,1) * var(--crowh,146px)),58%);background:#E8F6EF;box-shadow:none;border:1px solid #D5EEE1}
 .p-roster{flex:1 1 0;min-height:0;background:#FFFFFF}
 .qpanel{flex:1 1 0;min-width:0;background:#FFFFFF;gap:10px}
 
@@ -68,6 +68,8 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .empty-pill{margin-left:auto;flex:none;height:28px;padding:0 11px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;
   background:#FFFFFF;color:#64748B;font-size:13.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 1px 3px rgba(15,23,42,.08)}
 .empty-pill i{width:8px;height:8px;border-radius:50%;background:#C2C9D6;display:block}
+.lesson-pill{flex:none;height:28px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;
+  background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;font-size:13.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
 
 /* ============ 경기 코트 ============ */
 .courts{flex:1;min-height:0;display:grid;gap:8px;margin-top:8px;position:relative}
@@ -101,24 +103,36 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .clabel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;
   height:24px;padding:0 8px;border-radius:7px;display:inline-flex;align-items:center;
   background:rgba(8,58,32,.62);color:#FFFFFF;font-size:14.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1}
-.crt.empty{background:#E7EAF0;box-shadow:none}
-.crt.empty::before{content:"";position:absolute;inset:7px;border:1.5px dashed #C4CBD8;border-radius:8px}
+.crt.empty{background:linear-gradient(180deg,#E3ECE7 0%,#D5E2DA 100%);box-shadow:none;border:1px solid #CCDDD3}
+/* 빈 코트도 경기 코트와 같은 복식 코트 라인 그림을 그대로 그리고, 바탕만 차분한 톤 + 선은 녹회색으로 둔다 */
+.crt.empty .cl-svg{border-color:#9DBAA9}
+.crt.empty .cl-svg line{stroke:#8FAD9C;stroke-opacity:.95}
+.crt.empty .cl-svg line.sg{stroke-opacity:.8}
+.crt.empty .cl-svg line.net{stroke:#7C9C8A;stroke-opacity:1}
 .en{position:absolute;top:8px;left:8px;height:23px;padding:0 8px;border-radius:7px;display:inline-flex;align-items:center;
   background:#FFFFFF;color:#6B7280;font-size:13.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1}
-.eb{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#8A94A6;font-size:17px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;line-height:1}
+.eb{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;height:28px;padding:0 12px;border-radius:9px;display:inline-flex;align-items:center;
+  background:rgba(255,255,255,.93);color:#5B6D7E;font-size:16.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;line-height:1;box-shadow:0 1px 4px rgba(51,77,64,.18)}
+/* 레슨 코트 — 복식 코트 라인은 그대로 두고 정중앙에 진한 호박색 '레슨중' 배지 상자(붙여 쓰기) */
+.crt.lesson{cursor:default}
+.lbadge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;display:inline-flex;align-items:center;justify-content:center;
+  height:42px;padding:0 18px;border-radius:14px;background:#D97706;color:#FFFFFF;font-size:21px;font-weight:900;letter-spacing:-.02em;line-height:1;white-space:nowrap;
+  box-shadow:0 3px 10px rgba(120,53,15,.45),0 0 0 2px rgba(255,255,255,.55);text-shadow:0 1px 1px rgba(120,53,15,.5)}
 .courts.dense .crt{--cpad:36px;padding:var(--cpad) 6px}
 .courts.dense .cchip{height:26px;font-size:12.5px;border-radius:7px}
 .courts.dense .cteam{gap:3px}
 .courts.dense .tm{font-size:13px;height:20px;top:5px}
 .courts.dense .clabel{height:21px;font-size:12.5px}
-.courts.dense .eb{font-size:14px}
+.courts.dense .eb{font-size:14px;height:25px;padding:0 10px}
 .courts.dense .en{height:20px;font-size:12px;top:6px;left:6px}
+.courts.dense .lbadge{height:34px;font-size:17px;padding:0 13px;border-radius:11px}
 .courts.xd .crt{--cpad:28px;padding:var(--cpad) 4px}
 .courts.xd .cchip{height:21px;font-size:10.5px;border-radius:6px;padding:0 2px}
 .courts.xd .tm{font-size:11px;height:17px;top:4px;padding:0 5px}
 .courts.xd .clabel{font-size:11px;height:18px;padding:0 5px}
-.courts.xd .eb{font-size:12px}
+.courts.xd .eb{font-size:12px;height:21px;padding:0 7px;border-radius:7px}
 .courts.xd .en{height:17px;font-size:11px;top:4px;left:4px;padding:0 5px}
+.courts.xd .lbadge{height:27px;font-size:13.5px;padding:0 9px;border-radius:9px}
 
 /* ============ 출석 · 대기 명단 ============ */
 .tabs{flex:none;margin-left:10px;height:36px;display:flex;align-items:center;gap:2px;padding:3px;border-radius:12px;background:#EEF1F6}
@@ -316,6 +330,16 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .miniprev{height:118px;display:grid;gap:6px;padding:6px;border-radius:12px;background:#E8F6EF;border:1px solid #D5EEE1}
 .miniprev span{border-radius:8px;background:#148044;color:#FFFFFF;display:grid;place-items:center;font-family:"Fredoka","KR",sans-serif;font-size:16px}
 .miniprev span.e{background:#FFFFFF;border:1.5px dashed #C4CBD8}
+/* 설정 탭 — 레슨 코트 토글 (대기판 코트 카드가 아니라 여기서만 켜고 끈다) */
+.lessonrow{display:flex;flex-wrap:wrap;gap:8px}
+.lsbtn{flex:1 1 150px;min-width:0;height:58px;border-radius:15px;background:#FFFFFF;border:1.5px solid #DDE2EA;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;color:#334155;font-size:17px;font-weight:900;white-space:nowrap}
+.lsbtn .lst{font-size:13px;font-weight:900;height:27px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;background:#EEF1F6;color:#64748B;letter-spacing:-.01em}
+.lsbtn.on{background:#D97706;border-color:#B45309;color:#FFFFFF;box-shadow:0 8px 16px -8px rgba(217,119,6,.8)}
+.lsbtn.on .lst{background:#FFFFFF;color:#B45309}
+.lsbtn:active{filter:brightness(1.05)}
+.lshelp{font-size:14px;font-weight:800;color:#64748B;line-height:1.55}
+.lshelp b{color:#B45309;font-weight:900}
+.sval.amber{color:#B45309}
 
 /* ============ 모달 ============ */
 .ovl{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -388,25 +412,56 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .regcolhd b.cf{color:#7E2A90}
 .regcolhd em{font-style:normal;font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:12.5px;color:#64748B;line-height:1}
 .regcands{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:4px 2px 2px}
-.regcand{position:relative;border-radius:14px;padding:8px 10px;background:#F4F6FA;border:2px solid transparent;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0}
+.regcand{position:relative;border-radius:14px;padding:8px 10px;background:#F4F6FA;border:2px solid transparent;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;box-shadow:0 1px 2px rgba(15,23,42,.06)}
 .regcand.m{background:#EAF3FB}
 .regcand.f{background:#F5EBF8}
-.regcand.on{border-color:#0EA57A;background:#E6F8F1}
+/* 게임 등록 팝업 이름 버튼 — 상태별 선명도 3단계, 바깥 출석·대기 명단(.tile) 색과 통일
+   1) 안 잡은 사람(바로 등록 가능) = 진한 파랑/보라(#2276C3·#9333A8) + 흰 굵은 글씨
+   2) 대기 중(대N) = 선명한 중간 톤 + 또렷한 테두리 + 대N 배지
+   3) 경기 중 = 연한 파스텔 + 어두운 글씨 + 경기 중 배지
+   4) 쉴게요·먼저 갈게요 = 회색 비활성 + 상태 라벨 + 등록 불가(선택 차단) */
+.regcand.free.m{background:#2276C3;border-color:#1B5FB0;color:#FFFFFF;box-shadow:0 4px 10px -5px rgba(34,118,195,.65)}
+.regcand.free.f{background:#9333A8;border-color:#7E2A90;color:#FFFFFF;box-shadow:0 4px 10px -5px rgba(147,51,168,.6)}
+.regcand.free .rcn,.regcand.free .rcs{color:#FFFFFF}
+.regcand.wait.m{background:#8CC4F3;border-color:#2276C3;color:#0B2C4F}
+.regcand.wait.f{background:#DCA7EB;border-color:#9333A8;color:#3A0C48}
+.regcand.wait .rcn{color:#0B2C4F}
+.regcand.wait.f .rcn{color:#3A0C48}
+.regcand.wait .rcs{color:#123A63}
+.regcand.wait.f .rcs{color:#4A1560}
+.regcand.live.m{background:#E7F1FC;border-color:#D3E4F7;color:#1B3E66}
+.regcand.live.f{background:#F6E9FA;border-color:#EBD6F2;color:#4A1B5C}
+.regcand.live .rcn{color:#1F3B5C}
+.regcand.live.f .rcn{color:#4A1B5C}
+.regcand.live .rcs{color:#4B6380}
+.regcand.live.f .rcs{color:#6B4D78}
 /* 쉴게요 · 먼저 갈게요 — 회색 비활성(선택 차단) + 상태 라벨 */
 .regcand.rest{background:#ECEFF3;border-color:transparent;filter:grayscale(.5)}
 .regcand.rest .rcn{color:#64748B}
 .regcand.rest .rcs{color:#7C8798}
+/* 선택됨 — 상태 색을 덮지 않고 초록 링 + 순번 배지로 표시 */
+.regcand.on{box-shadow:0 0 0 3px #0EA57A,0 8px 18px -8px rgba(14,165,122,.7)}
 .regcand .rtags{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-.regcand .rtags i{font-style:normal;font-size:11px;font-weight:900;line-height:1;height:19px;padding:0 6px;border-radius:6px;display:inline-flex;align-items:center;white-space:nowrap;letter-spacing:-.02em}
-.rtags .rtm{background:#E4ECF8;color:#33557A}
-.rtags .rtf{background:#FDEBD0;color:#8A5200}
-.rtags .rte{background:#FFF0C2;color:#7A5600}
-.rtags .rtx{background:#D9DDE5;color:#4B5563}
+.regcand .rtags i{font-style:normal;font-size:11px;font-weight:900;line-height:1;height:21px;padding:0 7px;border-radius:6px;display:inline-flex;align-items:center;white-space:nowrap;letter-spacing:-.02em;border:1px solid transparent}
+/* 연한 배경(경기 중·회색) 위 — 진한 글씨 + 또렷한 테두리 */
+.rtags .rtm{background:#D7E7FB;color:#17457F;border-color:#A9C9F0}
+.rtags .rtf{background:#FFE0BB;color:#7C3400;border-color:#F5B878}
+.rtags .rte{background:#FFECAE;color:#624000;border-color:#EFCB5E}
+.rtags .rtx{background:#D9DDE5;color:#3F4855;border-color:#C3C9D4}
+/* 진한 배경·선명한 배경(안 잡은 사람·대기 중) 위 — 흰 칩 + 진한 글씨로 대비 확실 */
+.regcand.free .rtags i,.regcand.wait .rtags i{background:#FFFFFF;border-color:#FFFFFF}
+.regcand.free .rtags .rtm{color:#17457F}
+.regcand.free .rtags .rtf{color:#9A3D00}
+.regcand.free .rtags .rte{color:#6B4600}
 .regcand .rcn{font-size:18.5px;font-weight:900;letter-spacing:-.045em;white-space:nowrap;line-height:1.3;display:flex;align-items:baseline;gap:2px;overflow:hidden}
 .regcand .rcn em{font-style:normal;font-size:.72em;opacity:.85}
 .regcand .rcs{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:900;color:#64748B;white-space:nowrap}
-.rcs .lv{background:#FFB01F;color:#231500;border-radius:5px;padding:1px 4px;font-style:normal}
-.rcs .qp{background:#2276C3;color:#FFFFFF;border-radius:5px;padding:1px 4px;font-style:normal}
+.rcs .lv{background:#FFB01F;color:#231500;border-radius:5px;padding:1px 5px;font-style:normal}
+.rcs .qp{background:#FFFFFF;color:#1B5FB0;border:1px solid #9EC2EA;border-radius:5px;padding:1px 5px;font-style:normal}
+.regcand.free .rcs .lv{background:#FFD166;color:#2A1800}
+.regcand.free .rcs .qp{border-color:#FFFFFF}
+.regcand.wait .rcs .lv{box-shadow:0 0 0 1px rgba(255,255,255,.65)}
+.regcand.wait .rcs .qp{border-color:#FFFFFF}
 .regcand .ord{position:absolute;top:-6px;right:-4px;width:22px;height:22px;border-radius:50%;background:#0EA57A;color:#FFFFFF;font-family:"Fredoka","KR",sans-serif;font-size:14px;display:grid;place-items:center;border:2px solid #FFFFFF}
 .cprow{display:flex;gap:10px;flex-wrap:wrap}
 .cpbtn{flex:1 1 120px;height:84px;border-radius:18px;background:#0EA57A;color:#FFFFFF;font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:center}
@@ -468,7 +523,8 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
   .cchip.long{font-size:11.5px}
   .clabel{height:21px;font-size:13px}
   .en{height:20px;font-size:12px;top:6px;left:6px}
-  .eb{font-size:15px}
+  .eb{font-size:15px;height:26px;padding:0 11px}
+  .lbadge{height:34px;font-size:17px;padding:0 13px;border-radius:11px}
   .tabs{margin-left:6px}
   .tab{padding:0 11px;font-size:14px}
   .rgrid{grid-auto-rows:46px;gap:6px}
@@ -512,6 +568,16 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
   .rcols{gap:2px 0}
   .rcolbox + .rcolbox{border-left:0;border-top:1px solid #EDF0F5;padding-left:1px;padding-top:8px}
 }
+/* 아주 낮은 가로 화면(휴대폰 가로 390px 높이 등) — 코트 안 요소를 한 단계 더 줄여 겹침을 막는다 */
+@media (max-height:460px) and (orientation:landscape){
+  #courts .crt{--cpad:20px;padding:var(--cpad) 5px}
+  #courts .cchip{height:21px;font-size:11px;border-radius:6px}
+  #courts .tm{font-size:11px;height:17px;top:2px;padding:0 5px}
+  #courts .clabel{font-size:11px;height:18px;padding:0 5px}
+  #courts .en{height:17px;font-size:11px;top:3px;left:3px;padding:0 4px}
+  #courts .eb{height:21px;font-size:12px;padding:0 7px;border-radius:7px}
+  #courts .lbadge{height:26px;font-size:13px;padding:0 8px;border-radius:8px}
+}
 @media (max-width:480px){
   .agegrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
@@ -520,7 +586,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 <body>
 <div id="app">
   <header class="topbar">
-    <div class="brand"><img class="blogo" src="logo-tm.png" alt="태전테크민턴 로고"><span class="bname">태전테크민턴</span></div>
+    <div class="brand"><img class="blogo" src="logo-tm-v13.png" alt="태전테크민턴 로고"><span class="bname">태전테크민턴</span></div>
     <div class="tr">
       <span class="clock" id="clock">00:00</span>
       <nav class="navs" id="navs">
@@ -540,6 +606,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
           <div class="p-hd">
             <span class="p-title green">경기 코트</span>
             <span class="cntpill g" id="courtPill">0/3</span>
+            <span class="lesson-pill" id="lessonPill" hidden>레슨 0</span>
             <span class="empty-pill" id="emptyPill"><i></i>빈 코트 3</span>
           </div>
           <div class="courts" id="courts"></div>
@@ -643,7 +710,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
 var PRESETS = [[1,2],[1,3],[2,2],[2,3],[2,4]];
-var APP_VERSION = 'v1.2.0';
+var APP_VERSION = 'v1.3.0';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -714,7 +781,7 @@ function cmpPerson(a, b){
    상태
    ============================================================ */
 var state = null;
-var ui = { tab:'board', rosterTab:'all', rankMonth:'cur', attQuery:'', myQuery:'', mySel:null, regSel:[], regFilter:'all', modal:null, arm:null, undo:null };
+var ui = { tab:'board', rosterTab:'all', rankMonth:'cur', attQuery:'', myQuery:'', mySel:null, regSel:[], regFilter:'free', modal:null, arm:null, undo:null };
 var toastTimer = null;
 var ft = null;
 var userActDepth = 0; /* 사용자가 직접 누른 동작 안에서 저장 중인지(빈 오늘 상태도 의도한 것으로 허용) */
@@ -724,9 +791,9 @@ function defaultState(){
   return {
     v:1,
     venues:{
-      A:{ name:VENUE_NAME.A, layout:defaultLayout() },
-      B:{ name:VENUE_NAME.B, layout:defaultLayout() },
-      C:{ name:VENUE_NAME.C, layout:defaultLayout() }
+      A:{ name:VENUE_NAME.A, layout:defaultLayout(), lessonCourts:{} },
+      B:{ name:VENUE_NAME.B, layout:defaultLayout(), lessonCourts:{} },
+      C:{ name:VENUE_NAME.C, layout:defaultLayout(), lessonCourts:{} }
     },
     currentVenue:'A',
     members:[],
@@ -773,6 +840,21 @@ function layoutNorm(l){
   return { count:count, rows:rows, cols:cols, freePositions:fp };
 }
 function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+/* 레슨 코트 — state.venues[v].lessonCourts = { 코트번호: true } (없으면 빈 객체).
+   RTDB 가 숫자 키 객체를 배열로 돌려주는 경우(live.A 와 같은 [null, {...}] 형태)도
+   키 번호를 그대로 코트 번호로 보고 받아 주고, 현재 레이아웃 코트 수 밖의 값은 버린다. */
+function normLessonCourts(raw, count){
+  var out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  Object.keys(raw).forEach(function(k){
+    var val = raw[k];
+    if (!(val === true || val === 1 || val === 'true')) return;
+    var n = parseInt(k, 10);
+    if (!(n>=1 && n<=count)) return;
+    out[n] = true;
+  });
+  return out;
+}
 function normalizeState(raw){
   var st = defaultState();
   if (!raw || typeof raw !== 'object') return st;
@@ -782,6 +864,7 @@ function normalizeState(raw){
       if (src && typeof src === 'object'){
         st.venues[v].name = VENUE_NAME[v];
         st.venues[v].layout = layoutNorm(src.layout);
+        st.venues[v].lessonCourts = normLessonCourts(src.lessonCourts, st.venues[v].layout.count);
       }
     });
   }
@@ -1266,6 +1349,33 @@ function doneToday(id){
    오늘 이미 경기를 했는지(완료 경기 수)는 따지지 않는다. */
 function isRestMood(mood){ return mood === '쉴게요' || mood === '먼저 갈게요'; }
 function isFree(id){ var a = state.today.attendance[id]; return queueEntriesOf(id).length===0 && !liveOf(id) && !(a && isRestMood(a.mood)); }
+/* ---------- 레슨 코트 (설정 탭에서만 켜고 끈다) ---------- */
+function lessonMapOf(v){
+  var vv = v || state.currentVenue, ven = state.venues[vv];
+  var m = ven && ven.lessonCourts;
+  return (m && typeof m === 'object') ? m : {};
+}
+function isLessonCourt(n, v){
+  var m = lessonMapOf(v);
+  return !!(m[n] || m[String(n)]);
+}
+function lessonCourtList(v){
+  var vv = v || state.currentVenue, L = state.venues[vv].layout, out = [];
+  for (var n=1;n<=L.count;n++) if (isLessonCourt(n, vv)) out.push(n);
+  return out;
+}
+/* 지금 바로 게임을 넣을 수 있는 빈 코트 — 경기 중도 아니고 레슨 코트도 아닌 코트 */
+function emptyCourtNums(v){
+  var vv = v || state.currentVenue, L = state.venues[vv].layout, live = state.today.live[vv] || {}, out = [];
+  for (var n=1;n<=L.count;n++) if (!live[n] && !isLessonCourt(n, vv)) out.push(n);
+  return out;
+}
+function pruneLessonCourts(v){
+  var ven = state.venues[v || state.currentVenue]; if (!ven) return;
+  if (!ven.lessonCourts || typeof ven.lessonCourts !== 'object'){ ven.lessonCourts = {}; return; }
+  var count = ven.layout.count;
+  Object.keys(ven.lessonCourts).forEach(function(k){ var n = parseInt(k,10); if (!(n>=1 && n<=count)) delete ven.lessonCourts[k]; });
+}
 function greeting(){ return ''; }
 /* ============================================================
    렌더링
@@ -1315,16 +1425,30 @@ function boardCourtInner(n, c, extra){
       '<span class="clabel">'+n+'코트</span>'+
       '<div class="cteam bot">'+P.slice(2,4).map(cchipHtml).join('')+'</div>';
   }
-  return '<span class="en">'+n+'코트</span><span class="eb">빈 코트</span>';
+  return courtLinesSvg()+'<span class="en">'+n+'코트</span><span class="eb">빈 코트</span>';
+}
+/* 레슨 코트 — 복식 코트 라인(코트 그림)은 그대로 두고 정중앙에 진한 호박색 '레슨중' 배지만 올린다 */
+function boardLessonInner(n){
+  return courtLinesSvg()+'<span class="en">'+n+'코트</span><span class="lbadge">레슨중</span>';
 }
 function renderCourts(){
   var vid = state.currentVenue, L = state.venues[vid].layout, count = L.count;
   var live = state.today.live[vid] || {};
-  var liveN = 0; for (var n=1;n<=count;n++) if (live[n]) liveN++;
-  $('#courtPill').textContent = liveN+'/'+count;
-  $('#emptyPill').innerHTML = '<i></i>빈 코트 '+(count-liveN);
+  var liveN = 0, lessonN = 0;
+  for (var n=1;n<=count;n++){ if (live[n]) liveN++; else if (isLessonCourt(n, vid)) lessonN++; }
+  var usable = count - lessonN; /* 경기 코트 수 = 전체 코트 − 레슨 코트 */
+  $('#courtPill').textContent = liveN+'/'+usable;
+  var lp = $('#lessonPill'); if (lp){ lp.hidden = !lessonN; lp.textContent = '레슨 '+lessonN; }
+  $('#emptyPill').innerHTML = '<i></i>빈 코트 '+Math.max(0, usable-liveN);
   var el = $('#courts');
-  el.className = 'courts'+(count>=4?' dense':'')+(count>=7?' xd':'')+(L.freePositions?' free':'');
+  /* 코트가 여러 줄이면(가로·세로 배치) 줄별로 읽을 수 있는 최소 높이를 보장한다.
+     · 기본 1줄: 39% 그대로(아이패드 가로 286px) · 2줄 이상은 dense, 3줄 이상은 xd 축소 모드와 함께 */
+  var denseC = (count>=4 || L.rows>=2), xdC = (count>=7 || L.rows>=3);
+  if (el.parentNode && el.parentNode.style){
+    el.parentNode.style.setProperty('--crows', String(L.rows));
+    el.parentNode.style.setProperty('--crowh', (xdC ? 130 : (denseC ? 162 : 146)) + 'px');
+  }
+  el.className = 'courts'+(denseC?' dense':'')+(xdC?' xd':'')+(L.freePositions?' free':'');
   if (!L.freePositions){
     el.style.gridTemplateColumns = 'repeat('+L.cols+',minmax(0,1fr))';
     el.style.gridTemplateRows = 'repeat('+L.rows+',minmax(0,1fr))';
@@ -1335,6 +1459,7 @@ function renderCourts(){
     var fp = (L.freePositions && L.freePositions[k]) || null;
     var fs = fp ? ' style="left:calc('+fp.x+'% + 4px);top:calc('+fp.y+'% + 4px);width:calc('+fp.w+'% - 8px);height:calc('+fp.h+'% - 8px)"' : '';
     if (c) html += '<div class="crt live'+(fp?' fpos':'')+'" data-act="court:tap" data-n="'+k+'"'+fs+'>'+boardCourtInner(k,c)+'</div>';
+    else if (isLessonCourt(k, vid)) html += '<div class="crt lesson'+(fp?' fpos':'')+'"'+fs+'>'+boardLessonInner(k)+'</div>';
     else html += '<div class="crt empty'+(fp?' fpos':'')+'"'+fs+'>'+boardCourtInner(k,null)+'</div>';
   }
   el.innerHTML = html;
@@ -1415,8 +1540,9 @@ function renderQueue(){
     var chips = qchipHtml(P[0])+qchipHtml(P[1])+'<span class="qvs">VS</span>'+qchipHtml(P[2])+qchipHtml(P[3]);
     var cf0 = (i===0) ? queueConflicts(item) : [];
     var blocked = cf0.length > 0;
+    var noEmpty = (i===0) ? (emptyCourtNums(vid).length === 0) : false;
     var act = '<div class="qact">'+
-      (i===0 ? '<button class="go'+(blocked?' blocked':'')+'" data-act="q:go" data-q="'+item.id+'"'+(blocked?' aria-disabled="true"':'')+'>'+(blocked?'🔒 경기 진행':'경기 진행')+'</button>' : '')+
+      (i===0 ? '<button class="go'+((blocked||noEmpty)?' blocked':'')+'" data-act="q:go" data-q="'+item.id+'"'+((blocked||noEmpty)?' aria-disabled="true"':'')+'>'+(blocked?'🔒 경기 진행':'경기 진행')+'</button>' : '')+
       '<button class="qmini" data-act="q:up" data-q="'+item.id+'"'+(i===0?' disabled':'')+' aria-label="위로">▲</button>'+
       '<button class="qmini" data-act="q:dn" data-q="'+item.id+'"'+(i===q.length-1?' disabled':'')+' aria-label="아래로">▼</button>'+
       '<button class="qmini del" data-act="q:del" data-q="'+item.id+'" aria-label="삭제">✕</button>'+
@@ -1583,6 +1709,12 @@ function renderSet(){
   else if (StorageAdapter.status === 'error') fbstat = '<span class="fbstat err" id="fbStat">'+esc(StorageAdapter.statusText())+'</span>';
   else fbstat = '<span class="fbstat" id="fbStat">'+esc(StorageAdapter.statusText())+'</span>';
   var arm = ui.arm;
+  var ll = lessonCourtList(v);
+  var lessonBtns = '';
+  for (var ln=1; ln<=L.count; ln++){
+    var lon = ll.indexOf(ln) >= 0;
+    lessonBtns += '<button class="lsbtn'+(lon?' on':'')+'" data-act="set:lesson" data-n="'+ln+'" aria-pressed="'+(lon?'true':'false')+'"><span class="lsn">'+ln+'코트</span><span class="lst">'+(lon?'레슨중':'일반')+'</span></button>';
+  }
   $('#setBody').innerHTML =
     '<div class="scard">'+
       '<div class="srow"><span class="slbl">코트 수</span>'+
@@ -1594,6 +1726,11 @@ function renderSet(){
       '<div class="presetrow">'+PRESETS.map(function(p){ return '<button class="preset'+(L.rows===p[0] && L.cols===p[1] ? ' on':'')+'" data-act="set:preset" data-r="'+p[0]+'" data-c="'+p[1]+'">가로 '+p[0]+'열 · 세로 '+p[1]+'열</button>'; }).join('')+'</div>'+
       '<div class="miniprev" id="miniPrev" style="grid-template-columns:repeat('+L.cols+',minmax(0,1fr));grid-template-rows:repeat('+L.rows+',minmax(0,1fr))">'+cells+'</div>'+
       '<button class="bigbtn" data-act="set:ft" id="btnFt">미세조정'+(L.freePositions?' · 저장됨':'')+'</button>'+
+    '</div>'+
+    '<div class="scard" id="lessonCard">'+
+      '<div class="srow"><span class="slbl">레슨 코트</span><span class="sval'+(ll.length?' amber':'')+'" id="lessonSval">'+(ll.length ? ll.join('·')+'코트 레슨중' : '없음')+'</span></div>'+
+      '<div class="lessonrow">'+lessonBtns+'</div>'+
+      '<div class="lshelp">켜진 코트는 대기판에 <b>레슨중</b> 배지로 표시되고, <b>빈 코트</b> 집계와 <b>경기 진행</b> 대상에서 빠집니다. 지금 경기 중인 코트는 켤 수 없습니다.</div>'+
     '</div>'+
     '<div class="scard"><div class="srow"><span class="slbl">🌙 새벽 3시 자동 리셋</span><span class="sval" id="nextReset">다음 03:00</span></div></div>'+
     '<div class="scard"><div class="srow"><span class="slbl">데이터</span><div class="sbtnrow">'+
@@ -1646,18 +1783,22 @@ function guestPrevHtml(g){
   out += '<span class="gpill">이름 '+esc(p.name)+'</span>';
   return out;
 }
-/* 게임 등록 후보 카드 — 🏸·혼복·빡센 게임은 작은 라벨로 참고 표시,
-   쉴게요·먼저 갈게요는 회색 비활성(선택 차단) + 상태 라벨 */
+/* 게임 등록 후보 카드 — 상태별 선명도 구분(바깥 출석·대기 명단 색과 통일):
+   ① 안 잡은 사람(바로 등록 가능) = 진한 파랑/보라 + 흰 굵은 글씨(free)
+   ② 대기 중(대N) = 선명한 중간 톤 + 대N 배지(wait)
+   ③ 경기 중 = 연한 파스텔 + 어두운 글씨 + 경기 중 배지(live)
+   ④ 쉴게요·먼저 갈게요 = 회색 비활성 + 상태 라벨 + 등록 불가(rest, 선택 차단) */
 function regCandHtml(id){
   var p = personSafe(id), a = state.today.attendance[id] || {};
   var selIx = ui.regSel.indexOf(id), on = selIx >= 0;
   var live = !!liveOf(id), dn = doneToday(id), qn = queueEntriesOf(id).length;
   var rest = isRestMood(a.mood);
+  var stt = rest ? 'rest' : (live ? 'live' : (qn ? 'wait' : 'free'));
   var tags = '';
   if (a.shuttle) tags += '<i class="rte">🏸 셔틀콕</i>';
   if (a.mood) tags += '<i class="'+(rest?'rtx':'rt'+(a.mood==='혼복'?'m':'f'))+'">'+esc(a.mood)+'</i>';
   if (rest) tags += '<i class="rtx">등록 불가</i>';
-  return '<button class="regcand '+(p.gender==='f'?'f':'m')+(on?' on':'')+(rest?' rest':'')+'" data-act="reg:pick" data-id="'+id+'"'+(rest?' aria-disabled="true"':'')+'>'+
+  return '<button class="regcand '+(p.gender==='f'?'f':'m')+' '+stt+(on?' on':'')+'" data-act="reg:pick" data-id="'+id+'"'+(rest?' aria-disabled="true"':'')+'>'+
     (on ? '<span class="ord">'+(selIx+1)+'</span>' : '')+
     '<span class="rcn">'+esc(p.name)+'<em>'+esc(p.grade)+'</em></span>'+
     '<span class="rcs"><b>완'+dn+'</b>'+(live?'<i class="lv">경기 중</i>':'')+(qn?'<i class="qp">대'+qn+'</i>':'')+'</span>'+
@@ -1720,9 +1861,8 @@ function renderModal(){
       '<div class="mfoot"><button class="mbtn" data-act="modal:close">닫기</button><button class="mbtn danger big" data-act="end:go" data-n="'+cn+'">경기 종료</button></div>'+
     '</div></div>';
   } else if (m.kind === 'courtpick'){
-    var qid = m.arg, vv = state.currentVenue, lvp = state.today.live[vv] || {}, Lp = state.venues[vv].layout;
-    var empties = [];
-    for (var n=1;n<=Lp.count;n++) if (!lvp[n]) empties.push(n);
+    var qid = m.arg, vv = state.currentVenue, Lp = state.venues[vv].layout;
+    var empties = emptyCourtNums(vv); /* 레슨 코트는 코트 선택 목록에도 올리지 않는다 */
     html = '<div class="ovl" data-act="ovl:close"><div class="mbox m520">'+
       '<div class="mhd"><span class="mtitle green">코트 선택</span>'+closeBtn+'</div>'+
       '<div class="mbody"><div class="cprow">'+empties.map(function(n){ return '<button class="cpbtn" data-act="cp:pick" data-n="'+n+'">'+n+'코트</button>'; }).join('')+'</div></div>'+
@@ -1812,6 +1952,7 @@ function undoEnd(){
   var g = ui.undo.g, lv = state.today.live[g.venue] || {};
   if (state.today.key !== g.dayKey){ endUndoToast(); toast('날짜 지남'); return; }
   if (lv[g.court]){ endUndoToast(); toast('코트 사용 중'); return; }
+  if (isLessonCourt(g.court, g.venue)){ endUndoToast(); toast('레슨 코트로 바뀜 · 되돌리기 불가'); return; }
   var ix = -1; for (var i=0;i<state.games.length;i++) if (state.games[i].id === g.id){ ix = i; break; }
   if (ix < 0){ endUndoToast(); return; }
   state.games.splice(ix, 1);
@@ -1836,9 +1977,9 @@ function qGo(qid){
   /* 경기 중 선수 중복 코트 입장 완전 차단 — 1명이라도 다른 코트에서 뛰고 있으면 진행 불가 */
   var cf = queueConflicts(item);
   if (cf.length){ toast(conflictText(cf)); render(); return; }
-  var L = state.venues[v].layout, live = state.today.live[v] || {};
-  var empties = []; for (var n=1;n<=L.count;n++) if (!live[n]) empties.push(n);
-  if (!empties.length){ toast('빈 코트 없음'); return; }
+  /* 빈 코트 = 경기 중도 아니고 레슨 코트도 아닌 코트 (레슨 코트는 자동으로 건너뛴다) */
+  var empties = emptyCourtNums(v);
+  if (!empties.length){ toast(lessonCourtList(v).length ? '레슨 코트 제외 빈 코트 없음 · 입장 불가' : '빈 코트 없음'); render(); return; }
   if (empties.length === 1){ qAssign(qid, empties[0]); return; }
   ui.modal = { kind:'courtpick', arg:qid }; renderModal();
 }
@@ -1851,10 +1992,31 @@ function qAssign(qid, court){
   var cf = queueConflicts(item);
   if (cf.length){ closeModal(); toast(conflictText(cf)); render(); return; }
   state.today.live[v] = state.today.live[v] || {};
+  /* 레슨 코트에는 절대 배정하지 않는다 — 다른 일반 빈 코트로 자동 건너뛴다 */
+  if (isLessonCourt(court, v)){
+    var alts = emptyCourtNums(v);
+    if (!alts.length){ closeModal(); toast('레슨 코트 제외 빈 코트 없음 · 입장 불가'); render(); return; }
+    court = alts[0];
+  }
+  if (!(court >= 1 && court <= state.venues[v].layout.count)){ closeModal(); render(); return; }
   if (state.today.live[v][court]){ closeModal(); toast(court+'코트 사용 중'); render(); return; }
   q.splice(i, 1);
   state.today.live[v][court] = { players:item.players.slice(), startedAt:Date.now() };
   closeModal(); save(); render();
+}
+/* 레슨 코트 ON/OFF — 설정 탭에서만 바뀐다 (대기판 코트 카드는 누를 수 없게 두어 오터치를 막는다) */
+function toggleLesson(n){
+  var v = state.currentVenue, L = state.venues[v].layout;
+  if (!(n >= 1 && n <= L.count)) return;
+  var ven = state.venues[v];
+  if (!ven.lessonCourts || typeof ven.lessonCourts !== 'object') ven.lessonCourts = {};
+  if (isLessonCourt(n, v)){
+    delete ven.lessonCourts[n]; delete ven.lessonCourts[String(n)];
+    save(); render(); toast(n+'코트 레슨 해제'); return;
+  }
+  if ((state.today.live[v] || {})[n]){ toast('경기 중인 코트는 레슨 설정 불가'); return; }
+  ven.lessonCourts[n] = true;
+  save(); render(); toast(n+'코트 레슨 설정');
 }
 function qMove(qid, dir){
   var q = state.today.queue[state.currentVenue] || [];
@@ -2019,8 +2181,9 @@ function renderFt(){
   for (var n=1;n<=L.count;n++){
     var p = ft.positions[n]; if (!p) continue;
     var c = live[n];
+    var les = !c && isLessonCourt(n, v);
     var style = 'left:calc('+p.x.toFixed(3)+'% + 4px);top:calc('+p.y.toFixed(3)+'% + 4px);width:calc('+p.w.toFixed(3)+'% - 8px);height:calc('+p.h.toFixed(3)+'% - 8px)';
-    html += '<div class="crt '+(c?'live ':'empty ')+'" data-ft="'+n+'" style="'+style+'">'+boardCourtInner(n, c)+'</div>';
+    html += '<div class="crt '+(c?'live ':(les?'lesson ':'empty '))+'" data-ft="'+n+'" style="'+style+'">'+(les?boardLessonInner(n):boardCourtInner(n, c))+'</div>';
   }
   $('#ftOverlay').innerHTML = bar + '<div class="ftgrid" id="ftGrid">' + html + '</div>';
 }
@@ -2106,7 +2269,7 @@ function handleAct(act, el, ev){
     case 'q:dn': qMove(el.getAttribute('data-q'), 1); break;
     case 'q:del': qDel(el.getAttribute('data-q')); break;
     case 'cp:pick': if (ui.modal && ui.modal.kind === 'courtpick') qAssign(ui.modal.arg, Number(el.getAttribute('data-n'))); break;
-    case 'reg:open': ui.regSel = []; ui.regFilter = 'all'; ui.modal = { kind:'reg' }; renderModal(); break;
+    case 'reg:open': ui.regSel = []; ui.regFilter = 'free'; ui.modal = { kind:'reg' }; renderModal(); break;
     case 'reg:pick': regPick(el.getAttribute('data-id')); break;
     case 'reg:slot': regSlot(Number(el.getAttribute('data-i'))); break;
     case 'reg:filter': ui.regFilter = el.getAttribute('data-f'); renderModal(); break;
@@ -2125,7 +2288,8 @@ function handleAct(act, el, ev){
     case 'member:del': delMember(); break;
     case 'my:sel': ui.mySel = el.getAttribute('data-id'); renderMy(); break;
     case 'rank:m': ui.rankMonth = el.getAttribute('data-m'); renderRank(); break;
-    case 'set:count': L = state.venues[state.currentVenue].layout; d = Number(el.getAttribute('data-d')); nv = clamp(L.count + d, 1, 12); if (nv !== L.count){ L.count = nv; if (nv > L.rows * L.cols) L.rows = Math.min(12, Math.ceil(nv / L.cols)); L.freePositions = null; ui.arm = null; save(); render(); } break;
+    case 'set:count': L = state.venues[state.currentVenue].layout; d = Number(el.getAttribute('data-d')); nv = clamp(L.count + d, 1, 12); if (nv !== L.count){ L.count = nv; if (nv > L.rows * L.cols) L.rows = Math.min(12, Math.ceil(nv / L.cols)); L.freePositions = null; pruneLessonCourts(state.currentVenue); ui.arm = null; save(); render(); } break;
+    case 'set:lesson': toggleLesson(Number(el.getAttribute('data-n'))); break;
     case 'set:rows': L = state.venues[state.currentVenue].layout; d = Number(el.getAttribute('data-d')); nv = clamp(L.rows + d, 1, 12); if (nv !== L.rows){ L.rows = nv; if (L.rows * L.cols < L.count) L.cols = Math.min(12, Math.ceil(L.count / L.rows)); L.freePositions = null; ui.arm = null; save(); render(); } break;
     case 'set:cols': L = state.venues[state.currentVenue].layout; d = Number(el.getAttribute('data-d')); nv = clamp(L.cols + d, 1, 12); if (nv !== L.cols){ L.cols = nv; if (L.rows * L.cols < L.count) L.rows = Math.min(12, Math.ceil(L.count / L.cols)); L.freePositions = null; ui.arm = null; save(); render(); } break;
     case 'set:preset': L = state.venues[state.currentVenue].layout; L.rows = Number(el.getAttribute('data-r')); L.cols = Number(el.getAttribute('data-c')); if (L.rows * L.cols < L.count) L.rows = Math.min(12, Math.ceil(L.count / L.cols)); L.freePositions = null; ui.arm = null; save(); render(); break;
