@@ -68,7 +68,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .p-court{--court-basis:46%;--court-scale:1;flex:0 0 auto;min-height:0;background:#E8F6EF;box-shadow:none;border:1px solid #D5EEE1;padding:8px}
 .p-court.fixed{flex:0 0 calc(var(--court-basis) * var(--court-scale))}
 .p-roster{flex:1 1 0;min-height:100px;background:#FFFFFF;padding:6px 12px 8px}
-.qpanel{flex:1 1 0;min-width:0;background:#FFFFFF;gap:10px}
+.qpanel{flex:1 1 0;min-width:0;background:#FFFFFF;gap:10px;container-type:inline-size;container-name:qp}
 
 .p-title{font-size:20.5px;font-weight:900;letter-spacing:-.02em;color:#111827;white-space:nowrap;line-height:1}
 .cntpill{flex:none;height:26px;padding:0 9px;border-radius:4px;display:inline-flex;align-items:center;
@@ -272,7 +272,6 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
   box-shadow:0 10px 20px -10px rgba(14,165,122,.85)}
 .qcta:active{filter:brightness(1.08)}
 .qempty{padding:14px;text-align:center;color:#94A3B8;font-size:16px;font-weight:900}
-
 /* ============ 공통 화면 (출석·내 게임·랭킹·설정) ============ */
 .screen{flex:1;min-height:0;display:flex;padding:12px;gap:12px}
 .screen .sp{flex:1;min-height:0;background:#FFFFFF;display:flex;flex-direction:column;padding:14px 16px;gap:10px;overflow:hidden}
@@ -748,6 +747,9 @@ body.bar2 .rzgrp{flex-wrap:wrap}
 #scrBoard{position:relative}
 /* 가로 모드: 옆 단(panel-side)으로 간 패널도 단 폭 전체 높이를 쓰도록 */
 body.orient-l #scrBoard > .panel.panel-side{flex:1 1 0;min-width:0;min-height:0}
+/* v2.4.1 — 좌우 분할선 왼쪽 한계 완화(leftPct 25~78%) + 양쪽 패널 최소 폭 230px 보장 */
+body.orient-l #scrBoard > .panel.panel-side{min-width:230px}
+body.orient-l #scrBoard .left{min-width:230px}
 body.orient-l #scrBoard > .p-court.panel-side{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none}
 body.orient-l #scrBoard > .p-court.panel-side::-webkit-scrollbar{display:none}
 /* 가로 모드: 왼쪽 단에서 명단/대기 높이 % 가 정해져 코트가 남은 공간을 채울 때(grow-slot) */
@@ -800,6 +802,27 @@ body.orient-l #scrBoard .left > .qpanel{min-height:230px}
   .przh{--rzh:24px}
   .pmini{padding:0 7px;font-size:12px}
 }
+/* ============ v2.4.1 — 넓은 슬롯(≥520px)의 게임 대기: 한 줄 컴팩트 카드 ============
+   왼쪽 넓은 단에 게임 대기가 오면(예: 아이패드 가로 왼쪽 67% ≈ 755px) 선수 칩이 가로로 쭉 늘어나
+   카드 하나가 화면 절반을 차지했다. 패널 폭이 520px 이상이면
+   [대기 N 배지] | [2×2 컴팩트 선수 칩(최대 420px)] | [경기 진행 · ▲ ▼ ✕] 를 한 줄에 놓아
+   카드 높이를 128px → 80px 로 줄이고 한눈에 대기 팀이 더 많이 보이게 한다. 좁은 side 슬롯(<520px)은 그대로. */
+@container qp (min-width:520px){
+  .qlist{display:flex;flex-direction:column;gap:6px}
+  .qd,.qd.first{flex:0 0 auto;min-height:0;max-height:none;height:auto;padding:6px 9px;gap:8px;align-items:stretch}
+  .qnum{flex-direction:column;gap:0;width:46px;padding:0 2px}
+  .qnum .ql{font-size:11px;line-height:1}
+  .qnum .qn{font-size:24px;line-height:1}
+  .qbody{flex-direction:row;align-items:center;gap:10px;min-width:0}
+  .qgrid{flex:0 1 420px;min-width:0;max-width:420px;grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);grid-template-rows:32px 32px;row-gap:4px}
+  .qchip{font-size:15px;padding:0 5px}
+  .qchip.long{font-size:13px}
+  .qchip .lv{font-size:10px;padding:1px 4px;margin-left:3px}
+  .qact{flex:none;width:132px;height:auto;margin-left:auto;flex-wrap:wrap;justify-content:flex-end;align-content:center;gap:4px}
+  .go{flex:1 1 100%;height:30px;font-size:14px;padding:0 8px;border-radius:4px}
+  .qact .qmini{flex:1 1 0;width:auto;min-width:0;height:28px;font-size:12px;border-radius:4px}
+}
+/* v2.4.1 주석: @media portrait/좁은 화면 규칙보다 뒤에 두어 넓은 슬롯에서는 컴팩트 규칙이 이긴다 */
 </style>
 </head>
 <body>
@@ -933,7 +956,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
-var APP_VERSION = 'v2.4.0';
+var APP_VERSION = 'v2.4.1';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -1704,6 +1727,17 @@ function courtNarrow(){ try { return !!(window.matchMedia && (window.matchMedia(
 function courtStack(){ try { return !!(window.matchMedia && window.matchMedia('(max-width:560px)').matches); } catch(e){ return false; } }
 function courtMgns(){ return { len:CL_TIGHT_MGN, wid:CL_TIGHT_MGN }; }
 function courtOrient(){ return (state && state.courtOrientation === 'h') ? 'h' : 'v'; }
+/* v2.4.1 — 가로 모드에서 코트 패널이 옆 단(side 슬롯: 왼쪽/오른쪽)에 있고 가로 코트일 때.
+   이때는 코트가 옆으로 구겨지지 않게 가로 1열 — 한 줄에 1코트씩 — 패널 폭을 꽉 채우며 위→아래로 쌓는다.
+   (스티어링: "가로로 해서 아래로 한줄 길게" · "선수 네트 선수 / 선수 네트 선수 / 선수 네트 선수")
+   판정: 가로 화면에서 .p-court 의 부모가 #scrBoard 이면(=.left 안이 아니면) 사이드 슬롯이다. */
+function courtSideStack(){
+  if (viewOrient() !== 'l') return false;
+  if (courtOrient() !== 'h') return false;
+  var panel = document.querySelector('.p-court'); if (!panel) return false;
+  var board = document.getElementById('scrBoard');
+  return !!(board && panel.parentNode === board);
+}
 function courtAspect(){ /* 카드 세로/가로 비율 (세로 코트 1364/634 = 2.151 · 가로 코트 634/1364 = 0.4655)
    v2.0 — 코트 비율(폭) 슬라이더(80~130%)만큼 짧은 변(코트 폭 6.1m 쪽)을 늘이고 줄인다: 100% = 634:1364 정규 규격 그대로.
    세로 코트 120% → 카드가 가로로 1.2배 통통(높이는 그대로) · 가로 코트 120% → 세로로 1.2배 통통(폭은 그대로). */
@@ -1762,16 +1796,21 @@ function courtMetrics(cw, ch, orient){
     return m;
   }
   if (orient === 'h'){
-    m.tf = clampN(cw * 0.095, 10, 20);
-    m.lf = clampN(cw * 0.082, 9, 16);
+    /* v2.4.1 — 가로 코트 글자 크기·간격 재산정.
+       · 상한을 키워(타이머 28 · 코트번호 22 · 이름 34) 사이드 슬롯처럼 큰 가로 코트에서도 글자가 큼직하다.
+       · 하한을 낮춰(타이머/번호 7 · 이름 4.5) 작은 상자에서도 타이머·이름·1코트가 서로 넘치며 겹치지 않는다.
+       · 가운데 네트 라벨 폭 = 이름 크기×3.2+6px(최대 '12코트')을 반드시 비워 두고, 공간이 모자라면 라벨 글자를 먼저 줄인다. */
+    m.tf = clampN(cw * 0.095, 7, 28);
+    m.lf = clampN(cw * 0.082, 7, 22);
     m.ptop = m.tf * 1.55 + 8;
-    var hgap0 = m.lf * 2.6 + 8;                     /* 가운데 'N코트' 글자 폭 + 여유 */
+    var hgap0 = m.lf * 3.2 + 6;                     /* 가운데 'N코트' 글자 폭 + 여유 */
     var cfW = ((innerW - hgap0) / 2) / 4.12;        /* 좌·우 팀 칩 두 개 + 가운데 번호가 한 줄에 들어가는 폭(실측 칩 폭 ≈ 4.02×글자크기 + 여유) */
     var cfH = ((ch - m.ptop - 6) - 3) / 4.0;        /* 칩 두 개를 위·아래로 쌓는 높이(진행 시간 아래) */
-    m.cf = clampN(Math.min(cfW, cfH), 8.2, 21);
+    m.cf = clampN(Math.min(cfW, cfH), 4.5, 34);
     m.hgap = Math.max(2, Math.min(hgap0, innerW - 2*4.12*m.cf));
-    m.ef = clampN(Math.min(cw * 0.095, ch * 0.24), 9, 17.5);
-    m.nf = clampN(Math.min(cw * 0.072, ch * 0.16), 9, 15);
+    if (m.hgap < hgap0) m.lf = Math.max(5, Math.min(m.lf, m.hgap / 3.2));  /* 아주 작은 카드: 라벨을 줄여 겹침 0 */
+    m.ef = clampN(Math.min(cw * 0.095, ch * 0.24), 7, 17.5);
+    m.nf = clampN(Math.min(cw * 0.072, ch * 0.16), 7, 15);
     m.lgf = lessonMetrics(cw, ch, 'h', m.lf);
     m.vgap = 0;
   } else {
@@ -1826,7 +1865,19 @@ function applyCourtMetrics(el, cw, ch, orient, scale){
    ============================================================ */
 var LS_VIEW_CFG = 'club_queue_view_cfg_v2';
 var LS_VIEW_PRESETS = 'club_queue_view_presets_v1';
-var LEFT_PCT_DEF = 67.2, LEFT_PCT_MIN = 42, LEFT_PCT_MAX = 78;
+var LEFT_PCT_DEF = 67.2, LEFT_PCT_MIN = 25, LEFT_PCT_MAX = 78;
+/* v2.4.1 — 좌우 분할선 왼쪽 한계 완화: 왼쪽 단을 25%까지 줄여 옆(오른쪽/왼쪽) 코트 슬롯을 넓힌다.
+   단, 양쪽 패널 모두 최소 230px 폭을 보장한다(좁은 화면에서는 230px 기준이 먼저 걸린다). */
+var PANEL_MIN_W = 230;
+function leftPctBounds(W, isSideLeft){
+  var lo = LEFT_PCT_MIN, hi = LEFT_PCT_MAX;
+  if (W > 1){
+    var minPct = PANEL_MIN_W / W * 100;
+    lo = Math.max(lo, minPct); hi = Math.min(hi, 100 - minPct);
+  }
+  if (hi < lo) hi = lo;
+  return { lo: round1(lo), hi: round1(hi) };
+}
 var ROSTER_PCT_MIN = 18, ROSTER_PCT_MAX = 65;
 var QUEUE_PCT_MIN = 18, QUEUE_PCT_MAX = 55;
 var PANEL_IDS = ['court','roster','queue'];
@@ -2155,11 +2206,14 @@ function layoutCourts(){
     if (L.count > 4){ cols = Math.ceil(L.count / 2); rows = 2; }
     else { cols = Math.max(1, L.count || cards.length || 1); rows = 1; }
   }
+  /* v2.4.1 — 사이드 슬롯 + 가로 코트: 1열 세로 스택(패널 폭 꽉 채우기 · 넘치면 패널 스크롤) */
+  var sideH = courtSideStack();
+  if (sideH){ cols = 1; rows = Math.max(1, L.count || cards.length || 1); }
   /* v2.2 — 자유배치(freePositions)는 좁은 화면에서도 상자에 카드가 들어가면 그대로 쓴다(폰에서 직접 옮긴 rz 위치 유지).
      예전 아이패드 전용 좌표(25% 상자 등)처럼 폰에 안 맞는 상자는 freeBoxesFit 이 걸러 자동 가운데 정렬로 그린다. */
   /* v2.2 — 실시간 조절 모드에서 코트를 옮긴 뒤(rz.pos)에는 그 중심 좌표(rzPosLayout)로 그린다 — 상자 폭 제한 없음 */
-  var inRzPos = !!(rz && rz.pos);
-  var free = inRzPos ? true : !!L.freePositions;
+  var inRzPos = !sideH && !!(rz && rz.pos);
+  var free = sideH ? false : (inRzPos ? true : !!L.freePositions);
   /* v2.1 — 자유배치 상자에 현재 크기·비율의 카드가 안 들어가면(상자 폭 제한) 자동 배치로 그려 원하는 크기까지 커지게 한다 */
   if (free && !inRzPos && !freeBoxesFit(L, cards, W, cols, rows, gapX, gapY, AR, sc)) free = false;
   el.classList.toggle('free', free);
@@ -2173,12 +2227,17 @@ function layoutCourts(){
     var Hc = courtRefInnerH(); if (!(Hc > 8)) return;
     var cellW = (W - gapX * (cols - 1)) / cols, cellH = (Hc - gapY * (rows - 1)) / rows;
     var cw0 = Math.max(1, Math.min(cellW, cellH / AR));        /* 100% 기준 카드 폭 */
-    var cw = cw0 * sc, ch = cw * AR;                            /* 배율을 곱한 실제 카드 크기(비율 고정) */
+    var cw = cw0 * sc;                                          /* 배율을 곱한 실제 카드 크기(비율 고정) */
+    /* v2.4.1 — 사이드 슬롯 가로 스택: 카드는 패널 안쪽 폭을 넘지 않는다(잘림 0) · 높이는 비율대로라 넘치면 패널이 스크롤.
+       글자 크기는 실제 카드 크기 기준(effSc = cw / cw0)으로 다시 계산해 크기를 220%로 올려도 글자가 카드보다 커지지 않는다. */
+    if (sideH && cw > W) cw = W;
+    var ch = cw * AR;
+    var effSc = cw / cw0;
     /* v2.2 — 자동 배치 기본 가운데 정렬: flex-wrap 줄마다(폭을 넘어 다음 줄로 넘어간 마지막 줄까지) 가운데 정렬한다.
        카드 크기(cw×ch)는 그대로 비율 고정 — 줄에 들어가는 개수보다 카드가 넓으면 자동 줄바꿈. */
     el.style.gridTemplateColumns = '';
     el.style.gridTemplateRows = '';
-    cards.forEach(function(c){ c.style.left = ''; c.style.top = ''; c.style.width = cw.toFixed(2) + 'px'; c.style.height = ch.toFixed(2) + 'px'; applyCourtMetrics(c, cw, ch, orient, sc); });
+    cards.forEach(function(c){ c.style.left = ''; c.style.top = ''; c.style.width = cw.toFixed(2) + 'px'; c.style.height = ch.toFixed(2) + 'px'; applyCourtMetrics(c, cw, ch, orient, effSc); });
   } else if (inRzPos){
     rzPosLayout(el, cards);
   } else {
@@ -2346,7 +2405,9 @@ function layoutModeBar(){
     var gap = parseFloat(cs.columnGap) || 12;
     var avail = tb.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
     var need = (brand ? brand.offsetWidth : 0) + bar.offsetWidth + ((tr && tr.offsetWidth) || 0) + gap * 2;
-    if (need > avail + 0.5) body.classList.add('bar2');
+    /* v2.4.1 — 한 줄에 딱 맞을 만큼 빡빡하면(여유 28px 미만) 곧바로 2줄(bar2)로 분리해
+       아이패드 오른쪽 끝 ⚙️ 아이콘이 상태바·배터리 쪽으로 밀리거나 겹치지 않게 한다. */
+    if (need + 28 > avail) body.classList.add('bar2');
   }
 }
 /* 상단 편집 헤더 바(다크 · 5px 샤프) · 레슨 바(완료 하나) — 모드가 아니면 숨긴다 */
@@ -2506,6 +2567,7 @@ function splBegin(el, sx, sy, pid, tid){
     if (!(d.W > 20)) return;
     d.start = cfg.leftPct;
     d.sign = (cfg.side === 'left') ? -1 : 1;
+    var vb = leftPctBounds(d.W); d.lo = vb.lo; d.hi = vb.hi;
     d.badge = function(v){ return '대기 ' + Math.round(100 - v) + '%'; };
   } else {
     var els = panelEls();
@@ -2542,7 +2604,7 @@ function splMove(x, y){
   var cfg = curCfg();
   var dx = x - d.sx, dy = y - d.sy;
   if (d.kind === 'v'){
-    var nl = clamp(round1(d.start + d.sign * dx / d.W * 100), LEFT_PCT_MIN, LEFT_PCT_MAX);
+    var nl = clamp(round1(d.start + d.sign * dx / d.W * 100), d.lo, d.hi);
     cfg.leftPct = nl;
     showSplBadge('대기 ' + Math.round(100 - nl) + '%', x, y);
   } else {
@@ -2575,6 +2637,7 @@ function phBegin(el, sx, sy, pid, tid){
   d.inLeft = (o === 'l') && !!leftEl && (p.parentNode === leftEl);
   if (o === 'l'){
     d.leftSign = d.inLeft ? 1 : (cfg.side === 'left' ? -1 : 1);
+    var lb = leftPctBounds(d.W); d.lo = lb.lo; d.hi = lb.hi;
     if (d.inLeft){
       var lh = leftEl.clientHeight;
       d.H = lh;
@@ -2599,7 +2662,7 @@ function phMove(x, y){
   var dx = x - d.sx, dy = y - d.sy;
   var badge = '', changed = false;
   if (d.o === 'l' && d.W > 20){
-    var nl = clamp(round1(d.startLeft + d.leftSign * dx / d.W * 100), LEFT_PCT_MIN, LEFT_PCT_MAX);
+    var nl = clamp(round1(d.startLeft + d.leftSign * dx / d.W * 100), d.lo, d.hi);
     cfg.leftPct = nl; changed = true; d.lastAxis = 'h';
     badge = '대기 ' + Math.round(100 - nl) + '%';
   }
@@ -2846,7 +2909,11 @@ function rzDragBegin(h, sx, sy, pid, tid){
   var m = courtMgns(), long = CL_LEN + 2*m.len, short = CL_WID + 2*m.wid;
   var AR0 = (o === 'h') ? (short / long) : (long / short);   /* 100% 비율(ratio 100) 카드의 세로/가로 */
   var baseW, baseH;
-  if (o === 'h'){ baseW = w / sc; baseH = baseW * AR0; }
+  if (o === 'h'){
+    /* v2.4.1 — 사이드 슬롯 가로 스택에서는 카드 폭이 패널 폭에 걸려(size% ≠ 실제 배율) 기준 폭을 rzCardCalc 의 100% 기준(cw0)으로 잡는다 */
+    var cc = courtSideStack() ? rzCardCalc() : null;
+    baseW = (cc && cc.cw0 > 8) ? cc.cw0 : w / sc; baseH = baseW * AR0;
+  }
   else { baseH = hh / sc; baseW = baseH / AR0; }
   rz.drag = { sx:sx, sy:sy, w0:w, h0:hh, baseW:baseW, baseH:baseH, pid:(pid==null?null:pid), tid:(tid==null?null:tid), h:h };
   h.classList.add('on');
@@ -2923,12 +2990,16 @@ function rzCardCalc(){
   var gapX = parseFloat(gcs.columnGap) || 8, gapY = parseFloat(gcs.rowGap) || gapX;
   var cols = L.cols, rows = L.rows;
   if (courtNarrow()){ if (L.count > 4){ cols = Math.ceil(L.count / 2); rows = 2; } else { cols = Math.max(1, L.count || 1); rows = 1; } }
+  var sideH = courtSideStack();
+  if (sideH){ cols = 1; rows = Math.max(1, L.count || 1); }
   var Hc = courtRefInnerH(); if (!(Hc > 8)) return null;
   var cellW = (W - gapX * (cols - 1)) / cols, cellH = (Hc - gapY * (rows - 1)) / rows;
   var cw0 = Math.max(1, Math.min(cellW, cellH / AR));
   var cw = cw0 * sc, ch = cw * AR;   /* 자동 배치와 같은 카드 크기(크기·비율 반영 — 상자에 막히지 않는다) */
+  if (sideH && cw > W){ cw = W; ch = cw * AR; }
+  var effSc = cw / cw0;
   var Href = courtRefInnerH(sc); if (!(Href > 8)) return null;
-  return { W:W, H:Href, cw:cw, ch:ch, orient:orient, sc:sc };
+  return { W:W, H:Href, cw:cw, ch:ch, orient:orient, sc:effSc, cw0:cw0 };
 }
 function rzPosLayout(el, cards){
   if (!rz || !rz.pos) return;
@@ -2958,6 +3029,7 @@ function rzPosLayout(el, cards){
 }
 function rzmBegin(card, sx, sy, pid, tid){
   if (!rz || lm || rz.drag || rzm || ui.tab !== 'board' || !state || !state.venues[state.currentVenue]) return;
+  if (courtSideStack()) return;   /* v2.4.1 — 사이드 슬롯 가로 스택은 1열 자동 배치(위치 드래그 없음) */
   if (!card || !card.classList || !card.classList.contains('crt')) return;
   var n = parseInt(card.getAttribute('data-n'), 10); if (!(n >= 1)) return;
   var src = rz.pos || rzPosFromDom(); if (!src) return;
@@ -3978,7 +4050,7 @@ function handleAct(act, el, ev){
     case 'confirm:yes': (function(){ var f = ui.modal && ui.modal.onYes; var wasModal = ui.modal; closeModal(); if (typeof f === 'function') f(); })(); break;
     case 'fb:toggle': ui.fbOpen = !ui.fbOpen; if (ui.tab === 'set') renderSet(); break;
     case 'set:orient': (function(){ var oo = (el.getAttribute('data-o') === 'h') ? 'h' : 'v'; if (courtOrient() !== oo){ state.courtOrientation = oo; save(); render(); } })(); break;
-    /* v2.3 — 설정 탭 맨 위 [대기판 편집] · [레슨 코트] */
+/* v2.3 — 설정 탭 맨 위 [대기판 편집] · [레슨 코트] */
     case 'set:edit': rzStart(); break;
     case 'set:lessonmode': lmStart(); break;
     /* v2.1 — 대기판에서 직접 조절: 설정 → 대기판 탭으로 바로 넘어가 실시간 편집 모드 ON */
@@ -4039,6 +4111,8 @@ function init(){
   if (tbEl && window.ResizeObserver){ try{ new ResizeObserver(syncTopbarOffset).observe(tbEl); }catch(e){} }
   /* v2.3 — 편집·레슨 바가 상단 바 안에서 줄바꿈(2줄)될 때도 본문 여백이 따라간다 */
   ['rzBar', 'lmBar'].forEach(function(id){ var be = document.getElementById(id); if (be && window.ResizeObserver){ try{ new ResizeObserver(function(){ layoutModeBar(); syncTopbarOffset(); }).observe(be); }catch(e){} } });
+  /* v2.4.1 — 글꼴 로딩·폭 변경으로 로고·메뉴 폭이 변해도 한 줄/2줄 판정을 다시 한다 */
+  ['.brand', '.tr'].forEach(function(sel){ var el = document.querySelector(sel); if (el && window.ResizeObserver){ try{ new ResizeObserver(function(){ layoutModeBar(); syncTopbarOffset(); }).observe(el); }catch(e){} } });
   /* v1.9 — 코트 영역 크기가 바뀌면(창 크기·방향 전환·명단 높이 변화) 카드 크기와 글꼴을 다시 맞춘다 */
   var ctsEl = document.querySelector('#courts');
   if (ctsEl && window.ResizeObserver){ try{ new ResizeObserver(function(){ courtModeSync(); }).observe(ctsEl); }catch(e){} }
@@ -4054,7 +4128,7 @@ function init(){
     var el = document.querySelector(sel);
     if (el && window.ResizeObserver){ try{ new ResizeObserver(function(){ if (rz) positionSplitters(); }).observe(el); }catch(e){} }
   });
-  if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(syncTopbarOffset).catch(function(){});
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(function(){ layoutModeBar(); syncTopbarOffset(); }).catch(function(){});
   StorageAdapter.init();
   setInterval(tick, 1000);
   /* 서비스 워커 (http/https 에서만) */

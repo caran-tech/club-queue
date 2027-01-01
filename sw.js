@@ -3,7 +3,7 @@
    - 글꼴·아이콘·매니페스트는 캐시 우선: 비행기 모드에서도 앱이 뜬다.
    - same-origin GET 만 처리한다(Firebase SDK·RTDB 등 다른 도메인 요청은 건드리지 않는다).
    - 캐시 이름은 `club-queue-` 접두사로만 지운다(다른 앱 캐시와 분리). */
-const VERSION = 'club-queue-v2.4.0';
+const VERSION = 'club-queue-v2.4.1';
 const CACHE_PREFIX = 'club-queue-';
 const SHELL = [
   './',
