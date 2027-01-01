@@ -66,77 +66,73 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .cntpill.k{background:#0EA57A;font-family:"KR";font-weight:900;font-size:14px;letter-spacing:-.01em;padding:0 10px}
 
 /* ============ 경기 코트 ============ */
-/* v1.7 — v1.2(IMG_1175)처럼 코트가 패널 좌우 끝까지 꽉 채우는 그리드다(좌우 죽은 여백 0).
-   한 줄 배치도 repeat(N, 1fr)로 균등 분할하고 높이는 패널에 꽉 채운다(비율로 줄여 가운데 몰리게 하지 않는다). */
-.courts{flex:1;min-height:0;display:grid;gap:8px;margin-top:0;position:relative}
+/* v1.9 — 코트 카드는 어느 배치에서든 같은 실제 배드민턴 코트 비율(세로 1:1.651 · 가로 1.651:1)을 지킨다.
+   · 기본 자동 배치: 왼쪽 기준 정렬(justify-content:start), 칸에 맞는 카드 크기는 layoutCourts() 가 계산한다.
+   · 미세조정(자유 배치): 저장된 좌표/상자가 그대로 유지되고, 그 상자 안에 비율을 지킨 카드를 가운데 맞춰 그린다.
+   · 카드 글자 크기 변수(--cf 이름 · --tf 진행시간 · --lf 코트번호 · --ef 빈코트 · --nf 모서리 번호)도
+     layoutCourts()/layoutFt() 가 카드 크기에서 계산해 넣는다. */
+.courts{flex:1;min-height:0;display:grid;gap:8px;margin-top:0;position:relative;justify-content:start;align-content:center}
 .courts.free{display:block}
-.crt{--cpad:46px;position:relative;border-radius:14px;overflow:hidden;min-width:0;min-height:0;
+.crt{--cf:20px;--tf:20px;--lf:16px;--ef:16px;--nf:15px;--cpx:8px;--vgap:22px;--hgap:40px;--ptop:8px;
+  position:relative;border-radius:14px;overflow:hidden;min-width:0;min-height:0;
   background:linear-gradient(180deg,#1B9553 0%,#148044 100%);box-shadow:0 3px 8px -3px rgba(11,90,50,.45);
-  display:flex;flex-direction:column;justify-content:space-between;padding:var(--cpad) 8px;touch-action:manipulation}
+  display:flex;flex-direction:column;justify-content:center;gap:var(--vgap);padding:6px var(--cpx);touch-action:manipulation}
+/* 가로 코트 — 왼쪽 팀(위/아래) · 오른쪽 팀(위/아래), 세로 네트 */
+.crt.h{flex-direction:row;align-items:center;justify-content:center;gap:var(--hgap);padding:var(--ptop) var(--cpx) 6px}
 .crt.live:active{filter:brightness(1.06)}
 .crt.fpos{position:absolute;margin:0}
-/* 복식 코트 라인 — techminton-league 코트 전광판(boardCourtSvg)과 같은 비율(13.4m×6.1m)
-   · card 안쪽 7px 테두리 = 바깥 경계선, 단식 사이드라인(46/564), 복식 롱서비스라인(76/1264),
-     쇼트서비스라인(472/868), 센터라인, 중앙 점선 넷 */
-.cl-svg{position:absolute;inset:7px;border:1.6px solid rgba(255,255,255,.9);border-radius:2px;pointer-events:none;z-index:1;overflow:hidden}
+/* 복식 코트 라인 — 실제 코트 비율(13.4m×6.1m = 610×1340) 그대로 그리고, viewBox 에 좌우 125·상하 40 여백을 둔
+   같은 비율의 상자에 preserveAspectRatio="xMidYMid meet" 로 그린다 → 카드가 커지든 작아지든 선 비율 100% 고정.
+   바깥 경계선 = .out 사각형(복식 사이드라인·베이스라인), 단식 사이드라인(46/564), 복식 롱서비스라인(76/1264),
+   쇼트서비스라인(472/868), 센터라인, 중앙 점선 넷 */
+.cl-svg{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 .cl-svg svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cl-svg line{stroke:#FFFFFF;stroke-width:1.7;stroke-opacity:.62;vector-effect:non-scaling-stroke;stroke-linecap:butt}
 .cl-svg line.sg{stroke-width:1.4;stroke-opacity:.5}
-.cl-svg line.net{stroke-width:2.8;stroke-opacity:.9;stroke-dasharray:10 8}
-.tm{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:3;
-  height:23px;padding:0 8px;border-radius:7px;display:inline-flex;align-items:center;
-  background:#0B1524;color:#FFFFFF;font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:15px;line-height:1;letter-spacing:.02em;white-space:nowrap;
-  box-shadow:0 0 0 3px #1A9050,0 1px 3px rgba(0,0,0,.3);font-variant-numeric:tabular-nums}
-/* v1.8 — 선수 이름 칩은 반코트 칸 너비를 꽉 채우지 않고 이름 길이에 딱 맞춘다(fit-content + 일정한 패딩).
-   각 칸 가로 정중앙에 두고, 아주 긴 이름만 max-width:100% 안에서 말줄임. */
-.cteam{position:relative;display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:4px;z-index:2;min-width:0}
-.cchip{min-width:0;width:fit-content;max-width:100%;justify-self:center;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:4px 10px;
-  color:#FFFFFF;font-size:15px;font-weight:900;letter-spacing:-.055em;white-space:nowrap;line-height:1;
+.cl-svg line.net{stroke-width:2.8;stroke-opacity:.9;stroke-dasharray:var(--ndash,10px) calc(var(--ndash,10px) * .8)}
+.cl-svg rect.out{fill:none;stroke:#FFFFFF;stroke-width:1.6;stroke-opacity:.9;vector-effect:non-scaling-stroke}
+/* v1.9 — 진행 시간(04:36)을 크고 또렷하게. 바깥 3px 코트색 링을 없애 코트 상단 선이 타이머 옆까지 끊기지 않고 이어진다 */
+.tm{position:absolute;top:4px;left:50%;transform:translateX(-50%);z-index:3;
+  height:calc(var(--tf) * 1.55);padding:0 calc(var(--tf) * .42);border-radius:calc(var(--tf) * .36);display:inline-flex;align-items:center;
+  background:#0B1524;color:#FFFFFF;font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:var(--tf);line-height:1;letter-spacing:.02em;white-space:nowrap;
+  box-shadow:0 1px 3px rgba(0,0,0,.28);font-variant-numeric:tabular-nums}
+/* v1.8 — 선수 이름 칩은 이름 길이에 딱 맞춘다(fit-content + 일정한 패딩). 각 칸 가로 정중앙, 아주 긴 이름만 말줄임.
+   v1.9 — 글자 크기를 카드 폭에 맞춰 1.3~1.4배 크게(--cf). 위 팀·아래 팀은 코트 위·아래 끝이 아니라 중앙(네트) 쪽으로 모아 배치한다. */
+.cteam{position:relative;display:grid;grid-template-columns:1fr 1fr;justify-items:center;gap:3px;z-index:2;min-width:0}
+.crt.h .cteam{grid-template-columns:1fr;gap:3px}
+.cchip{min-width:0;width:fit-content;max-width:100%;justify-self:center;height:calc(var(--cf) * 2);border-radius:calc(var(--cf) * .42);display:flex;align-items:center;justify-content:center;padding:0 .42em;
+  color:#FFFFFF;font-size:var(--cf);font-weight:900;letter-spacing:-.055em;white-space:nowrap;line-height:1;
   box-shadow:0 1px 3px rgba(0,0,0,.22);overflow:hidden}
 .cchip .cnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cchip em{flex:none;font-style:normal;font-size:.72em;font-weight:900;opacity:.92;margin-left:1px;letter-spacing:0}
 .cchip.m{background:#2276C3}
 .cchip.f{background:#9333A8}
-.cchip.long{font-size:12.5px;letter-spacing:-.05em}
-.cchip.xlong{font-size:11px;letter-spacing:-.05em}
-/* 코트 번호 라벨 — 불투명 칩 + 코트 바탕색 링(3px)이 중앙 점선(네트)을 칩 둘레에서 끊어 선과 겹쳐 보이지 않는다 */
+.cchip.long{font-size:calc(var(--cf) * .72);letter-spacing:-.05em}
+.cchip.xlong{font-size:calc(var(--cf) * .62);letter-spacing:-.05em}
+/* v1.9 — 코트 번호는 네모 박스(배경·테두리·링) 없이 글자만. 선 위에서도 읽히게 옅은 그림자만 둔다 */
 .clabel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;
-  height:24px;padding:0 8px;border-radius:7px;display:inline-flex;align-items:center;
-  background:#0B4226;color:#FFFFFF;font-size:14.5px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1;
-  box-shadow:0 0 0 3px #188B4B,0 1px 3px rgba(0,0,0,.28)}
+  color:#FFFFFF;font-size:var(--lf);font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1;
+  text-shadow:0 0 3px #158347,0 0 6px #158347,0 1px 2px rgba(0,0,0,.35)}
 .crt.empty{background:linear-gradient(180deg,#E3ECE7 0%,#D5E2DA 100%);box-shadow:none;border:1px solid #CCDDD3}
 /* 빈 코트도 경기 코트와 같은 복식 코트 라인 그림을 그대로 그리고, 바탕만 차분한 톤 + 선은 녹회색으로 둔다 */
-.crt.empty .cl-svg{border-color:#9DBAA9}
+.crt.empty .cl-svg rect.out{stroke:#9DBAA9;stroke-opacity:1}
 .crt.empty .cl-svg line{stroke:#8FAD9C;stroke-opacity:.95}
 .crt.empty .cl-svg line.sg{stroke-opacity:.8}
 .crt.empty .cl-svg line.net{stroke:#7C9C8A;stroke-opacity:1}
-/* 코트 번호 배지(빈 코트·레슨 코트 좌상단) — 흰 바탕 + 진한 글씨 + 또렷한 테두리,
-   바깥 3px 흰 링이 코트 상단·사이드 선을 배지 둘레에서 끊어 선과 겹치지 않는다 */
-/* v1.7 — z-index:2 로 코트 라인(z-index:1) 위에 올렸다(전에는 라인이 배지 위를 지나갔다) */
-.en{position:absolute;z-index:2;top:8px;left:8px;height:24px;padding:0 8px 0 7px;border-radius:8px;display:inline-flex;align-items:center;
-  background:#FFFFFF;color:#111827;border:1.5px solid #475569;font-size:14px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1;
-  box-shadow:0 0 0 3px #FFFFFF,0 2px 4px rgba(15,23,42,.22)}
+/* v1.9 — 빈 코트·레슨 코트의 코트 번호도 배지 박스 없이 글자만(좌상단). z-index:2 로 코트 라인 위 */
+.en{position:absolute;z-index:2;top:calc(var(--nf) * .42);left:calc(var(--nf) * .5);color:#FFFFFF;font-size:var(--nf);font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1;
+  text-shadow:0 0 3px #158347,0 0 6px #158347,0 1px 2px rgba(0,0,0,.32)}
+.crt.empty .en{color:#2F5244;text-shadow:0 0 3px #DCE7E1,0 0 6px #DCE7E1,0 1px 0 rgba(255,255,255,.5)}
 /* 빈 코트 알약 — 불투명 흰 바탕 + 빈 코트 바탕색 링(3px)이 점선(네트)을 알약 둘레에서 끊는다 */
-.eb{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;height:28px;padding:0 12px;border-radius:9px;display:inline-flex;align-items:center;
-  background:#FFFFFF;color:#475569;font-size:16.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;line-height:1;
+.eb{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;height:calc(var(--ef) * 1.7);padding:0 calc(var(--ef) * .7);border-radius:calc(var(--ef) * .55);display:inline-flex;align-items:center;
+  background:#FFFFFF;color:#475569;font-size:var(--ef);font-weight:900;letter-spacing:-.02em;white-space:nowrap;line-height:1;
   border:1.5px solid #A9C1B1;box-shadow:0 0 0 3px #DCE7E1,0 2px 4px rgba(51,77,64,.2)}
 /* 레슨 코트 — 복식 코트 라인 위, 코트 위쪽(≈1/3, 네트 위)에 손잡이 압정 + V자 끈 + 흰 가로 푯말(검은 굵은 글씨 '레슨중') */
 .crt.lesson{cursor:default}
 .lsign{position:absolute;top:12%;left:50%;width:62%;height:auto;max-height:48%;transform:translateX(-50%);z-index:4;overflow:visible;pointer-events:none;
   filter:drop-shadow(0 5px 6px rgba(8,40,22,.35))}
-.courts.dense .crt{--cpad:36px;padding:var(--cpad) 6px}
-.courts.dense .cchip{height:26px;font-size:12.5px;border-radius:7px}
-.courts.dense .cteam{gap:3px}
-.courts.dense .tm{font-size:13px;height:20px;top:5px}
-.courts.dense .clabel{height:21px;font-size:12.5px}
-.courts.dense .eb{font-size:14px;height:25px;padding:0 10px}
-.courts.dense .en{height:20px;font-size:12px;top:6px;left:6px}
-.courts.xd .crt{--cpad:28px;padding:var(--cpad) 4px}
-.courts.xd .cchip{height:21px;font-size:10.5px;border-radius:6px;padding:2px 6px}
-.courts.xd .tm{font-size:11px;height:17px;top:4px;padding:0 5px}
-.courts.xd .clabel{font-size:11px;height:18px;padding:0 5px}
-.courts.xd .eb{font-size:12px;height:21px;padding:0 7px;border-radius:7px}
-.courts.xd .en{height:17px;font-size:11px;top:4px;left:4px;padding:0 5px}
+/* 가로 코트 — 레슨중 푯말은 위쪽에 균형 있게(세로 코트보다 카드가 낮으니 조금 더 크게) */
+.crt.h .lsign{top:10%;width:56%;max-height:76%}
 
 /* ============ 출석 · 대기 명단 ============ */
 /* v1.7 — 제목·인원 배지 없이 버튼만 슬림한 한 줄: [전체 N] [안 잡은 사람 N] … [+ 1일 입장] */
@@ -328,6 +324,12 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .bigbtn:active{filter:brightness(1.07)}
 .sbtnrow{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 .sbtn{height:48px;padding:0 16px;border-radius:13px;background:#FFFFFF;border:1.5px solid #DDE2EA;font-size:16px;font-weight:900;color:#334155;white-space:nowrap}
+.orientrow{display:flex;gap:8px;flex-wrap:wrap}
+.orient{height:48px;padding:0 20px;border-radius:13px;background:#FFFFFF;border:1.5px solid #DDE2EA;font-size:16.5px;font-weight:900;color:#334155;white-space:nowrap}
+.orient.on{border-color:#0EA57A;background:#E6F8F1;color:#0A6B4E;box-shadow:inset 0 0 0 1px #0EA57A}
+.orient:active{filter:brightness(1.03)}
+.orienthelp{font-size:14px;font-weight:800;color:#64748B;line-height:1.5;margin-top:-4px}
+.fbtog{margin-left:auto}
 .sbtn.dang{border-color:#FCA5A5;color:#DC2626;background:#FEF2F2}
 .sbtn.armed{background:#DC2626;border-color:#DC2626;color:#FFFFFF}
 .fbta{width:100%;height:142px;border-radius:14px;border:1.5px solid #DDE2EA;background:#FFFFFF;padding:10px 12px;font-size:14px;font-weight:700;font-family:ui-monospace,Menlo,monospace;resize:none;outline:none;-webkit-user-select:text;user-select:text}
@@ -523,14 +525,6 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
   .p-roster{order:3;flex:1 1 0;max-height:none;border-radius:20px}
   .p-title{font-size:19px}
   .courts{gap:7px;margin-top:0}
-  .crt{--cpad:38px;padding:var(--cpad) 8px}
-  .tm{font-size:13px;height:20px;top:5px;padding:0 6px}
-  .cteam{gap:4px}
-  .cchip{height:28px;font-size:13px;border-radius:7px;padding:3px 9px}
-  .cchip.long{font-size:11.5px}
-  .clabel{height:21px;font-size:13px}
-  .en{height:20px;font-size:12px;top:6px;left:6px}
-  .eb{font-size:15px;height:26px;padding:0 11px}
   .tab{padding:0 11px;font-size:14px}
   .rgrid{grid-auto-rows:46px;gap:6px}
   .tname{font-size:18px}
@@ -575,26 +569,11 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 }
 /* 아주 낮은 가로 화면(휴대폰 가로 390px 높이 등) — 코트 안 요소를 한 단계 더 줄여 겹침을 막는다 */
 @media (max-height:460px) and (orientation:landscape){
-  #courts .crt{--cpad:20px;padding:var(--cpad) 5px}
-  #courts .cchip{height:21px;font-size:11px;border-radius:6px;padding:2px 7px}
-  #courts .tm{font-size:11px;height:17px;top:2px;padding:0 5px}
-  #courts .clabel{font-size:11px;height:18px;padding:0 5px}
-  #courts .en{height:17px;font-size:11px;top:3px;left:3px;padding:0 4px}
-  #courts .eb{height:21px;font-size:12px;padding:0 7px;border-radius:7px}
+  /* v1.9 — 카드 글자 크기는 layoutCourts() 가 카드 크기에서 계산하므로 여기서는 푯말 위치만 맞춘다 */
   #courts .lsign{top:6%;width:42%;max-height:80%}
 }
 @media (max-width:480px){
   .agegrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  /* 휴대폰처럼 아주 좁은 화면 — 좁아진 코트 카드 안에서 팀 이름표·코트 번호가 잘리지 않게 한 단계 더 줄인다 */
-  #courts .crt{--cpad:34px;padding:var(--cpad) 5px}
-  #courts .cchip{height:26px;font-size:10.5px;border-radius:6px;padding:2px 6px}
-  #courts .cchip em{font-size:.68em}
-  #courts .cchip.long{font-size:9.5px}
-  #courts .cchip.xlong{font-size:8.5px}
-  #courts .tm{font-size:12px;height:19px;padding:0 6px;top:4px}
-  #courts .clabel{font-size:12px;height:20px;padding:0 6px}
-  #courts .eb{font-size:13px;height:23px;padding:0 8px}
-  #courts .en{height:20px;font-size:11.5px;padding:0 5px;top:6px;left:6px}
 }
 </style>
 </head>
@@ -720,7 +699,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
 var PRESETS = [[1,2],[1,3],[2,2],[2,3],[2,4]];
-var APP_VERSION = 'v1.8.0';
+var APP_VERSION = 'v1.9.0';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -791,7 +770,7 @@ function cmpPerson(a, b){
    상태
    ============================================================ */
 var state = null;
-var ui = { tab:'board', rosterTab:'all', rankMonth:'cur', attQuery:'', myQuery:'', mySel:null, regSel:[], regFilter:'free', modal:null, arm:null, undo:null };
+var ui = { tab:'board', rosterTab:'all', rankMonth:'cur', attQuery:'', myQuery:'', mySel:null, regSel:[], regFilter:'free', modal:null, arm:null, undo:null, fbOpen:false };
 var toastTimer = null;
 var ft = null;
 var userActDepth = 0; /* 사용자가 직접 누른 동작 안에서 저장 중인지(빈 오늘 상태도 의도한 것으로 허용) */
@@ -800,6 +779,7 @@ function defaultLayout(){ return { count:3, rows:1, cols:3, freePositions:null }
 function defaultState(){
   return {
     v:1,
+    courtOrientation:'v', /* v1.9 — 'v' 세로 코트(위·아래 팀, 가로 네트) | 'h' 가로 코트(좌·우 팀, 세로 네트) */
     venues:{
       A:{ name:VENUE_NAME.A, layout:defaultLayout(), lessonCourts:{} },
       B:{ name:VENUE_NAME.B, layout:defaultLayout(), lessonCourts:{} },
@@ -868,6 +848,7 @@ function normLessonCourts(raw, count){
 function normalizeState(raw){
   var st = defaultState();
   if (!raw || typeof raw !== 'object') return st;
+  st.courtOrientation = (raw.courtOrientation === 'h') ? 'h' : 'v'; /* v1.9 — 없던 데이터·알 수 없는 값은 기본 'v' */
   if (raw.venues && typeof raw.venues === 'object'){
     VENUES.forEach(function(v){
       var src = raw.venues[v];
@@ -1452,11 +1433,20 @@ function chipCls(p){ return p.name.length>=5 ? ' xlong' : (p.name.length===4 ? '
 function cchipHtml(p){
   return '<span class="cchip '+(p.gender==='f'?'f':'m')+chipCls(p)+'"><span class="cnm">'+esc(p.name)+'</span><em>'+esc(p.grade)+'</em></span>';
 }
-/* 복식 코트 라인 — caran-tech/techminton-league 코트 전광판(boardCourtSvg 세로형)과 같은 비율
-   610×1340 (6.1m×13.4m) · 단식 사이드라인 46/564 · 복식 롱서비스라인 76/1264 · 쇼트서비스라인 472/868
-   · 센터라인 305 · 중앙 점선 넷 670 · 바깥 경계는 .cl-svg 테두리 */
+/* 복식 코트 라인 — 실제 코트 비율(13.4m×6.1m = 610×1340) 그대로.
+   v1.9 — viewBox 에 좌우 125·상하 40 여백을 둔 '카드와 같은 비율'의 상자를 두고 preserveAspectRatio="xMidYMid meet" 로 그린다.
+   → 카드가 커지든 작아지든(1~6코트·어떤 화면에서도) 선 비율은 100% 고정(늘어나거나 찌그러지지 않는다).
+   세로 코트: 위·아래가 베이스라인, 가로 네트 / 가로 코트: 같은 그림을 90° 돌려 왼·오른이 베이스라인, 세로 네트. */
+var CL_LEN = 1340, CL_WID = 610;          /* 코트 안쪽 선 좌표: 길이 1340 · 폭 610 (13.4m × 6.1m) */
+var CL_MGN_LEN = 40, CL_MGN_WID = 125;    /* 여백 — 길이 방향 40 · 폭 방향 125 */
+function courtOrient(){ return (state && state.courtOrientation === 'h') ? 'h' : 'v'; }
+function courtAspect(){ /* 카드 세로/가로 비율 (세로 코트 1420/860 = 1.651 · 가로 코트 860/1420 = 0.606) */
+  var long = CL_LEN + 2*CL_MGN_LEN, short = CL_WID + 2*CL_MGN_WID;
+  return courtOrient() === 'h' ? (short / long) : (long / short);
+}
 function courtLinesSvg(){
-  return '<div class="cl-svg" aria-hidden="true"><svg viewBox="0 0 610 1340" preserveAspectRatio="none" focusable="false">'+
+  var h = courtOrient() === 'h';
+  var lines = '<rect class="out" x="0" y="0" width="610" height="1340"/>'+
     '<line class="sg" x1="46" y1="0" x2="46" y2="1340"/>'+
     '<line class="sg" x1="564" y1="0" x2="564" y2="1340"/>'+
     '<line x1="0" y1="76" x2="610" y2="76"/>'+
@@ -1465,8 +1455,66 @@ function courtLinesSvg(){
     '<line x1="0" y1="868" x2="610" y2="868"/>'+
     '<line x1="305" y1="0" x2="305" y2="472"/>'+
     '<line x1="305" y1="868" x2="305" y2="1340"/>'+
-    '<line class="net" x1="0" y1="670" x2="610" y2="670"/>'+
+    '<line class="net netl" x1="0" y1="670" x2="305" y2="670"/>'+
+    '<line class="net netr" x1="305" y1="670" x2="610" y2="670"/>';
+  var long = CL_LEN + 2*CL_MGN_LEN, short = CL_WID + 2*CL_MGN_WID;
+  var vb = h ? ('-' + CL_MGN_LEN + ' -' + CL_MGN_WID + ' ' + long + ' ' + short)
+             : ('-' + CL_MGN_WID + ' -' + CL_MGN_LEN + ' ' + short + ' ' + long);
+  return '<div class="cl-svg" aria-hidden="true"><svg viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" focusable="false">'+
+    (h ? '<g transform="translate(1340 0) rotate(90)">'+lines+'</g>' : lines)+
   '</svg></div>';
+}
+/* v1.9 — 카드 크기(px)에서 코트 안 글자 크기·간격 변수를 계산한다(작은 카드일수록 비례해서 줄어든다).
+   이름 칩·진행 시간은 v1.8보다 1.3~1.4배 크게, 이름 칩은 반코트 칸 폭을 넘지 않게 폭 기준으로 맞춘다. */
+function courtMetrics(cw, ch, orient){
+  var padX = cw < 84 ? 4 : (cw < 110 ? 5 : 6);
+  var innerW = Math.max(0, cw - 2*padX);
+  var m = { padX:padX };
+  if (orient === 'h'){
+    m.tf = clampN(cw * 0.095, 10, 20);
+    m.lf = clampN(cw * 0.082, 9, 16);
+    m.ptop = m.tf * 1.55 + 8;
+    var hgap0 = m.lf * 2.6 + 8;                     /* 가운데 'N코트' 글자 폭 + 여유 */
+    var cfW = ((innerW - hgap0) / 2) / 4.12;        /* 좌·우 팀 칩 두 개 + 가운데 번호가 한 줄에 들어가는 폭(실측 칩 폭 ≈ 4.02×글자크기 + 여유) */
+    var cfH = ((ch - m.ptop - 6) - 3) / 4.0;        /* 칩 두 개를 위·아래로 쌓는 높이(진행 시간 아래) */
+    m.cf = clampN(Math.min(cfW, cfH), 8.2, 21);
+    m.hgap = Math.max(2, Math.min(hgap0, innerW - 2*4.12*m.cf));
+    m.ef = clampN(Math.min(cw * 0.095, ch * 0.24), 9, 17.5);
+    m.nf = clampN(Math.min(cw * 0.072, ch * 0.16), 9, 15);
+    m.vgap = 0;
+  } else {
+    m.lf = clampN(cw * 0.092, 8.5, 18);
+    m.cf = clampN((innerW - 3) / 8.24, 8.2, 21);    /* 두 칸(반코트 폭)에 이름+급수+패딩(.42em×2)이 들어가는 최대 크기(실측 칩 폭 ≈ 4.02×글자크기 + 여유) */
+    m.tf = clampN(cw * 0.115, 10, 21.5);
+    m.ef = clampN(cw * 0.10, 8.5, 17.5);
+    m.nf = clampN(cw * 0.088, 8.5, 16.5);
+    m.vgap = m.lf * 1.45;                            /* 위·아래 팀 사이 — 가운데 'N코트' 글자가 들어가는 간격 */
+    m.hgap = 0; m.ptop = 6;
+  }
+  return m;
+}
+function clampN(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function applyCourtMetrics(el, cw, ch, orient){
+  var m = courtMetrics(cw, ch, orient);
+  /* 경기 중 코트는 가운데 'N코트' 글자가 놓이는 자리에서 네트 점선을 끊는다(글자만 두고도 선이 글자에 붙지 않게) */
+  var nl = el.querySelector('.netl'), nr = el.querySelector('.netr');
+  if (nl && nr){
+    var vbW = orient === 'h' ? (CL_LEN + 2*CL_MGN_LEN) : (CL_WID + 2*CL_MGN_WID);
+    var sc = cw / vbW;
+    var gapU = el.querySelector('.clabel') ? Math.min(296, (m.lf * 1.22 + 4) / sc) : 0;
+    nl.setAttribute('x2', (305 - gapU).toFixed(1));
+    nr.setAttribute('x1', (305 + gapU).toFixed(1));
+  }
+  el.style.setProperty('--cf', m.cf.toFixed(2) + 'px');
+  el.style.setProperty('--tf', m.tf.toFixed(2) + 'px');
+  el.style.setProperty('--lf', m.lf.toFixed(2) + 'px');
+  el.style.setProperty('--ef', m.ef.toFixed(2) + 'px');
+  el.style.setProperty('--nf', m.nf.toFixed(2) + 'px');
+  el.style.setProperty('--cpx', m.padX + 'px');
+  el.style.setProperty('--vgap', m.vgap.toFixed(2) + 'px');
+  el.style.setProperty('--hgap', m.hgap.toFixed(2) + 'px');
+  el.style.setProperty('--ptop', m.ptop.toFixed(2) + 'px');
+  el.style.setProperty('--ndash', Math.max(3, cw * 0.045).toFixed(2) + 'px'); /* 네트 점선 길이도 카드 크기에 비례 */
 }
 function boardCourtInner(n, c, extra){
   if (c){
@@ -1516,6 +1564,7 @@ function renderCourts(){
   var vid = state.currentVenue, L = state.venues[vid].layout, count = L.count;
   var live = state.today.live[vid] || {};
   var el = $('#courts');
+  var orient = courtOrient();
   /* 코트가 여러 줄이면(가로·세로 배치) 줄별로 읽을 수 있는 최소 높이를 보장한다.
      · 기본 1줄 카드 최소 높이 146px · 2줄 이상은 dense, 3줄 이상은 xd 축소 모드와 함께. --crowh 는 카드 높이+줄 사이 간격 */
   var denseC = (count>=4 || L.rows>=2), xdC = (count>=7 || L.rows>=3);
@@ -1523,25 +1572,59 @@ function renderCourts(){
     el.parentNode.style.setProperty('--crows', String(L.rows));
     el.parentNode.style.setProperty('--crowh', (xdC ? 138 : (denseC ? 170 : 154)) + 'px');
   }
-  el.className = 'courts'+(denseC?' dense':'')+(xdC?' xd':'')+(L.freePositions?' free':'');
-  if (!L.freePositions){
-    /* v1.7 — 한 줄 배치도 v1.2처럼 패널 좌우 끝까지 균등하게 꽉 채우는 그리드(좌우 죽은 여백 0) */
-    el.style.gridTemplateColumns = 'repeat('+L.cols+',minmax(0,1fr))';
-    el.style.gridTemplateRows = 'repeat('+L.rows+',minmax(0,1fr))';
-  } else {
-    el.style.gridTemplateColumns = '';
-    el.style.gridTemplateRows = '';
-  }
+  el.className = 'courts'+(orient==='h'?' h':'')+(denseC?' dense':'')+(xdC?' xd':'')+(L.freePositions?' free':'');
   var html = '';
   for (var k=1;k<=count;k++){
     var c = live[k];
     var fp = (L.freePositions && L.freePositions[k]) || null;
-    var fs = fp ? ' style="left:calc('+fp.x+'% + 4px);top:calc('+fp.y+'% + 4px);width:calc('+fp.w+'% - 8px);height:calc('+fp.h+'% - 8px)"' : '';
-    if (c) html += '<div class="crt live'+(fp?' fpos':'')+'" data-act="court:tap" data-n="'+k+'"'+fs+'>'+boardCourtInner(k,c)+'</div>';
-    else if (isLessonCourt(k, vid)) html += '<div class="crt lesson'+(fp?' fpos':'')+'"'+fs+'>'+boardLessonInner(k)+'</div>';
-    else html += '<div class="crt empty'+(fp?' fpos':'')+'"'+fs+'>'+boardCourtInner(k,null)+'</div>';
+    var cls = 'crt'+(orient==='h'?' h':'')+(fp?' fpos':'');
+    if (c) html += '<div class="'+cls+' live" data-act="court:tap" data-n="'+k+'">'+boardCourtInner(k,c)+'</div>';
+    else if (isLessonCourt(k, vid)) html += '<div class="'+cls+' lesson" data-n="'+k+'">'+boardLessonInner(k)+'</div>';
+    else html += '<div class="'+cls+' empty" data-n="'+k+'">'+boardCourtInner(k,null)+'</div>';
   }
   el.innerHTML = html;
+  layoutCourts();
+}
+/* v1.9 — 코트 카드 배치 계산.
+   · 자동 배치: 코트가 왼쪽부터 차곡차곡(justify-content:start) — 칸에 맞는 카드 폭을 비율(1:1.651)에 맞춰 정하고,
+     카드가 남는 높이는 가운데 정렬.
+   · 미세조정(자유 배치 freePositions): 사용자가 옮겨 저장한 좌표/상자는 그대로 두고, 그 상자 안에 비율을 지킨 카드를
+     가운데 맞춰 그린다(좌표를 덮어쓰지 않는다). */
+function layoutCourts(){
+  var el = $('#courts'); if (!el || ui.tab !== 'board') return;
+  var vid = state.currentVenue; if (!state.venues[vid]) return;
+  var L = state.venues[vid].layout;
+  var W = el.clientWidth, H = el.clientHeight; if (!(W > 8 && H > 8)) return;
+  var orient = courtOrient(), AR = courtAspect(), gap = 8;
+  var cards = Array.prototype.slice.call(el.querySelectorAll('.crt'));
+  if (!L.freePositions){
+    var cellW = (W - gap * (L.cols - 1)) / L.cols, cellH = (H - gap * (L.rows - 1)) / L.rows;
+    var cw = Math.max(1, Math.min(cellW, cellH / AR));
+    var ch = cw * AR;
+    el.style.gridTemplateColumns = 'repeat(' + L.cols + ', ' + cw.toFixed(2) + 'px)';
+    el.style.gridTemplateRows = 'repeat(' + L.rows + ', ' + ch.toFixed(2) + 'px)';
+    cards.forEach(function(c){ applyCourtMetrics(c, cw, ch, orient); });
+  } else {
+    el.style.gridTemplateColumns = '';
+    el.style.gridTemplateRows = '';
+    cards.forEach(function(c){
+      var n = parseInt(c.getAttribute('data-n'), 10);
+      var fp = L.freePositions[n] || L.freePositions[String(n)];
+      if (!fp){ /* 자유 배치 값이 없는 코트(예전 데이터)는 기본 칸 자리로 */
+        var i = n - 1;
+        fp = { x:(i % L.cols) * (100 / L.cols), y:Math.floor(i / L.cols) * (100 / L.rows), w:100 / L.cols, h:100 / L.rows };
+      }
+      var bx = fp.x / 100 * W + 4, by = fp.y / 100 * H + 4;
+      var bw = fp.w / 100 * W - 8, bh = fp.h / 100 * H - 8;
+      if (!(bw > 1 && bh > 1)) return;
+      var cw2 = Math.min(bw, bh / AR), ch2 = cw2 * AR;
+      c.style.left = (bx + (bw - cw2) / 2).toFixed(2) + 'px';
+      c.style.top = (by + (bh - ch2) / 2).toFixed(2) + 'px';
+      c.style.width = cw2.toFixed(2) + 'px';
+      c.style.height = ch2.toFixed(2) + 'px';
+      applyCourtMetrics(c, cw2, ch2, orient);
+    });
+  }
 }
 
 /* 이름카드 중앙 상태 알약 — 🏸(셔틀콕 냄)과 상태(혼복·빡센 게임·쉴게요)는 함께 켜질 수 있고, 둘 다 보여 준다.
@@ -1795,8 +1878,14 @@ function renderSet(){
     var lon = ll.indexOf(ln) >= 0;
     lessonBtns += '<button class="lsbtn'+(lon?' on':'')+'" data-act="set:lesson" data-n="'+ln+'" aria-pressed="'+(lon?'true':'false')+'"><span class="lsn">'+ln+'코트</span><span class="lst">'+(lon?'레슨중':'일반')+'</span></button>';
   }
+  var ori = courtOrient();
   $('#setBody').innerHTML =
     '<div class="scard">'+
+      '<div class="srow"><span class="slbl">코트 방향</span><div class="orientrow">'+
+        '<button class="orient'+(ori==='v'?' on':'')+'" data-act="set:orient" data-o="v" id="btnOrientV" aria-pressed="'+(ori==='v'?'true':'false')+'">세로 코트</button>'+
+        '<button class="orient'+(ori==='h'?' on':'')+'" data-act="set:orient" data-o="h" id="btnOrientH" aria-pressed="'+(ori==='h'?'true':'false')+'">가로 코트</button>'+
+      '</div></div>'+
+      '<div class="orienthelp">세로 코트 — 위·아래 팀, 가로 네트 / 가로 코트 — 왼·오른 팀, 세로 네트</div>'+
       '<div class="srow"><span class="slbl">코트 수</span>'+
         '<div class="stepper"><button class="stbtn" data-act="set:count" data-d="-1" aria-label="코트 수 줄이기">−</button><span class="stnum" id="setCount">'+L.count+'</span><button class="stbtn" data-act="set:count" data-d="1" aria-label="코트 수 늘리기">+</button></div></div>'+
       '<div class="srow"><span class="slbl">배치 형태</span><div class="dimrow">'+
@@ -1817,9 +1906,12 @@ function renderSet(){
       '<button class="sbtn" data-act="set:sample" id="btnSample">샘플 초기화</button>'+
       '<button class="sbtn dang" data-act="set:clear" id="btnClear">전체 비우기</button>'+
     '</div></div></div>'+
-    '<div class="scard"><div class="srow"><span class="slbl">Firebase 설정</span>'+fbstat+'</div>'+
-      '<textarea class="fbta" id="fbInput" placeholder="firebaseConfig" spellcheck="false">'+esc(StorageAdapter.cfgText||'')+'</textarea>'+
-      '<div class="srow"><button class="sbtn" data-act="fb:connect" id="btnFb" style="margin-left:auto">연결</button></div></div>'+
+    '<div class="scard" id="fbCard"><div class="srow"><span class="slbl">Firebase 설정</span>'+fbstat+
+      '<button class="sbtn fbtog" data-act="fb:toggle" id="btnFbToggle" aria-expanded="'+(ui.fbOpen?'true':'false')+'">'+(ui.fbOpen?'설정 숨기기':'설정 보기')+'</button></div>'+
+      (ui.fbOpen ?
+        '<textarea class="fbta" id="fbInput" placeholder="firebaseConfig" spellcheck="false">'+esc(StorageAdapter.cfgText||'')+'</textarea>'+
+        '<div class="srow"><button class="sbtn" data-act="fb:connect" id="btnFb" style="margin-left:auto">연결</button></div>' : '')+
+    '</div>'+
     '<div class="scard"><div class="srow"><span class="slbl">화면</span><div class="sbtnrow"><button class="sbtn" data-act="fs:toggle" id="btnFs">전체화면</button></div></div></div>'+
     '<div class="srow" style="justify-content:center;padding:2px 0 6px"><span class="fbstat">동호인 대기판 '+APP_VERSION+'</span></div>';
 }
@@ -2255,6 +2347,7 @@ function ftClose(){ ft = null; var o = $('#ftOverlay'); o.hidden = true; o.inner
 function renderFt(){
   if (!ft) return;
   var v = ft.venue, L = state.venues[v].layout, live = state.today.live[v] || {};
+  var orient = courtOrient();
   var bar = '<div class="ftbar"><span class="fttitle">미세조정 · '+VENUE_NAME[v]+'</span>'+
     '<button class="ftbtn warn" data-act="ft:reset" id="ftReset">초기화</button>'+
     '<button class="ftbtn" data-act="ft:cancel" id="ftCancel">취소</button>'+
@@ -2264,10 +2357,29 @@ function renderFt(){
     var p = ft.positions[n]; if (!p) continue;
     var c = live[n];
     var les = !c && isLessonCourt(n, v);
-    var style = 'left:calc('+p.x.toFixed(3)+'% + 4px);top:calc('+p.y.toFixed(3)+'% + 4px);width:calc('+p.w.toFixed(3)+'% - 8px);height:calc('+p.h.toFixed(3)+'% - 8px)';
-    html += '<div class="crt '+(c?'live ':(les?'lesson ':'empty '))+'" data-ft="'+n+'" style="'+style+'">'+(les?boardLessonInner(n):boardCourtInner(n, c))+'</div>';
+    html += '<div class="crt'+(orient==='h'?' h':'')+' '+(c?'live ':(les?'lesson ':'empty '))+'" data-ft="'+n+'">'+(les?boardLessonInner(n):boardCourtInner(n, c))+'</div>';
   }
   $('#ftOverlay').innerHTML = bar + '<div class="ftgrid" id="ftGrid">' + html + '</div>';
+  layoutFt();
+}
+/* v1.9 — 미세조정에서도 카드는 늘 같은 코트 비율을 지킨다. 끌고 다니는 것은 저장 좌표(상자)이고,
+   그 상자 안에 비율을 지킨 카드를 가운데 맞춰 그린다(대기판과 같은 계산). */
+function layoutFt(){
+  if (!ft) return;
+  var g = $('#ftGrid'); if (!g) return;
+  var W = g.clientWidth, H = g.clientHeight; if (!(W > 8 && H > 8)) return;
+  var orient = courtOrient(), AR = courtAspect();
+  Array.prototype.slice.call(g.querySelectorAll('[data-ft]')).forEach(function(c){
+    var n = parseInt(c.getAttribute('data-ft'), 10); var p = ft.positions[n]; if (!p) return;
+    var bx = p.x/100*W + 4, by = p.y/100*H + 4, bw = p.w/100*W - 8, bh = p.h/100*H - 8;
+    if (!(bw > 1 && bh > 1)) return;
+    var cw = Math.min(bw, bh/AR), ch = cw*AR;
+    c.style.left = (bx + (bw - cw)/2).toFixed(2)+'px';
+    c.style.top = (by + (bh - ch)/2).toFixed(2)+'px';
+    c.style.width = cw.toFixed(2)+'px';
+    c.style.height = ch.toFixed(2)+'px';
+    applyCourtMetrics(c, cw, ch, orient);
+  });
 }
 function ftSnap(v, half, max){
   var c1 = Math.round(v / 2.5) * 2.5;
@@ -2292,8 +2404,7 @@ function ftDragMove(sx, sy){
   var nx = clamp(D.x0 + dx / D.gr.width * 100, 0, 100 - p.w);
   var ny = clamp(D.y0 + dy / D.gr.height * 100, 0, 100 - p.h);
   p.x = nx; p.y = ny;
-  D.el.style.left = 'calc(' + nx.toFixed(3) + '% + 4px)';
-  D.el.style.top = 'calc(' + ny.toFixed(3) + '% + 4px)';
+  layoutFt();
 }
 function ftDragEnd(){
   var D = ft && ft.drag; if (!D) return;
@@ -2305,8 +2416,7 @@ function ftDragEnd(){
     var p = ft.positions[D.n]; if (!p) return;
     p.x = ftSnap(p.x, (100 / L.cols) / 2, Math.max(0, 100 - p.w));
     p.y = ftSnap(p.y, (100 / L.rows) / 2, Math.max(0, 100 - p.h));
-    D.el.style.left = 'calc(' + p.x.toFixed(3) + '% + 4px)';
-    D.el.style.top = 'calc(' + p.y.toFixed(3) + '% + 4px)';
+    layoutFt();
   }
 }
 function ftDone(){
@@ -2382,6 +2492,8 @@ function handleAct(act, el, ev){
     case 'set:sample': askConfirm('샘플 초기화', '회원·경기 기록·오늘 대기판이 모두 샘플 데이터(동호인 18명)로 되돌아갑니다.\n되돌릴 수 없습니다.', '초기화', doSampleClear); break;
     case 'set:clear': askConfirm('전체 비우기', '회원 명단과 모든 경기 기록, 오늘 대기판이 전부 지워집니다.\n되돌릴 수 없습니다.', '전체 비우기', doAllClear); break;
     case 'confirm:yes': (function(){ var f = ui.modal && ui.modal.onYes; var wasModal = ui.modal; closeModal(); if (typeof f === 'function') f(); })(); break;
+    case 'fb:toggle': ui.fbOpen = !ui.fbOpen; if (ui.tab === 'set') renderSet(); break;
+    case 'set:orient': (function(){ var oo = (el.getAttribute('data-o') === 'h') ? 'h' : 'v'; if (courtOrient() !== oo){ state.courtOrientation = oo; save(); render(); } })(); break;
     case 'fb:connect': (function(){ var ta = $('#fbInput'); StorageAdapter.connect(ta ? ta.value : '', false).then(function(res){ if (!res.ok) toast('연결 실패'); else toast(res.local ? '로컬 저장' : 'Firebase 연결'); if (ui.tab === 'set') renderSet(); }); })(); break;
     case 'fs:toggle': toggleFs(); break;
   }
@@ -2415,6 +2527,9 @@ function init(){
   render();
   var tbEl = document.querySelector('.topbar');
   if (tbEl && window.ResizeObserver){ try{ new ResizeObserver(syncTopbarOffset).observe(tbEl); }catch(e){} }
+  /* v1.9 — 코트 영역 크기가 바뀌면(창 크기·방향 전환·명단 높이 변화) 카드 크기와 글꼴을 다시 맞춘다 */
+  var ctsEl = document.querySelector('#courts');
+  if (ctsEl && window.ResizeObserver){ try{ new ResizeObserver(function(){ if (ui.tab === 'board') layoutCourts(); }).observe(ctsEl); }catch(e){} }
   if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(syncTopbarOffset).catch(function(){});
   StorageAdapter.init();
   setInterval(tick, 1000);
@@ -2495,8 +2610,8 @@ document.addEventListener('touchcancel', function(ev){
   ftDragEnd();
 }, { passive:false });
 
-window.addEventListener('resize', function(){ syncTopbarOffset(); if (ft) renderFt(); });
-window.addEventListener('orientationchange', function(){ setTimeout(syncTopbarOffset, 120); });
+window.addEventListener('resize', function(){ syncTopbarOffset(); if (ui.tab === 'board') layoutCourts(); if (ft) renderFt(); });
+window.addEventListener('orientationchange', function(){ setTimeout(function(){ syncTopbarOffset(); if (ui.tab === 'board') layoutCourts(); }, 120); });
 /* 잠자다 깬 기기: 날짜가 바뀐 리셋이 미해결이면 화면을 다시 볼 때 원격을 먼저 읽어 맞춘다 */
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && StorageAdapter._needReconcile) StorageAdapter.requestReconcile(); });
 window.addEventListener('focus', function(){ if (StorageAdapter._needReconcile) StorageAdapter.requestReconcile(); });
