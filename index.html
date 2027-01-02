@@ -1123,7 +1123,7 @@ body.modebar:not(.bar2) #lmBar .rzb{padding:0 22px;height:34px;font-size:14px}
    ④ 인라인 트레이 열림 동안 명단 헤더 [+ 게임 등록] 숨김 · ⑤ 트레이 가운데 큰 VS (박스 없음)
    ⑥ 반짝 통일 — 0.2s 딜레이 + 0.9s × 3회(총 ~2.9s)
    ⑦ 코트 자리 바꾸기 1.2초 꾹 누르기 + 실시간 스르르 미리보기
-   ⑧ 대기 카드 1.0초 꾹 누르기 드래그 순서 변경 · 툭 터치 [맨 앞으로][선수 교체][대기 삭제][취소] */
+   ⑧ 대기 카드 0.5초 꾹 누르기 드래그 순서 변경 · 툭 터치 [맨 앞으로][선수 교체][대기 삭제][취소] */
 /* ② 출렁임(바운스) 스크롤 완전 차단 */
 .board,.board .left,.right,.panel,.p-court,.qpanel,.qlist,.rcols,.courts{overscroll-behavior:none}
 /* ① 편집 바 — 화면 어디로든 끌어 놓는 플로팅 바 (상단 바 높이·레이아웃 변화 0px) */
@@ -6241,9 +6241,9 @@ document.addEventListener('touchcancel', function(ev){
 }, { passive:false });
 
 /* ============================================================
-   v2.4.5 ⑧ 대기 카드 제스처 — 1.0초 꾹 누르기 드래그 순서 변경 · 툭 터치 액션 팝업
+   v2.4.9 ⑧ 대기 카드 제스처 — 0.5초 꾹 누르기 드래그 순서 변경 · 툭 터치 액션 팝업
    ============================================================ */
-var QH_HOLD_MS = 1000, qh = null, qDragBlockClickUntil = 0;
+var QH_HOLD_MS = 500, qh = null, qDragBlockClickUntil = 0;
 function qhList(){
   var el = document.getElementById('qlist'); if (!el) return [];
   return Array.prototype.slice.call(el.querySelectorAll('.qd'));
