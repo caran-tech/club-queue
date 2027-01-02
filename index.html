@@ -137,8 +137,8 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
    이름 상자(.cnm)의 overflow:hidden 은 가로 말줄임용이라 세로로 글자 밑단을 자르지 않을 만큼 높이를 확보한다. */
 .cchip .cnm{min-width:0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3;padding-bottom:.06em}
 .cchip em{flex:none;font-style:normal;font-size:1em;font-weight:900;opacity:1;margin-left:2px;letter-spacing:0}
-.cchip.m{background:#2276C3}
-.cchip.f{background:#9333A8}
+.cchip.m{background:#277EE4}
+.cchip.f{background:#EC4899}
 .cchip.long{font-size:calc(var(--cf) * .72);letter-spacing:-.05em}
 .cchip.xlong{font-size:calc(var(--cf) * .62);letter-spacing:-.05em}
 /* v1.9 — 코트 번호는 네모 박스(배경·테두리·링) 없이 글자만. 선 위에서도 읽히게 옅은 그림자만 둔다 */
@@ -191,10 +191,10 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .rtools{flex:none;height:30px;display:flex;align-items:center;gap:8px;min-width:0}
 .tabs{flex:none;height:30px;display:flex;align-items:center;gap:2px;padding:2px;border-radius:5px;background:#EEF1F6}
 .tab{height:26px;padding:0 12px;border-radius:4px;display:inline-flex;align-items:center;font-size:14.5px;font-weight:900;letter-spacing:-.02em;color:#64748B;white-space:nowrap;line-height:1}
-.tab.on{background:#FFFFFF;color:#1B5FB0;box-shadow:0 1px 4px rgba(15,23,42,.14)}
+.tab.on{background:#FFFFFF;color:#1D67C2;box-shadow:0 1px 4px rgba(15,23,42,.14)}
 .addday{margin-left:auto;flex:none;height:32px;padding:0 12px;border-radius:4px;display:inline-flex;align-items:center;
-  background:#2276C3;color:#FFFFFF;font-size:14px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1;
-  box-shadow:0 4px 10px -4px rgba(34,118,195,.65)}
+  background:#277EE4;color:#FFFFFF;font-size:14px;font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1;
+  box-shadow:0 4px 10px -4px rgba(39,126,228,.65)}
 .rtools .addday{height:28px;padding:0 11px;border-radius:4px;font-size:13.5px}
 /* 출석 · 대기 명단 — 좌(남) / 우(여) 반반. 각 열 안은 급수(S>A>B>C>D>E) → 나이 많은 순 → 가나다순 */
 .rcols{flex:1 1 auto;min-height:0;margin-top:0;display:flex;flex-wrap:wrap;gap:0 12px;overflow-y:auto;align-content:flex-start;padding:1px 2px 14px}
@@ -204,16 +204,16 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .rcols:not(.twocol) .rcolbox + .rcolbox{border-left:0;border-top:1px solid #EDF0F5;padding-left:1px;padding-top:8px}
 .rcolhd{flex:none;display:flex;align-items:center;gap:5px;height:22px;padding:0 2px;margin-bottom:4px}
 .rcolhd b{font-size:13px;font-weight:900;letter-spacing:-.01em;line-height:1}
-.rcolhd b.cm{color:#1B5FB0}
-.rcolhd b.cf{color:#7E2A90}
+.rcolhd b.cm{color:#1D67C2}
+.rcolhd b.cf{color:#DB2777}
 .rcolhd em{font-style:normal;font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:12.5px;color:#64748B;line-height:1}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));grid-auto-rows:48px;gap:6px 7px;align-content:start}
 .rnone{grid-column:1/-1;padding:10px 4px;text-align:center;color:#94A3B8;font-size:13.5px;font-weight:900}
 .tile{position:relative;border-radius:5px;display:flex;align-items:center;gap:2px;padding:0 6px 0 9px;min-width:0;
   color:#FFFFFF;box-shadow:0 2px 5px rgba(15,23,42,.14);overflow:hidden;cursor:pointer}
 .tile:active{filter:brightness(1.08)}
-.tile.m{background:#2276C3}
-.tile.f{background:#9333A8}
+.tile.m{background:#277EE4}
+.tile.f{background:#EC4899}
 .tile.rest{background:#6B7280}
 .tname{flex:0 0 auto;font-size:18px;font-weight:900;letter-spacing:-.06em;white-space:nowrap;line-height:1.3;min-width:0;max-width:44%;overflow:hidden;text-overflow:ellipsis}
 .tname.long{font-size:15px;letter-spacing:-.045em}
@@ -261,8 +261,8 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 /* v2.4.9 — 이름·급수는 윗줄(.qnm)에 시원하게 한 줄로, '경기 중' 배지는 아랫줄 작은 알약으로 분리(배지 없으면 이름·급수만 정중앙) */
 .qchip .qnm{display:inline-flex;align-items:baseline;justify-content:center;max-width:100%;min-width:0;line-height:1.1;letter-spacing:inherit;white-space:nowrap}
 .qchip em{font-style:normal;font-size:1em;font-weight:900;opacity:1;margin-left:2px;letter-spacing:0}
-.qchip.m{background:#2276C3}
-.qchip.f{background:#9333A8}
+.qchip.m{background:#277EE4}
+.qchip.f{background:#EC4899}
 .qchip.long{font-size:16.5px;letter-spacing:-.045em}
 .qchip .lv{font-style:normal;font-size:10.5px;font-weight:900;letter-spacing:-.02em;margin-left:0;padding:1px 6px;border-radius:999px;background:#FFB01F;color:#231500;flex:none;line-height:1.15}
 .qgrid .qchip:nth-child(1){grid-area:1/1}
@@ -304,8 +304,8 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .attcol .agrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .agrid.g{flex:0 1 auto}
 .acard{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;column-gap:8px;min-height:68px;padding:7px 8px 7px 17px;border-radius:5px;background:#F4F6FA;border:2px solid transparent;overflow:hidden;cursor:pointer}
-.acard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:#2276C3}
-.acard.f::before{background:#9333A8}
+.acard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:#277EE4}
+.acard.f::before{background:#EC4899}
 .acard.on{background:#E6F8F1;border-color:#0EA57A}
 .acard .main{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
 .acard .l1{display:flex;align-items:center;gap:6px;min-width:0}
@@ -315,14 +315,14 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .ainfo{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:#475569;white-space:nowrap}
 .ainfo i{font-style:normal}
 .abadge{display:inline-flex;align-items:center;justify-content:center;height:21px;padding:0 6px;border-radius:4px;background:#334155;color:#FFFFFF;font-size:12.5px;font-weight:900;font-style:normal;flex:none}
-.abadge.m{background:#2276C3}
-.abadge.f{background:#9333A8}
+.abadge.m{background:#277EE4}
+.abadge.f{background:#EC4899}
 .aedit{width:46px;height:38px;border-radius:4px;background:#FFFFFF;border:1px solid #E2E6EE;font-size:13px;font-weight:900;color:#64748B;display:grid;place-items:center}
 
 /* 내 게임 탭 */
 .chips{flex:none;display:flex;flex-wrap:wrap;gap:6px;overflow-y:auto;max-height:92px;padding:2px}
-.mchip{height:38px;padding:0 12px;border-radius:4px;color:#FFFFFF;font-size:16.5px;font-weight:900;letter-spacing:-.03em;display:inline-flex;align-items:center;gap:3px;background:#2276C3;white-space:nowrap}
-.mchip.f{background:#9333A8}
+.mchip{height:38px;padding:0 12px;border-radius:4px;color:#FFFFFF;font-size:16.5px;font-weight:900;letter-spacing:-.03em;display:inline-flex;align-items:center;gap:3px;background:#277EE4;white-space:nowrap}
+.mchip.f{background:#EC4899}
 .mchip em{font-style:normal;font-size:.72em;opacity:.9}
 .mchip.on{outline:3px solid #0EA57A;outline-offset:2px}
 .mybody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px}
@@ -336,8 +336,8 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .gcourt{flex:none;height:25px;padding:0 8px;border-radius:4px;background:#FFFFFF;border:1px solid #E2E6EE;font-size:13px;font-weight:900;display:inline-flex;align-items:center;white-space:nowrap}
 .gteams{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}
 .gchip{height:29px;padding:0 8px;border-radius:4px;color:#FFFFFF;font-size:14.5px;font-weight:900;letter-spacing:-.045em;display:inline-flex;align-items:center;gap:2px;white-space:nowrap}
-.gchip.m{background:#2276C3}
-.gchip.f{background:#9333A8}
+.gchip.m{background:#277EE4}
+.gchip.f{background:#EC4899}
 .gchip em{font-style:normal;font-size:.72em;opacity:.9}
 .gvs{font-family:"Fredoka","KR",sans-serif;font-size:12px;color:#94A3B8;font-weight:600}
 .atdays{display:flex;flex-wrap:wrap;gap:6px}
@@ -506,8 +506,8 @@ body.bar2 .rzgrp{flex-wrap:wrap}
 .endrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 .endcol{display:flex;flex-direction:column;gap:6px;min-width:0}
 .echip{height:54px;border-radius:4px;color:#FFFFFF;font-size:22px;font-weight:900;letter-spacing:-.05em;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;overflow:hidden}
-.echip.m{background:#2276C3}
-.echip.f{background:#9333A8}
+.echip.m{background:#277EE4}
+.echip.f{background:#EC4899}
 .echip em{font-style:normal;font-size:.68em;opacity:.9}
 .endvs{font-family:"Fredoka","KR",sans-serif;font-size:15px;font-weight:600;color:#94A3B8}
 
@@ -516,8 +516,8 @@ body.bar2 .rzgrp{flex-wrap:wrap}
 .rcol{display:flex;flex-direction:column;gap:6px;min-width:0}
 .rslot{height:56px;border-radius:5px;background:#F4F6FA;border:2px dashed #C7CEDA;display:flex;align-items:center;justify-content:center;gap:4px;font-size:15px;font-weight:900;color:#94A3B8;padding:0 8px;white-space:nowrap;overflow:hidden;min-width:0}
 .rslot.filled{border:2px solid transparent;color:#FFFFFF;font-size:20px;letter-spacing:-.04em}
-.rslot.filled.m{background:#2276C3}
-.rslot.filled.f{background:#9333A8}
+.rslot.filled.m{background:#277EE4}
+.rslot.filled.f{background:#EC4899}
 .rslot em{font-style:normal;font-size:.72em;opacity:.9}
 .regvs{font-family:"Fredoka","KR",sans-serif;font-size:15px;font-weight:600;color:#94A3B8}
 .regfilters{flex:none;display:flex;gap:6px;flex-wrap:wrap}
@@ -528,33 +528,33 @@ body.bar2 .rzgrp{flex-wrap:wrap}
 .regcols.single .regcolwrap{flex:1 1 100%}
 .regcolhd{display:flex;align-items:center;gap:5px;padding:0 2px 6px}
 .regcolhd b{font-size:13.5px;font-weight:900;line-height:1}
-.regcolhd b.cm{color:#1B5FB0}
-.regcolhd b.cf{color:#7E2A90}
+.regcolhd b.cm{color:#1D67C2}
+.regcolhd b.cf{color:#DB2777}
 .regcolhd em{font-style:normal;font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:12.5px;color:#64748B;line-height:1}
 .regcands{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:4px 2px 2px}
 .regcand{position:relative;border-radius:5px;padding:8px 10px;background:#F4F6FA;border:2px solid transparent;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0;box-shadow:0 1px 2px rgba(15,23,42,.06)}
-.regcand.m{background:#EAF3FB}
-.regcand.f{background:#F5EBF8}
+.regcand.m{background:#EAF3FD}
+.regcand.f{background:#FDF2F8}
 /* 게임 등록 팝업 이름 버튼 — 상태별 선명도 3단계, 바깥 출석·대기 명단(.tile) 색과 통일
-   1) 안 잡은 사람(바로 등록 가능) = 진한 파랑/보라(#2276C3·#9333A8) + 흰 굵은 글씨
+   1) 안 잡은 사람(바로 등록 가능) = 벽 블루/핫 핑크(#277EE4·#EC4899) + 흰 굵은 글씨
    2) 대기 중(대N) = 선명한 중간 톤 + 또렷한 테두리 + 대N 배지
    3) 경기 중 = 연한 파스텔 + 어두운 글씨 + 경기 중 배지
    4) 쉴게요 = 회색 비활성 + 상태 라벨 + 등록 불가(선택 차단) */
-.regcand.free.m{background:#2276C3;border-color:#1B5FB0;color:#FFFFFF;box-shadow:0 4px 10px -5px rgba(34,118,195,.65)}
-.regcand.free.f{background:#9333A8;border-color:#7E2A90;color:#FFFFFF;box-shadow:0 4px 10px -5px rgba(147,51,168,.6)}
+.regcand.free.m{background:#277EE4;border-color:#1D67C2;color:#FFFFFF;box-shadow:0 4px 10px -5px rgba(39,126,228,.65)}
+.regcand.free.f{background:#EC4899;border-color:#DB2777;color:#FFFFFF;box-shadow:0 4px 10px -5px rgba(236,72,153,.6)}
 .regcand.free .rcn,.regcand.free .rcs{color:#FFFFFF}
-.regcand.wait.m{background:#8CC4F3;border-color:#2276C3;color:#0B2C4F}
-.regcand.wait.f{background:#DCA7EB;border-color:#9333A8;color:#3A0C48}
-.regcand.wait .rcn{color:#0B2C4F}
-.regcand.wait.f .rcn{color:#3A0C48}
-.regcand.wait .rcs{color:#123A63}
-.regcand.wait.f .rcs{color:#4A1560}
-.regcand.live.m{background:#E7F1FC;border-color:#D3E4F7;color:#1B3E66}
-.regcand.live.f{background:#F6E9FA;border-color:#EBD6F2;color:#4A1B5C}
-.regcand.live .rcn{color:#1F3B5C}
-.regcand.live.f .rcn{color:#4A1B5C}
-.regcand.live .rcs{color:#4B6380}
-.regcand.live.f .rcs{color:#6B4D78}
+.regcand.wait.m{background:#9AC8F8;border-color:#277EE4;color:#0D3260}
+.regcand.wait.f{background:#F9A8D4;border-color:#EC4899;color:#831843}
+.regcand.wait .rcn{color:#0D3260}
+.regcand.wait.f .rcn{color:#831843}
+.regcand.wait .rcs{color:#164272}
+.regcand.wait.f .rcs{color:#9D174D}
+.regcand.live.m{background:#EAF3FD;border-color:#D6E6FB;color:#1C4577}
+.regcand.live.f{background:#FDF2F8;border-color:#FBCFE8;color:#9D174D}
+.regcand.live .rcn{color:#1E426F}
+.regcand.live.f .rcn{color:#9D174D}
+.regcand.live .rcs{color:#4E6682}
+.regcand.live.f .rcs{color:#A05B7C}
 /* 쉴게요 — 회색 비활성(선택 차단) + 상태 라벨 */
 .regcand.rest{background:#ECEFF3;border-color:transparent;filter:grayscale(.5)}
 .regcand.rest .rcn{color:#64748B}
@@ -564,20 +564,20 @@ body.bar2 .rzgrp{flex-wrap:wrap}
 .regcand .rtags{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
 .regcand .rtags i{font-style:normal;font-size:11px;font-weight:900;line-height:1;height:21px;padding:0 7px;border-radius:3px;display:inline-flex;align-items:center;white-space:nowrap;letter-spacing:-.02em;border:1px solid transparent}
 /* 연한 배경(경기 중·회색) 위 — 진한 글씨 + 또렷한 테두리 */
-.rtags .rtm{background:#D7E7FB;color:#17457F;border-color:#A9C9F0}
+.rtags .rtm{background:#DBE9FC;color:#174A85;border-color:#A9CBF6}
 .rtags .rtf{background:#FFE0BB;color:#7C3400;border-color:#F5B878}
 .rtags .rte{background:#FFECAE;color:#624000;border-color:#EFCB5E}
 .rtags .rtx{background:#D9DDE5;color:#3F4855;border-color:#C3C9D4}
 /* 진한 배경·선명한 배경(안 잡은 사람·대기 중) 위 — 흰 칩 + 진한 글씨로 대비 확실 */
 .regcand.free .rtags i,.regcand.wait .rtags i{background:#FFFFFF;border-color:#FFFFFF}
-.regcand.free .rtags .rtm{color:#17457F}
+.regcand.free .rtags .rtm{color:#174A85}
 .regcand.free .rtags .rtf{color:#9A3D00}
 .regcand.free .rtags .rte{color:#6B4600}
 .regcand .rcn{font-size:18.5px;font-weight:900;letter-spacing:-.045em;white-space:nowrap;line-height:1.3;display:flex;align-items:baseline;gap:2px;overflow:hidden}
 .regcand .rcn em{font-style:normal;font-size:.72em;opacity:.85}
 .regcand .rcs{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:900;color:#64748B;white-space:nowrap}
 .rcs .lv{background:#FFB01F;color:#231500;border-radius:3px;padding:1px 5px;font-style:normal}
-.rcs .qp{background:#FFFFFF;color:#1B5FB0;border:1px solid #9EC2EA;border-radius:3px;padding:1px 5px;font-style:normal}
+.rcs .qp{background:#FFFFFF;color:#1D67C2;border:1px solid #A3C8F3;border-radius:3px;padding:1px 5px;font-style:normal}
 .regcand.free .rcs .lv{background:#FFD166;color:#2A1800}
 .regcand.free .rcs .qp{border-color:#FFFFFF}
 .regcand.wait .rcs .lv{box-shadow:0 0 0 1px rgba(255,255,255,.65)}
@@ -892,15 +892,15 @@ body.orient-l #scrBoard .left > .qpanel{min-height:230px}
 .qrtray{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px}
 .qrtop{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .qrteam{flex:1 1 0;min-height:0;min-width:0;display:flex;flex-direction:column;gap:6px}
-.qthd{flex:none;font-size:15px;font-weight:900;color:#1B5FB0;letter-spacing:-.02em;line-height:1;text-align:center}
-.qrteam.qb .qthd{color:#7E2A90}
+.qthd{flex:none;font-size:15px;font-weight:900;color:#1D67C2;letter-spacing:-.02em;line-height:1;text-align:center}
+.qrteam.qb .qthd{color:#DB2777}
 .qrslots{flex:1 1 auto;min-height:0;display:flex;gap:8px}
 .qrslot{flex:1 1 0;min-width:0;border-radius:6px;background:#F4F6FA;border:2px dashed #C7CEDA;display:flex;align-items:center;justify-content:center;gap:4px;color:#94A3B8;font-size:15px;font-weight:900;padding:0 8px;white-space:nowrap;overflow:hidden}
 .qrslot:active{filter:brightness(1.05)}
 .qrslot .qri{font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:22px;color:#C0C8D4;line-height:1}
 .qrslot.filled{border:0;color:#FFFFFF;font-size:24px;letter-spacing:-.04em}
-.qrslot.filled.m{background:#2276C3}
-.qrslot.filled.f{background:#9333A8}
+.qrslot.filled.m{background:#277EE4}
+.qrslot.filled.f{background:#EC4899}
 .qrslot em{font-style:normal;font-size:.72em;opacity:.9}
 .qrvs{flex:none;align-self:center;font-family:"Fredoka","KR",sans-serif;font-weight:600;font-size:15px;color:#94A3B8;letter-spacing:.06em;line-height:1}
 .qrfoot{flex:none;display:flex;gap:8px;height:54px}
@@ -1088,7 +1088,7 @@ body.modebar:not(.bar2) #lmBar .rzb{padding:0 22px;height:34px;font-size:14px}
 .cjpad{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .cjk{height:58px;border-radius:5px;background:#F1F5F9;border:1.5px solid #DCE3EC;color:#111827;font-size:24px;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;line-height:1;white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;padding:0 4px}
 .cjk.vow{background:#E6F8F1;border-color:#B8E6D5;color:#0A6B4E;font-size:28px}
-.cjk.cons{background:#EAF3FB;border-color:#C9DFF4;color:#1B5FB0;font-size:25px}
+.cjk.cons{background:#EAF3FD;border-color:#C9DFF8;color:#1D67C2;font-size:25px}
 .cjk.del{background:#FEF2F2;border-color:#FCA5A5;color:#DC2626;font-size:19px}
 .cjk.clr{background:#FFF7E6;border-color:#FBE3B0;color:#9A5B00;font-size:19px}
 .cjk:active{filter:brightness(.9)}
@@ -1115,8 +1115,8 @@ body.modebar:not(.bar2) #lmBar .rzb{padding:0 22px;height:34px;font-size:14px}
 .qdelbox .mbody.qdelbody{gap:7px;overflow:visible}
 .qdelteam{display:flex;align-items:center;gap:8px;min-width:0}
 .qdelteam b{flex:none;width:46px;height:26px;border-radius:4px;display:grid;place-items:center;font-size:13px;font-weight:900;color:#FFFFFF;line-height:1}
-.qdelteam b.qa{background:#2276C3}
-.qdelteam b.qb{background:#9333A8}
+.qdelteam b.qa{background:#277EE4}
+.qdelteam b.qb{background:#EC4899}
 .qdelteam span{min-width:0;font-size:17px;font-weight:900;letter-spacing:-.02em;color:#111827;white-space:nowrap}
 .qdelvs{font-family:"Fredoka","KR",sans-serif;font-weight:600;font-size:11px;color:#94A3B8;letter-spacing:.06em;line-height:1;padding-left:54px}
 .qdelsub{font-size:13px;font-weight:800;color:#64748B;padding-top:1px}
@@ -1253,8 +1253,8 @@ body.modebar:not(.bar2) #lmBar .rzb{padding:0 22px;height:34px;font-size:14px}
 .qactb:active{filter:brightness(1.06)}
 .qswteams{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .qswp{height:58px;border-radius:5px;color:#FFFFFF;font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;letter-spacing:-.04em;padding:0 6px;min-width:0}
-.qswp.m,.qswc.m{background:#2276C3}
-.qswp.f,.qswc.f{background:#9333A8}
+.qswp.m,.qswc.m{background:#277EE4}
+.qswp.f,.qswc.f{background:#EC4899}
 .qswp em,.qswc em{font-style:normal;font-size:.72em;opacity:.9}
 .qswcands{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;padding:2px}
 .qswc{height:46px;border-radius:5px;color:#FFFFFF;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;letter-spacing:-.04em;padding:0 6px;min-width:0;overflow:hidden}
@@ -1593,7 +1593,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
-var APP_VERSION = 'v2.4.14';
+var APP_VERSION = 'v2.4.15';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -5027,7 +5027,7 @@ function cjKey(key){
   cjCons(key);
 }
 /* 게임 등록 후보 카드 — 상태별 선명도 구분(바깥 출석·대기 명단 색과 통일):
-   ① 안 잡은 사람(바로 등록 가능) = 진한 파랑/보라 + 흰 굵은 글씨(free)
+   ① 안 잡은 사람(바로 등록 가능) = 벽 블루/핫 핑크 + 흰 굵은 글씨(free)
    ② 대기 중(대N) = 선명한 중간 톤 + 대N 배지(wait)
    ③ 경기 중 = 연한 파스텔 + 어두운 글씨 + 경기 중 배지(live)
    ④ 쉴게요 = 회색 비활성 + 상태 라벨 + 등록 불가(rest, 선택 차단) */
