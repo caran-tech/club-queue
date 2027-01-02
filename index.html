@@ -1459,6 +1459,22 @@ body.modebar:not(.bar2) #lmBar .rzb{padding:0 22px;height:34px;font-size:14px}
   .tile .ord{width:22px;height:22px;font-size:14px;border-width:2px}
   .dot{width:10px;height:10px;top:2px;left:2px;border-width:1.5px}
 }
+/* ============ v2.4.18 ============
+   ① 폰 세로(orientation: portrait · max-width: 600px): 코트 패널(.p-court)은 상단 바 바로 아래에 항상 고정하고,
+      그 아래 `게임 대기`(.qpanel) + `명단`(.p-roster)은 하나의 스크롤 영역(#phoneScroll)으로 함께 스크롤한다.
+      · 코트를 스크롤 컨테이너 바깥(.board 의 flex:0 0 auto 자식)에 두어 iOS 사파리 고무줄 바운스에도 1px 위로 밀리지 않는다.
+      · 아이패드 세로(>600px)·폰 가로·태블릿 가로 레이아웃은 건드리지 않는다. */
+#phoneScroll{display:none}
+@media (orientation: portrait) and (max-width: 600px){
+  #scrBoard.board{overflow:hidden;overscroll-behavior:none;overscroll-behavior-y:none}
+  #scrBoard.board > .p-court{flex:0 0 auto !important;min-height:0;order:0 !important;position:relative;z-index:2;overscroll-behavior:none}
+  #phoneScroll{display:flex;flex-direction:column;gap:7px;flex:1 1 0;min-height:0;min-width:0;order:9;position:relative;z-index:1;
+    overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;overscroll-behavior-y:none;scrollbar-width:none;touch-action:pan-y}
+  #phoneScroll::-webkit-scrollbar{display:none}
+  #phoneScroll > .qpanel,#phoneScroll > .p-roster{flex:0 0 auto !important;min-height:0;max-height:none}
+  #phoneScroll > .p-roster{min-height:140px !important}
+  #phoneScroll .przh{display:none}
+}
 </style>
 </head>
 <body>
@@ -1594,7 +1610,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
-var APP_VERSION = 'v2.4.17';
+var APP_VERSION = 'v2.4.18';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -2649,6 +2665,10 @@ var PHND_SVG = '<svg viewBox="0 0 18 12" focusable="false"><circle cx="4" cy="2"
 function viewOrient(){
   try{ return (window.matchMedia && window.matchMedia('(orientation: portrait)').matches) ? 'p' : 'l'; }catch(e){ return 'l'; }
 }
+/* v2.4.18 — 폰 세로(≤600px): 코트 상단 고정 + 아래 대기·명단 함께 스크롤 구조를 쓰는 화면인지 */
+function phonePortrait(){
+  try{ return !!(window.matchMedia && window.matchMedia('(orientation: portrait) and (max-width: 600px)').matches); }catch(e){ return false; }
+}
 function round1(v){ return Math.round(v * 10) / 10; }
 function legacyInt(key, def){
   var v = NaN;
@@ -2733,6 +2753,51 @@ function directChildCls(p, cls){
   for (var i=0;i<p.children.length;i++){ var c = p.children[i]; if (c.classList && c.classList.contains(cls)) return c; }
   return null;
 }
+/* v2.4.18 — 폰 세로: 코트(.p-court)는 .board 바로 아래 고정, 대기(.qpanel)+명단(.p-roster)은 #phoneScroll 하나로 묶어 스크롤 */
+function phoneScrollEl(){
+  var b = document.querySelector('#scrBoard'); if (!b) return null;
+  var ps = document.getElementById('phoneScroll');
+  if (!ps){
+    ps = document.createElement('div');
+    ps.id = 'phoneScroll'; ps.className = 'pscroll';
+    var firstSpl = b.querySelector('.spl');
+    b.insertBefore(ps, firstSpl || null);
+  }
+  return ps;
+}
+function dropEmptyPhoneScroll(){
+  var ps = document.getElementById('phoneScroll');
+  if (ps && ps.parentNode && ps.children.length === 0) ps.parentNode.removeChild(ps);
+}
+function restorePhoneSplit(){
+  var b = document.querySelector('#scrBoard'); if (!b) return;
+  var els = panelEls(); var court = els.court, roster = els.roster, queue = els.queue;
+  var leftEl = b.querySelector('.left');
+  if (leftEl){
+    if (court && court.parentNode !== leftEl) leftEl.insertBefore(court, leftEl.firstChild);
+    if (roster && roster.parentNode !== leftEl) leftEl.appendChild(roster);
+  }
+  var firstSpl = b.querySelector('.spl');
+  if (queue && queue.parentNode !== b) b.insertBefore(queue, firstSpl || null);
+  dropEmptyPhoneScroll();
+}
+function applyPhoneSplit(cfg){
+  var b = document.querySelector('#scrBoard'); if (!b) return;
+  var els = panelEls(); var court = els.court, roster = els.roster, queue = els.queue;
+  if (!court || !roster || !queue) return;
+  var ps = phoneScrollEl(); if (!ps) return;
+  /* 코트는 스크롤 영역 바깥(.board 바로 아래)에 고정 */
+  if (court.parentNode !== b) b.insertBefore(court, ps);
+  /* 대기·명단은 porder 순서를 지켜 #phoneScroll 안에 넣는다(코트는 항상 맨 위 고정) */
+  var po = (cfg && cfg.porder) ? cfg.porder : PORDER_DEF;
+  for (var i=0;i<po.length;i++){
+    var id = po[i]; if (id === 'court') continue;
+    var el = (id === 'queue') ? queue : (id === 'roster' ? roster : null);
+    if (el) ps.appendChild(el);
+  }
+  if (queue.parentNode !== ps) ps.appendChild(queue);
+  if (roster.parentNode !== ps) ps.appendChild(roster);
+}
 /* v2.4 — 방향별 설정을 DOM에 적용: 화면 회전·편집 미리보기·저장 직후 모두 이 함수 하나로 반영 */
 function applyPanelLayout(){
   var board = document.querySelector('#scrBoard'); if (!board) return;
@@ -2786,6 +2851,7 @@ function applyPanelLayout(){
       if (m1) m1.style.flex = '1 1 1';
       if (m2) m2.style.flex = '1 1 1';
     }
+    dropEmptyPhoneScroll();
   } else {
     /* 세로 모드: 세 패널의 순서(porder)를 order 로, 대기/명단 높이 % 를 flex-basis 로 */
     var po = cfg.porder;
@@ -2793,6 +2859,9 @@ function applyPanelLayout(){
     if (leftEl) leftEl.style.order = '';
     if (queue && cfg.queuePct != null){ queue.style.flex = '0 0 ' + cfg.queuePct + '%'; queue.style.minHeight = '0'; }
     if (roster && cfg.rosterPct != null){ roster.style.flex = '0 0 ' + cfg.rosterPct + '%'; roster.style.minHeight = '0'; }
+    /* v2.4.18 — 폰 세로(≤600px)만 코트 상단 고정 + 아래 대기·명단 함께 스크롤. 그 밖(아이패드 세로 등)은 기존 그대로 */
+    if (phonePortrait()) applyPhoneSplit(cfg);
+    else restorePhoneSplit();
   }
 }
 /* 편집 모드(rz)에서만 패널마다 모서리 ⤢ 핸들(.przh)과 자리바꾸기 손잡이(.phnd)를 붙인다 */
@@ -3483,7 +3552,7 @@ function syncSplitters(){
   ensureSplitters();
   var sv = board.querySelector('.spl-v');
   var shs = board.querySelectorAll('.spl-h');
-  if (!rz || ui.tab !== 'board'){
+  if (!rz || ui.tab !== 'board' || phonePortrait()){
     if (sv) sv.hidden = true;
     for (var i=0;i<shs.length;i++) shs[i].hidden = true;
     return;
@@ -3504,6 +3573,7 @@ function syncSplitters(){
 }
 function positionSplitters(){
   var board = document.querySelector('#scrBoard'); if (!board || !rz || ui.tab !== 'board') return;
+  if (phonePortrait()) return;
   if (board.offsetParent === null) return;
   var br = board.getBoundingClientRect();
   if (!(br.width > 10)) return;
@@ -5941,6 +6011,7 @@ function init(){
   loadState();
   if (state.today.key !== dayKeyOf(Date.now())) rollover(true);
   lastViewOrient = viewOrient();
+  lastPhonePortrait = phonePortrait();
   ensureSplitters();
   presetsLoad();
   syncTopbarOffset();
@@ -6713,12 +6784,13 @@ document.addEventListener('click', function(ev){
 }, true);
 
 /* v2.4 — 화면 방향이 바뀌면 새 방향(p/l)의 저장값을 즉시 읽어 applyViewCfg() + 레이아웃 반영 */
-var lastViewOrient = null;
+var lastViewOrient = null, lastPhonePortrait = null;
 function v24Viewport(){
   if (!state) return;
   var o = viewOrient();
-  if (o !== lastViewOrient){
-    lastViewOrient = o;
+  var pp = phonePortrait();
+  if (o !== lastViewOrient || pp !== lastPhonePortrait){
+    lastViewOrient = o; lastPhonePortrait = pp;
     applyViewCfg();
     if (ui.tab === 'board'){
       renderBoard();

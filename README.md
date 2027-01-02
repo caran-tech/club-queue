@@ -1,7 +1,25 @@
-# 태전테크민턴 동호인 대기판 v2.4.17 (독립 PWA)
+# 태전테크민턴 동호인 대기판 v2.4.18 (독립 PWA)
 
 `work/club_queue/SPEC.md` 확정 구상 + `downloads/club_queue_mockup_main_v3.png` 시안 그대로 만든 독립 웹앱입니다.
 - 라이브: **https://caran-tech.github.io/club-queue/** (저장소 `caran-tech/club-queue` · `main` · GitHub Pages)
+
+## v2.4.18 변경 (2027-01-02)
+폰 세로(`orientation: portrait` · `max-width: 600px`)에서 아래 `게임 대기`·`명단`을 스크롤하면 **`코트` 패널 윗부분이 상단 바 아래로 말려 올라가 잘리던 문제**(지렌님 아이폰 실기기 사진: `1코트 39:57` 윗부분 잘림)를 고쳤다.
+1. **코트 패널 상단 고정 + 아래 대기·명단 함께 스크롤** (지렌님 선택 `1번`)
+   - 폰 세로에서 `.p-court`를 스크롤 컨테이너 바깥(`#scrBoard.board`의 `flex:0 0 auto` 자식, `order:0 !important`)으로 옮기고, `.qpanel` + `.p-roster`는 새 스크롤 영역 `#phoneScroll`(`flex:1 1 0; min-height:0; overflow-y:auto`) 하나로 묶어 함께 스크롤한다.
+   - 코트는 스크롤 영역 바깥에 있어 스크롤을 아무리 내려도 `top` 좌표 변화 **0.00px**. `#scrBoard.board{overflow:hidden; overscroll-behavior:none}` + `#phoneScroll{overscroll-behavior:none; overscroll-behavior-y:none; touch-action:pan-y}`로 iOS 사파리 고무줄 바운스도 차단(코트가 헤더 아래로 끌려 들어가지 않음).
+   - DOM 재배치는 `applyPanelLayout()`이 폰 세로에서만 수행(`applyPhoneSplit` / `restorePhoneSplit`), 아이패드 세로(>600px)·아이패드 가로·폰 가로는 기존 DOM·레이아웃 그대로.
+   - 편집 모드에서 패널 순서(`porder`)를 바꿔도 코트는 항상 맨 위 고정, 나머지 `게임 대기`·`명단`은 그 순서대로 `#phoneScroll` 안에 놓인다. 폰 세로 편집에서는 의미 없는 분할선(`.spl`)·패널 높이 핸들(`.przh`)은 숨김(자리바꾸기 손잡이 `.phnd`는 그대로).
+   - `#phoneScroll > .qpanel, #phoneScroll > .p-roster{flex:0 0 auto !important}`로 두 패널은 내용 높이만큼 차지하고 `#phoneScroll`이 함께 스크롤. 명단 `min-height:140px` 유지, 하단 홈 바 여백(`#main` padding-bottom `env(safe-area-inset-bottom)`)·`.rcols` 끝 14px 유지.
+   - 창 폭이 600px 경계를 넘나들 때도 `v24Viewport()`가 `phonePortrait()` 변화를 감지해 즉시 재배치.
+2. **검증** — `work/club_queue/qa_v2418.py` (외부/RTDB 요청 전부 차단 · 라이브 DB 쓰기 0 · 콘솔 오류 0)
+   - 아이폰 `430×932` 세로: 초기 `scrollTop=0` 대비 `#phoneScroll` 스크롤 `180`·`360`·최하단에서 코트 패널 `top` 변화 **0.00px**, `게임 대기`·`명단`이 실제로 내려가고 맨 아래 선수까지 노출.
+   - 갤럭시 `384×832` 세로: 동일하게 코트 `top` 변화 **0.00px**.
+   - v2.4.17 회귀: `.qnum` 폭 `58.00px` 고정·좌/우 선수 칩 앞라인 차이 `0.00px`.
+   - 아이패드 `1024×768` 가로 · 아이폰 `932×430` 가로: 레이아웃 회귀 0건.
+- 유지: v2.4.17 `.qnum` 58px 고정 폭 · v2.4.16 비비드 코발트 `#0066FF`/핫 핑크 `#EC4899` · Firebase `clubQueue/state` 형식·값 변경 없음.
+- 서비스 워커 캐시 `club-queue-v2.4.18`.
+- QA: `work/club_queue/qa_v2418.py` — 결과는 `work/club_queue/qa_v2418_result.json` 참고. 캡처 `downloads/club_queue_v2418_iphone_port_scrolled.png`(430×932) · `downloads/club_queue_v2418_galaxy_port_scrolled.png`(384×832).
 
 ## v2.4.17 변경 (2027-01-02)
 좁은 슬롯(`@container qp (max-width:519px)`)의 주황 `대기 N` 알약 폭이 숫자마다 달라 **`대기 1` 카드만 선수 칩 앞라인이 당겨지던 어긋남**을 고쳤다(갤럭시 세로·아이폰 세로/가로·아이패드 가로 사이드 슬롯 공통 원인).
