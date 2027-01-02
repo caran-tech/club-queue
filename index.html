@@ -1411,7 +1411,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
-var APP_VERSION = 'v2.4.8';
+var APP_VERSION = 'v2.4.9';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -4199,13 +4199,13 @@ function qblankHas(qid, slot){ for (var i=0;i<ui.qblanks.length;i++) if (ui.qbla
 function qblankAdd(qid, slot){ if (!qblankHas(qid, slot)) ui.qblanks.push({ qid:qid, slot:slot }); }
 function qblankRemove(qid, slot){
   ui.qblanks = ui.qblanks.filter(function(b){ return !(b.qid===qid && b.slot===slot); });
-  /* v2.4.8 — 빈칸을 채우거나 되돌려 그 카드에 남은 [빈칸]이 0개가 되면 10초 빠른 교체 유예를 다시 시작 */
+  /* v2.4.9 — 빈칸을 채우거나 되돌려 그 카드에 남은 [빈칸]이 0개가 되면 30초 빠른 교체 유예를 다시 시작 */
   if (!qHasBlank(qid)) qGraceSet(qid);
 }
 function qblankLast(){ return ui.qblanks.length ? ui.qblanks[ui.qblanks.length-1] : null; }
-/* v2.4.8 — [빈칸] 포함 카드 [경기 진행] 자동 건너뛰기 · 4명 완성 후 10초 빠른 교체 유예 */
+/* v2.4.9 — [빈칸] 포함 카드 [경기 진행] 자동 건너뛰기 · 4명 완성 후 30초 빠른 교체 유예 */
 function qHasBlank(qid){ for (var i=0;i<ui.qblanks.length;i++) if (ui.qblanks[i].qid===qid) return true; return false; }
-function qGraceSet(qid){ if (!ui.qGrace) ui.qGrace = {}; ui.qGrace[qid] = Date.now() + 10000; }
+function qGraceSet(qid){ if (!ui.qGrace) ui.qGrace = {}; ui.qGrace[qid] = Date.now() + 30000; }
 function qGraceActive(qid){ var g = ui.qGrace && ui.qGrace[qid]; return !!g && Date.now() < g; }
 function renderQueue(){
   var vid = state.currentVenue;
@@ -4217,7 +4217,7 @@ function renderQueue(){
   if (!mag){ ui.regSel = []; ui.qblanks = []; }
   /* 없어진 카드의 빈칸은 정리 */
   if (ui.qblanks.length){ ui.qblanks = ui.qblanks.filter(function(b){ for (var bk=0;bk<q.length;bk++) if (q[bk].id === b.qid) return true; return false; }); }
-  /* v2.4.8 — 없어진 카드의 10초 유예 기록도 정리 */
+  /* v2.4.9 — 없어진 카드의 30초 유예 기록도 정리 */
   if (ui.qGrace){ Object.keys(ui.qGrace).forEach(function(gk){ var gAlive=false; for (var gq=0;gq<q.length;gq++) if (q[gq].id === gk){ gAlive=true; break; } if (!gAlive) delete ui.qGrace[gk]; }); }
   var draftOn = mag && ui.regSel.length > 0 && ui.regSel.length < 4;
   var keepTop = el.scrollTop;
@@ -4907,7 +4907,7 @@ function renderModal(){
       '<div class="mhd"><span class="mtitle">대기 '+(ai+1)+'</span>'+closeBtn+'</div>'+
       '<div class="mbody">'+
         '<button class="qactb pri" data-act="qact:front" data-q="'+esc(m.arg)+'" id="qactFront"'+(ai===0?' disabled':'')+'>맨 앞으로</button>'+
-        /* v2.4.8 — 10초 유예 경과 후 이름 터치로도 이 팝업이 열려 [선수 교체]로 안전하게 교체 */
+        /* v2.4.9 — 30초 유예 경과 후 이름 터치로도 이 팝업이 열려 [선수 교체]로 안전하게 교체 */
         '<button class="qactb" data-act="qact:swap" data-q="'+esc(m.arg)+'" id="qactSwap">선수 교체</button>'+
         '<button class="qactb danger" data-act="qact:del" data-q="'+esc(m.arg)+'" id="qactDel">대기 삭제</button>'+
         '<button class="qactb" data-act="modal:close" id="qactCancel">취소</button>'+
@@ -5156,7 +5156,7 @@ function qSwapPlayer(qid, slot, newId){
   if (!item || !(slot >= 0 && slot < 4) || !newId) return false;
   if (item.players.indexOf(newId) >= 0) return false;
   item.players[slot] = newId;
-  /* v2.4.8 — 교체 완료 후 남은 [빈칸]이 0개면 10초 빠른 교체 유예 다시 시작 */
+  /* v2.4.9 — 교체 완료 후 남은 [빈칸]이 0개면 30초 빠른 교체 유예 다시 시작 */
   if (!qHasBlank(qid)) qGraceSet(qid);
   ui.queueFlash = { id:qid, until:Date.now() + 3200 };
   save(); render();
@@ -5210,7 +5210,7 @@ function magnetRegister(){
   state.today.queue[v].push(nq);
   ui.regSel = [];
   ui.qblanks = [];
-  /* v2.4.8 — 새 4명 카드 완성 직후 10초 빠른 교체 유예 */
+  /* v2.4.9 — 새 4명 카드 완성 직후 30초 빠른 교체 유예 */
   qGraceSet(nq.id);
   ui.queueFlash = { id:nq.id, until:Date.now() + 3200 };
   save(); render();
@@ -5543,7 +5543,7 @@ function handleAct(act, el, ev){
     case 'qslot:tap': if (Date.now() < qDragBlockClickUntil) break; (function(){
       var qid = el.getAttribute('data-q'), si = Number(el.getAttribute('data-i'));
       if (qblankHas(qid, si)){ qblankRemove(qid, si); renderBoard(); return; }
-      /* v2.4.8 — 자석판 모드: 4명 완성 10초 유예 경과 & [빈칸] 0개면 이름 터치 시 [빈칸] 대신 액션 팝업(교체 모달) */
+      /* v2.4.9 — 자석판 모드: 4명 완성 30초 유예 경과 & [빈칸] 0개면 이름 터치 시 [빈칸] 대신 액션 팝업(교체 모드) */
       if (magnetMode() && !qHasBlank(qid) && !qGraceActive(qid)){
         ui.regSel = [];
         openModal('qact', qid);
@@ -5559,7 +5559,17 @@ function handleAct(act, el, ev){
       if (di >= 0 && di < ui.regSel.length){ ui.regSel.splice(di, 1); renderBoard(); if (ui.regSel.length) draftScrollShow(); }
     })(); break;
     case 'qact:front': (function(){ var fqid = el.getAttribute('data-q'); closeModal(); qReorder(fqid, 0); })(); break;
-    case 'qact:swap': openModal('qswap', { qid:el.getAttribute('data-q'), slot:null }); break;
+    /* v2.4.9 — 자석판 모드: 팝업 닫고 바로 교체 모드 진입(30초 유예 + 카드 3번 반짝). 좁은 폰은 기존 qswap 모달 유지 */
+    case 'qact:swap': (function(){
+      var sqid = el.getAttribute('data-q');
+      if (!magnetMode()){ openModal('qswap', { qid:sqid, slot:null }); return; }
+      closeModal();
+      ui.regSel = [];
+      qGraceSet(sqid);
+      ui.queueFlash = { id:sqid, until:Date.now() + 3200 };
+      renderBoard();
+      queueFlashShow(sqid);
+    })(); break;
     case 'qact:del': (function(){ var dqid = el.getAttribute('data-q'); closeModal(); qDelAsk(dqid); })(); break;
     case 'qswap:slot': if (ui.modal && ui.modal.kind === 'qswap'){ ui.modal.arg.slot = Number(el.getAttribute('data-i')); renderModal(); } break;
     case 'qswap:back': if (ui.modal && ui.modal.kind === 'qswap'){ ui.modal.arg.slot = null; renderModal(); } break;
