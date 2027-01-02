@@ -1,7 +1,24 @@
-# 태전테크민턴 동호인 대기판 v2.4.15 (독립 PWA)
+# 태전테크민턴 동호인 대기판 v2.4.16 (독립 PWA)
 
 `work/club_queue/SPEC.md` 확정 구상 + `downloads/club_queue_mockup_main_v3.png` 시안 그대로 만든 독립 웹앱입니다.
 - 라이브: **https://caran-tech.github.io/club-queue/** (저장소 `caran-tech/club-queue` · `main` · GitHub Pages)
+
+## v2.4.16 변경 (2027-01-02)
+남자 기본 색을 지렌님이 확정한 **비비드 코발트 블루(`#0066FF`)** 로 교체했다. 여자 핫 핑크(`#EC4899`)와 모든 핑크 파생 색은 그대로 유지한다.
+1. **남자 기본 색 = 비비드 코발트 `#0066FF`** (진하면서도 밝은 블루 — v2.4.15 벽 블루 `#277EE4` 대체)
+   - 진한 톤/호버/테두리/텍스트: `#0052CC` · 그림자 `rgba(0,102,255,.65)`
+   - 연한 배경 틴트: `#E6F0FF` · 대기 중 중간 톤 `#99C2FF`(테두리 `#0066FF`, 글씨 `#002B66`·`#003D99`) · 경기 중 파스텔 `#E6F0FF`/`#CCE0FF`(글씨 `#0A3F8F`·`#4D6396`) · 혼복 태그 `#E0EDFF`/`#0044AA`/`#B3D1FF` · `.rcs .qp` 테두리 `#99C2FF` · 천지인 자음 키(`.cjk.cons`) `#E6F0FF`/`#B3D1FF`/`#0052CC`
+2. **여자 색 변경 없음** — `#EC4899` · `#DB2777` · `#FDF2F8` · `#FBCFE8` · `#F9A8D4` · `#831843` · `#9D174D` · `#A05B7C` 및 모든 핑크 파생 그대로.
+3. **적용 범위 — v2.4.15 남자 블루 파생 전부**: `.cchip`·`.qchip`·`.tile`·`.acard::before`·`.abadge`·`.mchip`·`.gchip`·`.echip`·`.rslot.filled`·`.qrslot.filled`·`.qthd`·`.qdelteam b.qa`·`.qswp`·`.qswc`·`.regcand`(free/wait/live)·`.rtm`·`.qp`·`.cjk.cons`·`.tab.on`·`.addday`·`.cm`·`.regcolhd b.cm`·`.rcolhd b.cm`. CSS 주석의 '벽 블루' 표기도 '비비드 코발트'로 정리.
+   - 옛 색 잔재 0건: `#277EE4`·`#1D67C2`·`2276c3`·`9333a8` 및 v2.4.15 파생 블루(`#EAF3FD`·`#9AC8F8`·`#0D3260`·`#164272`·`#D6E6FB`·`#1C4577`·`#1E426F`·`#4E6682`·`#DBE9FC`·`#174A85`·`#A9CBF6`·`#A3C8F3`·`#C9DFF8`) 0건.
+   - 명암비 실측: `#0066FF` 위 흰 글씨 4.83 · `#0052CC` 위 흰 글씨 6.82 · `#99C2FF` 위 `#002B66` 7.49 · `#E6F0FF` 위 `#0A3F8F` 8.62 · `#E0EDFF` 위 `#0044AA` 7.36.
+   - 성별 무관 색(쉴게요 회색, 초록 코트·경기 진행, 레슨중, 빈 코트, 주황 `대기 N`·급수 배지, 빨강 삭제 버튼, 상태 태그 `rtf`·`rte`·`rtx`)은 그대로.
+4. **검증** — `work/club_queue/qa_v2416.py` (외부/RTDB 요청 전부 차단 · 라이브 DB 쓰기 0)
+   - 콘솔 오류 0 · RTDB 요청 0 · `#277EE4`/`2276c3`/`9333a8` 잔재 0건 · `#0066FF`·`#EC4899` 렌더링 실측.
+   - 갤럭시 `384×832` 세로 · 아이패드 `1024×768` 가로 스크린샷.
+- 유지: v2.4.15 팔레트 적용 범위 · v2.4.14 코트 배치·타이머·편집 바 · Firebase `clubQueue/state` 형식·값 변경 없음.
+- 서비스 워커 캐시 `club-queue-v2.4.16`.
+- QA: `work/club_queue/qa_v2416.py` — 결과는 `work/club_queue/qa_v2416_result.json` 참고. 캡처 `downloads/club_queue_v2416_galaxy_port.png`(384×832) · `downloads/club_queue_v2416_ipad_land.png`(1024×768).
 
 ## v2.4.15 변경 (2027-01-02)
 남자 블루·여자 보라 색을 지렌님이 확정한 **태전테크민턴 체육관 시그니처 컬러 — 벽 블루(`#277EE4`) × 핫 핑크(`#EC4899`)** 로 전면 교체했다(우동배 파랑/보라와 구분).
