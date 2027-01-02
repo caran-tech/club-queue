@@ -143,18 +143,20 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .clabel{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;
   color:#FFFFFF;font-size:var(--lf);font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1;
   text-shadow:0 0 3px #158347,0 0 6px #158347,0 1px 2px rgba(0,0,0,.35)}
-.crt.empty{background:linear-gradient(180deg,#E3ECE7 0%,#D5E2DA 100%);box-shadow:none;border:1px solid #CCDDD3}
+/* v2.4.12 — 빈 코트 테두리는 레이아웃을 먹지 않는 안쪽 링(box-shadow inset)으로 그린다.
+   border 를 두면 내용 상자가 2px 줄어 .lgbx(좌우 2%) 폭·위치가 레슨 코트와 2px 어긋난다. */
+.crt.empty{background:linear-gradient(180deg,#E3ECE7 0%,#D5E2DA 100%);box-shadow:inset 0 0 0 1px #CCDDD3}
 /* 빈 코트도 경기 코트와 같은 복식 코트 라인 그림을 그대로 그리고, 바탕만 차분한 톤 + 선은 녹회색으로 둔다 */
 .crt.empty .cl-svg rect.out{stroke:#9DBAA9;stroke-opacity:1}
 .crt.empty .cl-svg line{stroke:#8FAD9C;stroke-opacity:.95}
-/* v1.9 — 빈 코트·레슨 코트의 코트 번호도 배지 박스 없이 글자만(좌상단). z-index:2 로 코트 라인 위 */
-.en{position:absolute;z-index:2;top:calc(var(--nf) * .42);left:calc(var(--nf) * .5);color:#FFFFFF;font-size:var(--nf);font-weight:900;letter-spacing:-.01em;white-space:nowrap;line-height:1;
-  text-shadow:0 0 3px #158347,0 0 6px #158347,0 1px 2px rgba(0,0,0,.32)}
-.crt.empty .en{color:#2F5244;text-shadow:0 0 3px #DCE7E1,0 0 6px #DCE7E1,0 1px 0 rgba(255,255,255,.5)}
-/* 빈 코트 알약 — 불투명 흰 바탕 + 빈 코트 바탕색 링(3px)이 점선(네트)을 알약 둘레에서 끊는다 */
-.eb{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;height:calc(var(--ef) * 1.7);padding:0 calc(var(--ef) * .7);border-radius:4px;display:inline-flex;align-items:center;
-  background:#FFFFFF;color:#475569;font-size:var(--ef);font-weight:900;letter-spacing:-.02em;white-space:nowrap;line-height:1;
-  border:1.5px solid #A9C1B1;box-shadow:0 0 0 3px #DCE7E1,0 2px 4px rgba(51,77,64,.2)}
+/* v2.4.12 — 빈 코트도 레슨중 코트와 같은 네트 중앙(.lgbx) 구조: 위 [빈 코트] 흰 알약(같은 .lgplate 박스) + 아래 N코트(.lgnum).
+   · 왼쪽 위 코트 번호(.en) 와 가운데 따로 떠 있던 알약(.eb) 삭제 → 흰 바탕·회색 글씨 톤만 유지하고 크기·모양·위치는 레슨중 배지와 동일.
+   · 흰 알약은 빈 코트 바탕색 링(3px)이 알약 둘레를 감싸 코트 선과 부드럽게 끊는다. */
+.crt.empty .lgplate{background:#FFFFFF;-webkit-backdrop-filter:none;backdrop-filter:none;border:1.5px solid #A9C1B1;
+  box-shadow:0 0 0 3px #DCE7E1,0 2px 4px rgba(51,77,64,.2)}
+.crt.empty .lgplate::after{display:none}
+.crt.empty .lgtxt{color:#475569;text-shadow:none}
+.crt.empty .lgnum{color:#334155;text-shadow:0 0 3px #E3ECE7,0 0 6px #E3ECE7,0 1px 0 rgba(255,255,255,.55)}
 /* v2.3 — 레슨 코트: 7번 유리막 글래스 + 급수대회 전광판(IMG_1192) 입체 유리 박스 (기존 빨간 압정 푯말 .lsign 삭제)
    · .lgfilm: 코트 그림 위에 차분한 반투명 유리막(blur 3px) — 일반 경기 코트와 멀리서도 바로 구분.
    · .lgbx: 가운데 띠(숏 서비스 라인 사이 · 세로 29% / 가로 29%) 안쪽 1% 여백에만 놓고, 그 안에
@@ -168,6 +170,8 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .crt:not(.h) .lgbx{left:2%;right:2%;top:calc(var(--srv-top,35.4839%) + 1%);height:calc(var(--srv-bot,64.5161%) - var(--srv-top,35.4839%) - 2%)}
 .crt.h .lgbx{top:4%;bottom:4%;left:calc(var(--srv-top,35.4839%) + 1%);width:calc(var(--srv-bot,64.5161%) - var(--srv-top,35.4839%) - 2%)}
 .lgplate{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;max-width:100%;border-radius:4px;
+  /* v2.4.12 — 레슨중·빈 코트 배지 폭을 같은 값(3.64em + 테두리 3px)으로 고정 → 두 배지 상자 크기·위치 완전 일치(빈 코트 '빈 코트' 글자 폭 기준) */
+  min-width:calc(var(--lgf) * 3.64 + 3px);
   padding:calc(var(--lgf) * .15) calc(var(--lgf) * .32) calc(var(--lgf) * .2);
   background:linear-gradient(180deg,rgba(255,255,255,.80) 0%,rgba(255,255,255,.50) 44%,rgba(214,240,229,.38) 100%);
   -webkit-backdrop-filter:blur(9px) saturate(1.25);backdrop-filter:blur(9px) saturate(1.25);
@@ -1550,7 +1554,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
-var APP_VERSION = 'v2.4.11';
+var APP_VERSION = 'v2.4.12';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {
@@ -2813,7 +2817,9 @@ function boardCourtInner(n, c, stack){
       '<div class="lgbx"><span class="tmplate"><span class="tm" data-start="'+c.startedAt+'">'+tmHtml(Date.now()-c.startedAt)+'</span></span><span class="lgnum">'+n+'코트</span></div>'+
       '<div class="cteam bot">'+P.slice(2,4).map(cchipHtml).join('')+'</div>';
   }
-  return courtLinesSvg()+'<span class="en">'+n+'코트</span><span class="eb">빈 코트</span>';
+  /* v2.4.12 — 빈 코트도 레슨중 코트와 똑같은 네트 중앙(.lgbx) 구조: 위 [빈 코트] 알약 + 아래 N코트(.lgnum) */
+  return courtLinesSvg()+
+    '<div class="lgbx"><span class="lgplate"><b class="lgtxt">빈 코트</b></span><span class="lgnum">'+n+'코트</span></div>';
 }
 /* v2.3 — 레슨 코트: 7번 유리막 글래스 + 급수대회 전광판(IMG_1192) 입체 유리 박스.
    기존 빨간 압정 푯말(.lsign SVG)은 삭제했다.
