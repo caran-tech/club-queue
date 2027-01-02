@@ -252,7 +252,7 @@ input,textarea{font-family:inherit;font-weight:800;color:#111827}
 .qnum{flex:none;width:46px;border-radius:4px;background:#F97316;color:#FFFFFF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   box-shadow:0 5px 12px -5px rgba(249,115,22,.65)}
 .qnum .ql{font-size:12px;font-weight:900;letter-spacing:-.01em;line-height:1;opacity:.95}
-.qnum .qn{font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:30px;line-height:1}
+.qnum .qn{font-family:"Fredoka","KR",sans-serif;font-weight:700;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
 .qbody{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px}
 .qgrid{flex:none;display:grid;grid-template-columns:1fr 20px 1fr;grid-template-rows:40px 40px;row-gap:5px;align-content:center;min-width:0}
 .qchip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;padding:0 4px;border-radius:4px;position:relative;
@@ -1178,7 +1178,8 @@ body.modebar:not(.bar2) #lmBar .rzb{padding:0 22px;height:34px;font-size:14px}
 }
 @container qp (max-width:519px){
   .qlist:not(.qcols) .qd,.qlist:not(.qcols) .qd.first{flex:none;height:112px;min-height:0;max-height:none;padding:8px 9px;align-items:center;gap:9px}
-  .qlist:not(.qcols) .qnum{align-self:center;flex:none;width:auto;min-width:46px;height:36px;flex-direction:row;gap:3px;padding:0 9px;border-radius:18px}
+  /* v2.4.17 — 대기 1~9·10+ 폭 고정(58px) + 가운데 정렬: 숫자 1이 좁아 대기 1 카드만 앞라인이 당겨지던 어긋남 0.0px */
+  .qlist:not(.qcols) .qnum{align-self:center;flex:none;width:58px;min-width:58px;height:36px;flex-direction:row;justify-content:center;gap:3px;padding:0 4px;border-radius:18px}
   .qlist:not(.qcols) .qnum .ql{font-size:11px}
   .qlist:not(.qcols) .qnum .qn{font-size:20px}
   .qlist:not(.qcols) .qd.first .qnum{background:#EA580C}
@@ -1347,7 +1348,7 @@ body.modebar:not(.bar2) #lmBar .rzb{padding:0 22px;height:34px;font-size:14px}
   .qgobtn{height:26px;padding:0 8px;font-size:12.5px;border-radius:4px}
   .qlist{gap:6px}
   .qlist:not(.qcols) .qd,.qlist:not(.qcols) .qd.first{height:86px;padding:6px 7px;gap:7px}
-  .qlist:not(.qcols) .qnum{min-width:40px;height:30px;padding:0 7px;gap:2px}
+  .qlist:not(.qcols) .qnum{width:58px;min-width:58px;height:30px;padding:0 4px;gap:2px}
   .qlist:not(.qcols) .qnum .ql{font-size:10px}
   .qlist:not(.qcols) .qnum .qn{font-size:17px}
   .qlist:not(.qcols) .qgrid{grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr);grid-template-rows:34px 34px;row-gap:4px}
@@ -1593,7 +1594,7 @@ var GRADE_RANK = { S:0, A:1, B:2, C:3, D:4, E:5 };
 /* 선수 연령대 10개 표준 구간 — 저장은 숫자 나이 그대로 두고 화면·선택은 이 구간으로 통일한다 */
 var AGE_BANDS = ['10대','20대','30대','40대','45대','50대','55대','60대','65대','70대이상'];
 var AGE_BAND_REP = {'10대':15,'20대':25,'30대':35,'40대':42,'45대':47,'50대':52,'55대':57,'60대':62,'65대':67,'70대이상':75};
-var APP_VERSION = 'v2.4.16';
+var APP_VERSION = 'v2.4.17';
 /* 동호인 대기판 전용 Firebase 프로젝트 (techminton-club-queue · asia-southeast1) — 카란(@kalan7) 계정에서 생성.
    RTDB 보안 규칙이 잠김 상태면 permission_denied 를 조용히 받아 localStoage 모드로 동작하고, 규칙이 열리면 자동으로 실시간 동기화로 붙는다. */
 var DEFAULT_FB_CONFIG = {

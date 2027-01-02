@@ -1,7 +1,23 @@
-# 태전테크민턴 동호인 대기판 v2.4.16 (독립 PWA)
+# 태전테크민턴 동호인 대기판 v2.4.17 (독립 PWA)
 
 `work/club_queue/SPEC.md` 확정 구상 + `downloads/club_queue_mockup_main_v3.png` 시안 그대로 만든 독립 웹앱입니다.
 - 라이브: **https://caran-tech.github.io/club-queue/** (저장소 `caran-tech/club-queue` · `main` · GitHub Pages)
+
+## v2.4.17 변경 (2027-01-02)
+좁은 슬롯(`@container qp (max-width:519px)`)의 주황 `대기 N` 알약 폭이 숫자마다 달라 **`대기 1` 카드만 선수 칩 앞라인이 당겨지던 어긋남**을 고쳤다(갤럭시 세로·아이폰 세로/가로·아이패드 가로 사이드 슬롯 공통 원인).
+1. **`.qlist:not(.qcols) .qnum` 폭 고정** — `width:auto; min-width:46px` → `width:58px; min-width:58px; padding:0 4px; justify-content:center`.
+   - `Fredoka` 숫자 `1`이 `2`·`3`·`4`·`8`보다 좁아 알약 폭이 카드마다 달라지던 문제(전: 대기 1 40.66~48.63px vs 대기 2 43.83~52.36px, 차이 3.17~3.73px)를 없앴다.
+   - 이제 `대기 1`~`대기 9`·`대기 10+` 모두 알약 폭 **58.00px**(차이 0.00px) → 선수 칩 좌측 팀 `x`·우측 팀 끝 `x`가 모든 카드에서 0.00px 차이로 정렬된다.
+   - `대기 10`·`11`도 내용 폭 41.92px(20px 글씨) ≤ 안쪽 50px로 잘림·넘침 0.
+   - 폰 세로(≤600px) 규칙의 `min-width:40px`도 `width:58px; min-width:58px; padding:0 4px`로 맞춰 세로·가로 모두 같은 고정 폭.
+2. **`.qnum .qn` `font-variant-numeric:tabular-nums` 추가** (Fredoka 자체에는 tabular 기능이 없어 실제 폭은 고정 폭이 담당).
+3. **넓은 슬롯 세로 기둥(`.qlist.qcols`)은 변화 없음** — 알약이 `align-self:center`로 위에 놓여 칩 앞라인에 영향 없음을 실측(아이패드 세로 768×1024).
+4. **검증** — `work/club_queue/qa_v2417.py` (외부/RTDB 요청 전부 차단 · 라이브 DB 쓰기 0)
+   - 갤럭시 `384×832` 세로 · 아이폰 `430×932` 세로 · 아이폰 `932×430` 가로 · 아이패드 `1024×768` 가로(사이드 슬롯)에서 `대기 1`~`대기 8`(10·11까지) 알약 폭 차이 **0.00px**, 칩 좌·우 `x` 차이 **0.00px**.
+   - 콘솔 오류 0 · RTDB 요청 0.
+- 유지: v2.4.16 비비드 코발트 `#0066FF` 팔레트 · v2.4.14 코트 배치·타이머·편집 바 · Firebase `clubQueue/state` 형식·값 변경 없음.
+- 서비스 워커 캐시 `club-queue-v2.4.17`.
+- QA: `work/club_queue/qa_v2417.py` — 결과는 `work/club_queue/qa_v2417_result.json` 참고. 캡처 `downloads/club_queue_v2417_galaxy_port.png`(384×832) · `downloads/club_queue_v2417_ipad_land.png`(1024×768).
 
 ## v2.4.16 변경 (2027-01-02)
 남자 기본 색을 지렌님이 확정한 **비비드 코발트 블루(`#0066FF`)** 로 교체했다. 여자 핫 핑크(`#EC4899`)와 모든 핑크 파생 색은 그대로 유지한다.
