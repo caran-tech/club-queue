@@ -1,7 +1,26 @@
-# 태전테크민턴 동호인 대기판 v2.4.12 (독립 PWA)
+# 태전테크민턴 동호인 대기판 v2.4.13 (독립 PWA)
 
 `work/club_queue/SPEC.md` 확정 구상 + `downloads/club_queue_mockup_main_v3.png` 시안 그대로 만든 독립 웹앱입니다.
 - 라이브: **https://caran-tech.github.io/club-queue/** (저장소 `caran-tech/club-queue` · `main` · GitHub Pages)
+
+## v2.4.13 변경 (2027-01-02)
+갤럭시·아이폰 실기기 사진으로 요청하신 4가지를 반영했다: 아이폰 세로 하단 홈 바 여백 · 가로모드 상단 영어 로고 + 체육관 이름 · 명단 `여` 섹션 줄 어긋남 · 폰 가로 명단 이름 크기.
+1. **아이폰 세로 하단 홈 바(`safe-area-inset-bottom`) 여백**
+   - `#main` 에 `padding-bottom: env(safe-area-inset-bottom, 0px)` 추가 → 아이폰(홈 바 34px)에서 `.board` 가 홈 바 위(810px)에서 끝나 마지막 명단 줄이 가려지지 않는다. `env` 가 0인 갤럭시·QA 크롬·아이패드(0px)에서는 변화 0.
+   - `.rcols` 스크롤 끝 여유 `padding-bottom: 14px`(폰 세로 컴팩트 규칙도 `0 1px 14px`) → 끝까지 스크롤하면 마지막 줄이 홈 바·둥근 모서리 위에 12px+ 여유를 두고 온전히 보인다(실측 여유 20.7px).
+2. **가로모드(폰 가로 `orientation:landscape && max-height:500px`) 상단 바 44px — TM 심볼 + `TECHMINTON` 워드마크 + `태전테크민턴`**
+   - v2.4.11 에서 숨겼던 `.blogo`(`logo-tm-v13.png`, TM 심볼+TECHMINTON 워드마크)를 27px 로, `.bname`(태전테크민턴)을 15px 로 표시하고 `.bsym` 은 숨긴다. 탭 5개(13px · 30px)까지 한 줄, 겹침·넘침 0(844×390 · 932×430 · 780×360, 아이폰 좌우 safe-area 62px 포함).
+   - **가로모드에서만**: 폰 세로(`portrait`)는 기존 `[TM] 대기판 출석 내 게임 랭킹 ⚙` 1줄(44px) 그대로, 아이패드 가로 62px 바(36px 로고+19px 이름) 그대로.
+3. **명단 `여` 섹션 세로 줄 어긋남 수정 (0.0px 정렬)**
+   - 원인: `@media (max-width:640px)` 에서만 여 섹션의 `border-left`·`padding-left:12px` 를 지워서, 세로로 쌓이지만 폭이 640px 초과인 화면(갤럭시 가로 등)에서는 여 섹션만 13px 오른쪽으로 밀렸다.
+   - 이제 실제 배치에 따라 `.rcols.twocol` 일 때만 왼쪽 구분선·`padding-left:12px` 를 쓰고, `.rcols:not(.twocol)`(세로로 쌓임)은 `border-left:0 · padding-left:1px · 위 구분선` → 남·여 헤더 상자·카드 왼쪽 끝 차이 **0.0px**(폰 가로·폰 세로·아이패드).
+   - 폰 가로는 `rgridColsSync()` 가 `twocol` 을 끄고(`!phoneLandscape()`) 남·여 섹션을 세로로 쌓아 실기기 아이폰 가로와 같은 구성으로 보여 준다.
+4. **폰 가로 명단 3열 컴팩트 — 아이폰 가로 수준으로**
+   - 폰 가로 `(orientation:landscape && max-height:500px)` 명단: `.rgrid` 3열 고정(`repeat(3,minmax(0,1fr))`) · 행 40px · `.tname` 15px(`.long` 12.5px) · `.tmeta` 10px · 헤더 18px · 상태 알약 9.5px.
+   - 844×390(기본 67.2% 분할 3열 170px · 실제 기기처럼 좁은 57% 분할 3열 143px) · 932×430(3열 190px) · 780×360(3열 156px) 모두 카드 넘침·이름 말줄임 0. 폰 세로(2열 · 이름 15px)와 아이패드(이름 18px · 행 48/46px)는 그대로.
+- 유지: v2.4.12 빈 코트 네트 중앙 · v2.4.11 코트 배치·폰 헤더 버튼 · v2.4.10 세로 1줄 상단 바 · Firebase `clubQueue/state` 형식·값 변경 없음(QA에서는 외부 요청 모두 차단 · RTDB 요청 0).
+- 서비스 워커 캐시 `club-queue-v2.4.13`.
+- QA: `work/club_queue/qa_v2413.py` 151/151 PASS (아이폰 세로 insets top47·bottom34: `#main` padding-bottom 34px · board bottom 810 · 끝까지 스크롤 후 마지막 카드가 홈 바 위 33.7px 여유로 온전 · 갤럭시 세로 safe-area 0 → padding-bottom 0px · 세로 1줄 상단 유지 / 폰 가로 844×390·932×430·780×360: 상단 44px 바에 워드마크 27px+태전테크민턴 15px+탭 5개 한 줄 겹침 0 · 남·여 세로 쌓임 3열(170/190/156px) · 이름 15px·메타 10px·행 40px · 헤더=카드 왼쪽 0.0px / 아이폰 가로 insets left62·right62·bottom21에서도 한 줄·3열 162px·정렬 0.0px / 갤럭시 좁은 57% 분할 3열 143px 말줄임 0 / 아이패드 가로 1180×820·세로 768×1024 회귀 0(62/48px 바·큰 글씨 18px·행 48/46px·twocol 정렬 0.0px·빈 코트 .lgbx) · 콘솔 오류 0 · RTDB 요청 0) — 결과는 `work/club_queue/qa_v2413_result.json` 참고. 캡처 `downloads/club_queue_v2413_galaxy_land.png`(844×390 · 상단 영어로고+태전테크민턴 · 남/여 경계 정렬 · 3열 컴팩트 명단) · `downloads/club_queue_v2413_iphone_land.png`(932×430 · 상단 영어로고+태전테크민턴 · 3열 명단 · `[+ 게임 등록]`).
 
 ## v2.4.12 변경 (2027-01-02)
 빈 코트의 표시를 레슨중 코트와 똑같은 네트 중앙(`.lgbx`) 구조로 맞췄다. 왼쪽 위에 붙어 있던 `N코트` 라벨과 가운데 따로 떠 있던 회색 알약을 없애고, 위에 `[빈 코트]` 흰 알약 — 아래에 `N코트` — 가 레슨중 배지·코트 번호와 같은 크기·모양·위치로 정중앙에 선다.
